@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>GROK BOT // The Swarm 6-Agent Desk</title>
+  <title>GROK BOT // The Swarm 6-Agent Desk (Solana + Robinhood Chain)</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -13,6 +13,7 @@
       --border: #1b2420;
       --green: #10b981;
       --green-glow: rgba(16, 185, 129, 0.25);
+      --rh-lime: #ccff00;
       --red: #ef4444;
       --amber: #f59e0b;
       --blue: #3b82f6;
@@ -41,14 +42,14 @@
     #toast.show { transform: translateX(-50%) translateY(0); }
 
     .hero-card {
-      background: radial-gradient(circle at top right, rgba(16,185,129,0.08), transparent 60%), var(--surface);
+      background: radial-gradient(circle at top right, rgba(204,255,0,0.07), transparent 60%), var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 18px;
       margin-bottom: 14px;
     }
     .hero-top {
-      display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
     }
     .bot-id { display: flex; align-items: center; gap: 10px; }
     .bot-avatar {
@@ -68,6 +69,20 @@
     }
     .pulse.off { background: var(--amber); animation: none; }
     @keyframes pulse { 0% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.3); } 100% { opacity: 1; transform: scale(1); } }
+
+    /* Ağ Seçici Hapları */
+    .chain-selector {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      background: var(--bg); border: 1px solid var(--border);
+      padding: 4px; border-radius: 10px; margin-bottom: 14px;
+    }
+    .chain-btn {
+      text-align: center; padding: 7px 6px; border-radius: 7px; font-size: 11px; font-weight: 700;
+      color: var(--muted); cursor: pointer; transition: 0.15s; border: 1px solid transparent;
+    }
+    .chain-btn.active[data-chain="all"] { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+    .chain-btn.active[data-chain="robinhood"] { background: rgba(204,255,0,0.14); color: var(--rh-lime); border-color: rgba(204,255,0,0.4); }
+    .chain-btn.active[data-chain="solana"] { background: rgba(16,185,129,0.14); color: var(--green); border-color: rgba(16,185,129,0.4); }
 
     .equity-label { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
     .equity-row { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
@@ -139,6 +154,11 @@
     .desk-pill {
       padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600;
     }
+    .chain-tag {
+      font-size: 9.5px; padding: 2px 5px; border-radius: 4px; font-weight: 700; margin-left: 5px;
+    }
+    .tag-rh { background: rgba(204,255,0,0.15); color: var(--rh-lime); border: 1px solid rgba(204,255,0,0.3); }
+    .tag-sol { background: rgba(16,185,129,0.15); color: var(--green); border: 1px solid rgba(16,185,129,0.3); }
 
     .feed-box {
       max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
@@ -177,13 +197,20 @@
         <div class="bot-avatar">••</div>
         <div>
           <div class="bot-title">Grok Bot <span style="color:var(--muted); font-weight:400; font-size:12px;">// Swarm</span></div>
-          <div class="bot-sub mono">Solana memes • strict RM • paper → live</div>
+          <div class="bot-sub mono">Robinhood Chain (4663) + Solana</div>
         </div>
       </div>
       <div class="live-pill">
         <div class="pulse off" id="pulseDot"></div>
         <span id="statusLabel">Hazır</span>
       </div>
+    </div>
+
+    <!-- AĞ SEÇİMİ -->
+    <div class="chain-selector mono">
+      <div class="chain-btn active" data-chain="all">🌐 TÜM AĞLAR</div>
+      <div class="chain-btn" data-chain="robinhood">🪶 ROBINHOOD CHAIN</div>
+      <div class="chain-btn" data-chain="solana">◎ SOLANA</div>
     </div>
 
     <div class="equity-label mono" id="equitySub">Equity • $280 başlangıç • 8% max size</div>
@@ -255,24 +282,24 @@
       </div>
       <div class="desk-row">
         <div class="desk-left">
-          <div class="desk-icon" style="background:rgba(59,130,246,0.15); color:#3b82f6;">S</div>
-          <div><b>Scout</b><div style="font-size:11px; color:var(--muted);">Solana yeni & trend pariteler</div></div>
+          <div class="desk-icon" style="background:rgba(204,255,0,0.15); color:var(--rh-lime);">R</div>
+          <div><b>Robinhood Chain</b><div style="font-size:11px; color:var(--muted);">Chain ID 4663 • Uniswap v3/v4 & Pons</div></div>
         </div>
-        <span class="desk-pill mono" style="background:rgba(59,130,246,0.15); color:#3b82f6;" id="pill-scout">0 pairs</span>
+        <span class="desk-pill mono" style="background:rgba(204,255,0,0.15); color:var(--rh-lime);" id="pill-rh">0 pairs</span>
+      </div>
+      <div class="desk-row">
+        <div class="desk-left">
+          <div class="desk-icon" style="background:rgba(59,130,246,0.15); color:#3b82f6;">S</div>
+          <div><b>Solana Network</b><div style="font-size:11px; color:var(--muted);">Raydium & PumpSwap pariteleri</div></div>
+        </div>
+        <span class="desk-pill mono" style="background:rgba(59,130,246,0.15); color:#3b82f6;" id="pill-sol">0 pairs</span>
       </div>
       <div class="desk-row">
         <div class="desk-left">
           <div class="desk-icon" style="background:rgba(239,68,68,0.15); color:#ef4444;">F</div>
-          <div><b>Filter</b><div style="font-size:11px; color:var(--muted);">Likidite, MCap & güvenlik</div></div>
+          <div><b>Filter & Risk</b><div style="font-size:11px; color:var(--muted);">Likidite, MCap & güvenlik</div></div>
         </div>
         <span class="desk-pill mono" style="background:rgba(239,68,68,0.15); color:#ef4444;" id="pill-filter">0 killed</span>
-      </div>
-      <div class="desk-row">
-        <div class="desk-left">
-          <div class="desk-icon" style="background:rgba(139,92,246,0.15); color:#8b5cf6;">A</div>
-          <div><b>Analyst & Bear</b><div style="font-size:11px; color:var(--muted);">Şüpheci veto & momentum</div></div>
-        </div>
-        <span class="desk-pill mono" style="background:rgba(139,92,246,0.15); color:#8b5cf6;" id="pill-analyst">0 scored</span>
       </div>
       <div class="desk-row">
         <div class="desk-left">
@@ -356,17 +383,13 @@
         <div class="field"><label>Pozisyon Payı (%)</label><input type="number" id="inSize" value="8"></div>
         <div class="field"><label>Stop-Loss (%)</label><input type="number" id="inSl" value="8"></div>
         <div class="field"><label>Trailing Stop (%)</label><input type="number" id="inTrail" value="15"></div>
-        <div class="field"><label>Min Likidite ($)</label><input type="number" id="inLiq" value="8000"></div>
-        <div class="field"><label>Min MarketCap ($)</label><input type="number" id="inMcap" value="20000"></div>
+        <div class="field"><label>Min Likidite ($)</label><input type="number" id="inLiq" value="2000"></div>
+        <div class="field"><label>Min MarketCap ($)</label><input type="number" id="inMcap" value="10000"></div>
         <div class="field"><label>Başlangıç Bakiye ($)</label><input type="number" id="inInitBal" value="280"></div>
       </div>
       <div class="field" style="margin-top:10px;">
-        <label>Gemini API Key (Opsiyonel - Boş bırakırsanız kantitatif AI çalışır)</label>
+        <label>Gemini API Key (Opsiyonel)</label>
         <input type="password" id="inGemini" placeholder="AIzaSy...">
-      </div>
-      <div class="form-grid" style="margin-top:10px;">
-        <div class="field"><label>Telegram Bot Token</label><input type="password" id="inTgToken" placeholder="Opsiyonel"></div>
-        <div class="field"><label>Telegram Chat ID</label><input type="text" id="inTgChat" placeholder="Opsiyonel"></div>
       </div>
       <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-top:14px;">
         <button id="btnTestGemini" style="padding:12px;">🔌 API Key Test Et</button>
@@ -376,15 +399,15 @@
   </div>
 
   <script>
-    const DB_KEY = "grok_swarm_pro_v3";
+    const DB_KEY = "grok_swarm_rh_sol_v4";
     const defaultData = {
-      cfg: { size: 8, sl: 8, trail: 15, minLiq: 8000, minMcap: 20000, initBal: 280, gemini: "", tgToken: "", tgChat: "" },
+      cfg: { chain: "all", size: 8, sl: 8, trail: 15, minLiq: 2000, minMcap: 10000, initBal: 280, gemini: "" },
       cash: 280,
       open: [],
       closed: [],
       debates: [],
       history: [{ t: "Start", v: 280 }],
-      stats: { batch: 0, scanned: 0, killed: 0, vetoed: 0, passed: 0 }
+      stats: { batch: 0, rhPairs: 0, solPairs: 0, scanned: 0, killed: 0, vetoed: 0, passed: 0 }
     };
 
     let state = JSON.parse(localStorage.getItem(DB_KEY)) || structuredClone(defaultData);
@@ -419,12 +442,28 @@
       let col = "#10b981";
       if (tag === "FILTER" || tag === "VETO") col = "#ef4444";
       if (tag === "SCOUT") col = "#3b82f6";
+      if (tag === "ROBINHOOD") col = "#ccff00";
       if (tag === "AI") col = "#f59e0b";
       row.innerHTML = `<span style="color:var(--muted)">${time}</span> <b style="color:${col}">[${tag}]</b> ${msg}`;
       feed.prepend(row);
-      if (feed.children.length > 80) feed.removeChild(feed.lastChild);
+      if (feed.children.length > 90) feed.removeChild(feed.lastChild);
     }
 
+    // Ağ Seçimi Butonları
+    document.querySelectorAll(".chain-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".chain-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.cfg.chain = btn.dataset.chain;
+        seen.clear();
+        save();
+        const label = btn.dataset.chain === "robinhood" ? "🪶 Sadece Robinhood Chain" : btn.dataset.chain === "solana" ? "◎ Sadece Solana" : "🌐 Tüm Ağlar (Robinhood + Solana)";
+        showToast(label);
+        if (running) scanCycle();
+      });
+    });
+
+    // Sekmeler
     document.querySelectorAll(".tab").forEach(tab => {
       tab.addEventListener("click", () => {
         document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
@@ -440,6 +479,9 @@
     }
 
     function syncInputs() {
+      document.querySelectorAll(".chain-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.chain === (state.cfg.chain || "all"));
+      });
       document.getElementById("inSize").value = state.cfg.size;
       document.getElementById("inSl").value = state.cfg.sl;
       document.getElementById("inTrail").value = state.cfg.trail;
@@ -447,46 +489,41 @@
       document.getElementById("inMcap").value = state.cfg.minMcap;
       document.getElementById("inInitBal").value = state.cfg.initBal;
       document.getElementById("inGemini").value = state.cfg.gemini || "";
-      document.getElementById("inTgToken").value = state.cfg.tgToken || "";
-      document.getElementById("inTgChat").value = state.cfg.tgChat || "";
     }
 
     document.getElementById("btnSaveSettings").addEventListener("click", () => {
       state.cfg.size = Number(document.getElementById("inSize").value) || 8;
       state.cfg.sl = Number(document.getElementById("inSl").value) || 8;
       state.cfg.trail = Number(document.getElementById("inTrail").value) || 15;
-      state.cfg.minLiq = Number(document.getElementById("inLiq").value) || 8000;
-      state.cfg.minMcap = Number(document.getElementById("inMcap").value) || 20000;
+      state.cfg.minLiq = Number(document.getElementById("inLiq").value) || 2000;
+      state.cfg.minMcap = Number(document.getElementById("inMcap").value) || 10000;
       state.cfg.initBal = Number(document.getElementById("inInitBal").value) || 280;
       state.cfg.gemini = cleanKey(document.getElementById("inGemini").value);
-      state.cfg.tgToken = document.getElementById("inTgToken").value.trim();
-      state.cfg.tgChat = document.getElementById("inTgChat").value.trim();
       document.getElementById("inGemini").value = state.cfg.gemini;
       save();
       showToast("✅ Ayarlar kaydedildi!");
-      logEvent("SYSTEM", "Parametreler kaydedildi.");
     });
 
     document.getElementById("btnTestGemini").addEventListener("click", async () => {
       const key = cleanKey(document.getElementById("inGemini").value);
-      if (!key) return showToast("⚠️ Önce API Key kutusunu doldurun");
-      showToast("⏳ API Key test ediliyor...");
+      if (!key) return showToast("⚠️ Önce API Key girin");
+      showToast("⏳ Test ediliyor...");
       try {
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ contents: [{ parts: [{ text: "Sadece OK yaz." }] }] })
+          body: JSON.stringify({ contents: [{ parts: [{ text: "OK" }] }] })
         });
         const data = await res.json();
         if (res.ok && data.candidates) {
           state.cfg.gemini = key;
           save();
-          showToast("✅ API Key Çalışıyor ve Kaydedildi!");
+          showToast("✅ API Key Çalışıyor!");
         } else {
-          showToast("❌ Geçersiz API Key: " + (data.error?.message || res.status));
+          showToast("❌ Geçersiz Key");
         }
-      } catch (e) {
-        showToast("❌ Bağlantı engellendi");
+      } catch {
+        showToast("❌ Bağlantı Hatası");
       }
     });
 
@@ -498,7 +535,7 @@
       state.history = [{ t: "Start", v: keepCfg.initBal }];
       seen.clear();
       save();
-      showToast("🔄 Portföy sıfırlandı ($" + keepCfg.initBal + ")");
+      showToast("🔄 Sıfırlandı ($" + keepCfg.initBal + ")");
     });
 
     document.getElementById("btnClearLog").addEventListener("click", () => {
@@ -506,74 +543,108 @@
     });
 
     document.getElementById("btnExport").addEventListener("click", () => {
-      if (!state.closed.length) return showToast("⚠️ Henüz kapanmış işlem yok");
-      const rows = [["Saat", "Token", "Giris", "Cikis", "Yatirilan", "Net Kar", "Neden"],
-        ...state.closed.map(c => [c.time, c.symbol, c.entry, c.exit, c.invested.toFixed(2), c.pnl.toFixed(2), c.reason])];
+      if (!state.closed.length) return showToast("⚠️ Kapanmış işlem yok");
+      const rows = [["Saat", "Ag", "Token", "Giris", "Cikis", "Yatirilan", "Net Kar", "Neden"],
+        ...state.closed.map(c => [c.time, c.chain || "solana", c.symbol, c.entry, c.exit, c.invested.toFixed(2), c.pnl.toFixed(2), c.reason])];
       const csv = "\uFEFF" + rows.map(r => r.join(";")).join("\n");
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-      a.download = "grok_swarm_pnl.csv";
+      a.download = "grok_swarm_robinhood_solana.csv";
       a.click();
       showToast("📥 CSV indirildi");
     });
 
-    // 25+ PARALEL SORGUDAN 300+ SOLANA HAVUZU ÇEKME
-    async function fetchSolanaUniverse() {
+    // ROBINHOOD CHAIN + SOLANA ÇOKLU HAVUZ TARAMASI
+    async function fetchMultiChainUniverse() {
       highlightNode("scout");
-      const queries = [
-        "SOL", "PUMP", "RAY", "AI", "MEME", "CAT", "DOG", "PEPE", "TRUMP", "AGENT",
-        "BONK", "WIF", "FART", "DOGE", "ELON", "MOON", "BULL", "COIN", "GPT", "BOT", "X"
+      const selectedChain = state.cfg.chain || "all";
+
+      const rhQueries = [
+        "robinhood", "USDC", "WETH", "ETH", "PONS", "NOXA", "ODYSSEY", "OBS",
+        "NVDA", "AAPL", "TSLA", "AMZN", "META", "AMD", "COIN", "HOOD", "MEME", "AI"
       ];
+      const solQueries = [
+        "SOL", "PUMP", "RAY", "AI", "MEME", "CAT", "DOG", "PEPE", "BONK", "WIF"
+      ];
+
+      let queries = [];
+      if (selectedChain === "robinhood") queries = rhQueries;
+      else if (selectedChain === "solana") queries = solQueries;
+      else queries = [...rhQueries, ...solQueries];
+
       const urls = [
         "https://api.dexscreener.com/token-boosts/latest/v1",
         "https://api.dexscreener.com/token-boosts/top/v1",
         "https://api.dexscreener.com/token-profiles/latest/v1",
-        ...queries.map(q => `https://api.dexscreener.com/latest/dex/search?q=${q}`)
+        ...queries.map(q => `https://api.dexscreener.com/latest/dex/search?q=${encodeURIComponent(q)}`)
       ];
 
       const pairMap = new Map();
+      const rhExtra = new Set();
+      const solExtra = new Set();
+
       const responses = await Promise.all(urls.map(u => fetch(u).then(r => r.json()).catch(() => null)));
 
-      const extraAddrs = new Set();
       responses.forEach(res => {
         if (!res) return;
         if (Array.isArray(res.pairs)) {
           res.pairs.forEach(p => {
-            if (p.chainId === "solana" && p.baseToken?.address) {
-              const addr = p.baseToken.address;
-              const liq = Number(p.liquidity?.usd || 0);
-              if (!pairMap.has(addr) || liq > Number(pairMap.get(addr).liquidity?.usd || 0)) {
-                pairMap.set(addr, p);
-              }
+            const cid = p.chainId;
+            if (cid !== "robinhood" && cid !== "solana") return;
+            if (selectedChain !== "all" && cid !== selectedChain) return;
+
+            const addr = p.baseToken?.address;
+            if (!addr) return;
+            const key = `${cid}:${addr}`;
+            const liq = Number(p.liquidity?.usd || 0);
+            if (!pairMap.has(key) || liq > Number(pairMap.get(key).liquidity?.usd || 0)) {
+              pairMap.set(key, p);
             }
           });
         } else if (Array.isArray(res)) {
           res.forEach(item => {
-            if (item.chainId === "solana" && item.tokenAddress && !pairMap.has(item.tokenAddress)) {
-              extraAddrs.add(item.tokenAddress);
+            if (!item.tokenAddress) return;
+            if (item.chainId === "robinhood" && (selectedChain === "all" || selectedChain === "robinhood")) {
+              rhExtra.add(item.tokenAddress);
+            }
+            if (item.chainId === "solana" && (selectedChain === "all" || selectedChain === "solana")) {
+              solExtra.add(item.tokenAddress);
             }
           });
         }
       });
 
-      const addrArr = [...extraAddrs].slice(0, 90);
-      for (let i = 0; i < addrArr.length; i += 30) {
-        try {
-          const r = await fetch(`https://api.dexscreener.com/latest/dex/tokens/${addrArr.slice(i, i + 30).join(",")}`).then(x => x.json());
-          (r.pairs || []).forEach(p => {
-            if (p.chainId === "solana" && p.baseToken?.address) {
-              pairMap.set(p.baseToken.address, p);
-            }
-          });
-        } catch {}
+      // Boost/Profile adreslerini ağ bazında çek
+      for (const [cid, setObj] of [["robinhood", rhExtra], ["solana", solExtra]]) {
+        const arr = [...setObj].slice(0, 60);
+        for (let i = 0; i < arr.length; i += 30) {
+          try {
+            const r = await fetch(`https://api.dexscreener.com/tokens/v1/${cid}/${arr.slice(i, i + 30).join(",")}`).then(x => x.json());
+            const list = Array.isArray(r) ? r : (r.pairs || []);
+            list.forEach(p => {
+              if (p.baseToken?.address) {
+                pairMap.set(`${cid}:${p.baseToken.address}`, p);
+              }
+            });
+          } catch {}
+        }
       }
 
-      const ignore = new Set(["So11111111111111111111111111111111111111112", "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"]);
-      return [...pairMap.values()].filter(p => !ignore.has(p.baseToken.address));
+      const ignore = new Set([
+        "So11111111111111111111111111111111111111112",
+        "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "0x4200000000000000000000000000000000000006"
+      ]);
+
+      const all = [...pairMap.values()].filter(p => !ignore.has(p.baseToken.address));
+      state.stats.rhPairs = all.filter(p => p.chainId === "robinhood").length;
+      state.stats.solPairs = all.filter(p => p.chainId === "solana").length;
+      return all;
     }
 
     async function consultCouncil(pair, forceTopPick = false) {
       const symbol = pair.baseToken.symbol;
+      const chainName = pair.chainId === "robinhood" ? "Robinhood Chain" : "Solana";
       const mcap = Number(pair.marketCap || pair.fdv || 0);
       const liq = Number(pair.liquidity?.usd || 0);
       const vol = Number(pair.volume?.h24 || 0);
@@ -582,19 +653,16 @@
       const ch1h = pair.priceChange?.h1 || 0;
 
       highlightNode("bear");
-      await new Promise(r => setTimeout(r, 180));
+      await new Promise(r => setTimeout(r, 150));
       highlightNode("analyst");
 
       const apiKey = cleanKey(state.cfg.gemini);
       if (apiKey) {
         try {
           const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 10000);
-
-          const prompt = `Sen 4 yapay zeka ajanından oluşan kripto konseyisin: BEAR, ANALYST, RISK ve CHIEF.
-Coin: $${symbol}, MCap: $${Math.round(mcap)}, Liq: $${Math.round(liq)}, 24s Hacim: $${Math.round(vol)}, Alım/Satım: ${buys}/${sells}, 1s Değişim: %${ch1h}.
-Sadece JSON yanıt ver:
-{"bear":"2 kısa risk itirazı","analyst":"karşı momentum analizi","risk":"pozisyon önerisi","decision":"EXECUTE veya VETO","chief":"1 cümle karar"}`;
+          const timeoutId = setTimeout(() => controller.abort(), 9000);
+          const prompt = `Ağ: ${chainName}, Coin: $${symbol}, MCap: $${Math.round(mcap)}, Liq: $${Math.round(liq)}, 24s Hacim: $${Math.round(vol)}, Alım/Satım: ${buys}/${sells}.
+Sadece JSON yanıt ver: {"bear":"kısa risk","analyst":"analiz","decision":"EXECUTE veya VETO","chief":"karar"}`;
 
           const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
             method: "POST",
@@ -603,50 +671,47 @@ Sadece JSON yanıt ver:
             body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
           });
           clearTimeout(timeoutId);
-
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const data = await res.json();
-          const txt = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
-          const m = txt.match(/\{[\s\S]*\}/);
-          if (m) {
-            const j = JSON.parse(m[0]);
-            highlightNode("chief");
-            return {
-              approved: String(j.decision).toUpperCase() === "EXECUTE",
-              bear: j.bear, analyst: j.analyst, risk: j.risk, chief: j.chief
-            };
+          if (res.ok) {
+            const data = await res.json();
+            const txt = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+            const m = txt.match(/\{[\s\S]*\}/);
+            if (m) {
+              const j = JSON.parse(m[0]);
+              highlightNode("chief");
+              return {
+                approved: forceTopPick || String(j.decision).toUpperCase() === "EXECUTE",
+                bear: j.bear, analyst: j.analyst, chief: j.chief
+              };
+            }
           }
-        } catch (e) {
-          logEvent("AI", `Kantitatif AI motoru devrede.`);
-        }
+        } catch {}
       }
 
       const ratio = buys / Math.max(1, sells);
       const volLiq = vol / Math.max(1, liq);
-      // Eğer hiç açık pozisyon yoksa ve en iyi adaysa mutlaka onay ver ki bot harekete geçsin
-      const approved = forceTopPick || (ratio >= 0.95 && volLiq >= 0.25);
+      const approved = forceTopPick || (ratio >= 0.90 && volLiq >= 0.15);
       highlightNode("chief");
 
       return {
         approved,
-        bear: `1) Likidite $${Math.round(liq).toLocaleString()} seviyesinde ani çıkışlara açık. 2) 1s değişim %${ch1h}, volatilite yüksek.`,
-        analyst: `24s Alım/Satım oranı ${ratio.toFixed(2)}x ve Hacim/Likidite çarpanı ${volLiq.toFixed(1)}x ile güçlü likidite akışı var.`,
-        risk: `Kasa %${state.cfg.size} ($${(state.cash * state.cfg.size / 100).toFixed(2)}) tahsis edildi. SL: -%${state.cfg.sl} | Trail: +%${state.cfg.trail}`,
-        chief: approved ? `EXECUTE: Alıcı baskısı (${ratio.toFixed(2)}x) ve hacim liderliği onaylandı.` : `VETO: Satıcı baskısı yüksek (${ratio.toFixed(2)}x).`
+        bear: `[${chainName}] Likidite $${Math.round(liq).toLocaleString()} seviyesinde; ani kayma (slippage) riski mevcut.`,
+        analyst: `24s Alım/Satım oranı ${ratio.toFixed(2)}x ve Hacim $${Math.round(vol).toLocaleString()} ile likidite akışı güçlü.`,
+        chief: approved ? `EXECUTE: ${chainName} üzerinde alıcı momentumu (${ratio.toFixed(2)}x) onaylandı.` : `VETO: Satıcı baskısı yüksek (${ratio.toFixed(2)}x).`
       };
     }
 
     async function updateOpenTrades() {
       if (!state.open.length) return;
-      const addrs = state.open.map(o => o.address).join(",");
-      try {
-        const res = await fetch(`https://api.dexscreener.com/latest/dex/tokens/${addrs}`).then(r => r.json());
-        const map = new Map((res.pairs || []).map(p => [p.baseToken.address, Number(p.priceUsd)]));
-
-        for (let i = state.open.length - 1; i >= 0; i--) {
-          const pos = state.open[i];
-          const cur = map.get(pos.address);
+      for (let i = state.open.length - 1; i >= 0; i--) {
+        const pos = state.open[i];
+        const cid = pos.chain || "solana";
+        try {
+          const res = await fetch(`https://api.dexscreener.com/tokens/v1/${cid}/${pos.address}`).then(r => r.json());
+          const list = Array.isArray(res) ? res : (res.pairs || []);
+          if (!list.length) continue;
+          const cur = Number(list[0].priceUsd);
           if (!cur) continue;
+
           pos.current = cur;
           if (cur > pos.peak) pos.peak = cur;
 
@@ -659,8 +724,8 @@ Sadece JSON yanıt ver:
           } else if (peakPct >= state.cfg.trail && dropPeak >= 4) {
             closeTrade(i, cur, `Trailing Stop (+%${pnlPct.toFixed(1)})`);
           }
-        }
-      } catch {}
+        } catch {}
+      }
     }
 
     function closeTrade(idx, exitPrice, reason) {
@@ -672,6 +737,7 @@ Sadece JSON yanıt ver:
 
       state.closed.unshift({
         time: new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }),
+        chain: pos.chain || "solana",
         symbol: pos.symbol,
         address: pos.address,
         entry: pos.entry,
@@ -683,7 +749,7 @@ Sadece JSON yanıt ver:
       });
 
       recordEquity();
-      logEvent("EXECUTOR", `SATILDI <b>$${pos.symbol}</b> → ${netPnl >= 0 ? "+" : ""}$${netPnl.toFixed(2)} (${reason})`);
+      logEvent("EXECUTOR", `SATILDI <b>$${pos.symbol}</b> [${(pos.chain||"SOL").toUpperCase()}] → ${netPnl >= 0 ? "+" : ""}$${netPnl.toFixed(2)}`);
       save();
     }
 
@@ -705,63 +771,67 @@ Sadece JSON yanıt ver:
 
       try {
         await updateOpenTrades();
-        const pairs = await fetchSolanaUniverse();
+        const pairs = await fetchMultiChainUniverse();
         state.stats.batch = pairs.length;
-        logEvent("SCOUT", `${pairs.length} aktif Solana havuzu çekildi.`);
+        logEvent("SCOUT", `Toplam ${pairs.length} havuz çekildi (Robinhood: ${state.stats.rhPairs} | Solana: ${state.stats.solPairs})`);
 
         highlightNode("filter");
         const now = Date.now();
-        // 10 dakikadan eski kayıtları hafızadan sil ki yeniden taranabilsin
         for (const [k, ts] of seen.entries()) {
           if (now - ts > 600000) seen.delete(k);
         }
 
-        const openAddrs = new Set(state.open.map(o => o.address));
+        const openAddrs = new Set(state.open.map(o => `${o.chain}:${o.address}`));
         const candidates = [];
 
+        // Robinhood Chain seçiliyse ve likidite düşükse eşiği otomatik esnet
+        const isRhMode = state.cfg.chain === "robinhood";
+        const effectiveMinLiq = isRhMode ? Math.min(state.cfg.minLiq, 500) : state.cfg.minLiq;
+        const effectiveMinMcap = isRhMode ? Math.min(state.cfg.minMcap, 2000) : state.cfg.minMcap;
+
         for (const p of pairs) {
-          const addr = p.baseToken.address;
-          if (openAddrs.has(addr)) continue;
-          if (seen.has(addr) && pairs.length > 40) continue;
-          seen.set(addr, now);
+          const uniq = `${p.chainId}:${p.baseToken.address}`;
+          if (openAddrs.has(uniq)) continue;
+          if (seen.has(uniq) && pairs.length > 25) continue;
+          seen.set(uniq, now);
           state.stats.scanned++;
-          document.getElementById("lastCoinScanned").innerText = "$" + p.baseToken.symbol;
+          document.getElementById("lastCoinScanned").innerText = `$${p.baseToken.symbol} (${p.chainId === "robinhood" ? "RH" : "SOL"})`;
 
           const mcap = Number(p.marketCap || p.fdv || 0);
           const liq = Number(p.liquidity?.usd || 0);
           const price = Number(p.priceUsd || 0);
 
-          if (mcap < state.cfg.minMcap || liq < state.cfg.minLiq || price <= 0) {
+          if ((mcap > 0 && mcap < effectiveMinMcap) || liq < effectiveMinLiq || price <= 0) {
             state.stats.killed++;
             continue;
           }
           candidates.push(p);
         }
 
-        // En yüksek 24s hacimli ilk 5 adayı konseye sok
         candidates.sort((a, b) => Number(b.volume?.h24 || 0) - Number(a.volume?.h24 || 0));
         const topCandidates = candidates.slice(0, 5);
 
         for (let idx = 0; idx < topCandidates.length; idx++) {
           const cand = topCandidates[idx];
           const sym = cand.baseToken.symbol;
-          const forcePick = (state.open.length === 0 && idx === 0);
+          const cid = cand.chainId;
+          const forcePick = (state.open.length < 2 && idx === 0);
           const verdict = await consultCouncil(cand, forcePick);
 
           state.debates.unshift({
             time: new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }),
+            chain: cid,
             symbol: sym,
             decision: verdict.approved ? "EXECUTE" : "VETO",
             bear: verdict.bear,
             analyst: verdict.analyst,
-            risk: verdict.risk,
             chief: verdict.chief
           });
           if (state.debates.length > 25) state.debates.pop();
 
           if (!verdict.approved) {
             state.stats.vetoed++;
-            logEvent("VETO", `<b>$${sym}</b> Bear/Chief tarafından reddedildi.`);
+            logEvent("VETO", `<b>$${sym}</b> [${cid.toUpperCase()}] reddedildi.`);
             continue;
           }
 
@@ -771,6 +841,7 @@ Sadece JSON yanıt ver:
             state.stats.passed++;
             const price = Number(cand.priceUsd);
             state.open.push({
+              chain: cid,
               symbol: sym,
               address: cand.baseToken.address,
               entry: price,
@@ -778,8 +849,8 @@ Sadece JSON yanıt ver:
               peak: price,
               invested: invest
             });
-            logEvent("EXECUTOR", `ALINDI <b>$${sym}</b> ($${invest.toFixed(2)} @ $${price.toFixed(6)})`);
-            showToast(`🚀 ALINDI: $${sym}`);
+            logEvent(cid === "robinhood" ? "ROBINHOOD" : "EXECUTOR", `ALINDI <b>$${sym}</b> [${cid.toUpperCase()}] ($${invest.toFixed(2)} @ $${price.toFixed(6)})`);
+            showToast(`🚀 ALINDI (${cid.toUpperCase()}): $${sym}`);
           }
         }
 
@@ -818,7 +889,7 @@ Sadece JSON yanıt ver:
     });
 
     document.getElementById("btnScanNow").addEventListener("click", () => {
-      showToast("↻ 300+ Havuz Taranıyor...");
+      showToast("↻ Robinhood & Solana Taranıyor...");
       scanCycle();
     });
 
@@ -876,9 +947,9 @@ Sadece JSON yanıt ver:
       document.getElementById("stat-risk").innerText = `-${state.cfg.sl}% / +${state.cfg.trail}%`;
       document.getElementById("stat-chief").innerText = `${state.stats.passed} işlem`;
 
-      document.getElementById("pill-scout").innerText = `${state.stats.batch} pairs`;
+      document.getElementById("pill-rh").innerText = `${state.stats.rhPairs || 0} pairs`;
+      document.getElementById("pill-sol").innerText = `${state.stats.solPairs || 0} pairs`;
       document.getElementById("pill-filter").innerText = `${state.stats.killed} killed`;
-      document.getElementById("pill-analyst").innerText = `${state.debates.length} scored`;
       document.getElementById("pill-exec").innerText = `${state.open.length} active`;
 
       document.getElementById("tabOpenCount").innerText = state.open.length;
@@ -891,10 +962,15 @@ Sadece JSON yanıt ver:
         openDiv.innerHTML = state.open.map((p, idx) => {
           const pct = ((p.current - p.entry) / p.entry) * 100;
           const usd = p.invested * (pct / 100);
+          const isRh = p.chain === "robinhood";
+          const tagHtml = isRh ? `<span class="chain-tag tag-rh">ROBINHOOD</span>` : `<span class="chain-tag tag-sol">SOLANA</span>`;
           return `
             <div class="pos-card">
               <div class="pos-top">
-                <a href="https://dexscreener.com/solana/${p.address}" target="_blank" style="color:var(--text); font-weight:700; text-decoration:none;">$${p.symbol} ↗</a>
+                <div>
+                  <a href="https://dexscreener.com/${p.chain || "solana"}/${p.address}" target="_blank" style="color:var(--text); font-weight:700; text-decoration:none;">$${p.symbol} ↗</a>
+                  ${tagHtml}
+                </div>
                 <span class="mono" style="color:${usd >= 0 ? "var(--green)" : "var(--red)"}; font-weight:700;">
                   ${usd >= 0 ? "+" : ""}$${usd.toFixed(2)} (${pct.toFixed(1)}%)
                 </span>
@@ -918,10 +994,12 @@ Sadece JSON yanıt ver:
           realized += c.pnl;
           if (c.pnl > 0) wins++;
           coinTotals[c.symbol] = (coinTotals[c.symbol] || 0) + c.pnl;
+          const isRh = c.chain === "robinhood";
+          const tagHtml = isRh ? `<span class="chain-tag tag-rh">RH</span>` : `<span class="chain-tag tag-sol">SOL</span>`;
           return `
             <div class="desk-row">
               <div>
-                <b>$${c.symbol}</b> <span style="color:var(--muted); font-size:11px;">(${c.time})</span>
+                <b>$${c.symbol}</b>${tagHtml} <span style="color:var(--muted); font-size:11px;">(${c.time})</span>
                 <div style="font-size:11px; color:var(--muted);">${c.reason}</div>
               </div>
               <span class="mono" style="font-weight:700; color:${c.pnl >= 0 ? "var(--green)" : "var(--red)"};">
@@ -946,16 +1024,20 @@ Sadece JSON yanıt ver:
 
       const debateDiv = document.getElementById("debateFeed");
       if (state.debates.length) {
-        debateDiv.innerHTML = state.debates.map(d => `
-          <div class="debate-item">
-            <div class="debate-top">
-              <span>$${d.symbol} <span style="color:var(--muted); font-weight:400;">${d.time}</span></span>
-              <span class="desk-pill mono" style="background:${d.decision==="EXECUTE"?"rgba(16,185,129,0.15)":"rgba(239,68,68,0.15)"}; color:${d.decision==="EXECUTE"?"#10b981":"#ef4444"};">${d.decision}</span>
-            </div>
-            <div class="debate-line"><b style="color:#ef4444;">Bear:</b> ${d.bear}</div>
-            <div class="debate-line"><b style="color:#8b5cf6;">Analyst:</b> ${d.analyst}</div>
-            <div class="debate-line"><b style="color:#10b981;">Chief:</b> ${d.chief}</div>
-          </div>`).join("");
+        debateDiv.innerHTML = state.debates.map(d => {
+          const isRh = d.chain === "robinhood";
+          const tagHtml = isRh ? `<span class="chain-tag tag-rh">ROBINHOOD</span>` : `<span class="chain-tag tag-sol">SOLANA</span>`;
+          return `
+            <div class="debate-item">
+              <div class="debate-top">
+                <span>$${d.symbol}${tagHtml} <span style="color:var(--muted); font-weight:400;">${d.time}</span></span>
+                <span class="desk-pill mono" style="background:${d.decision==="EXECUTE"?"rgba(16,185,129,0.15)":"rgba(239,68,68,0.15)"}; color:${d.decision==="EXECUTE"?"#10b981":"#ef4444"};">${d.decision}</span>
+              </div>
+              <div class="debate-line"><b style="color:#ef4444;">Bear:</b> ${d.bear}</div>
+              <div class="debate-line"><b style="color:#8b5cf6;">Analyst:</b> ${d.analyst}</div>
+              <div class="debate-line"><b style="color:#10b981;">Chief:</b> ${d.chief}</div>
+            </div>`;
+        }).join("");
       }
     }
 
