@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>GROK QUANT // 16-Agent Full-Auto Sniper Terminal</title>
+  <title>GROK QUANT // Sub-Second 16-Agent Swarm & Mnemonic Wallet</title>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.2/ethers.umd.min.js"></script>
   <script src="https://unpkg.com/@solana/web3.js@1.95.3/lib/index.iife.min.js"></script>
   <style>
     :root {
       --bg: #030507;
-      --glass: rgba(13, 18, 24, 0.72);
-      --glass-2: rgba(20, 28, 38, 0.78);
+      --glass: rgba(13, 18, 24, 0.74);
+      --glass-2: rgba(20, 28, 38, 0.82);
       --glass-border: rgba(255, 255, 255, 0.08);
       --lime: #ccff00;
       --lime-glow: rgba(204, 255, 0, 0.35);
@@ -44,10 +44,10 @@
     .mono { font-family: 'JetBrains Mono', monospace; }
     .display { font-family: 'Space Grotesk', sans-serif; }
     .ticker-wrap {
-      width: 100%; background: rgba(8, 12, 16, 0.9); border-bottom: 1px solid var(--glass-border);
+      width: 100%; background: rgba(8, 12, 16, 0.92); border-bottom: 1px solid var(--glass-border);
       backdrop-filter: blur(12px); overflow: hidden; padding: 7px 0; margin-bottom: 14px;
     }
-    .ticker-track { display: flex; gap: 28px; white-space: nowrap; animation: tickerScroll 28s linear infinite; font-size: 11px; }
+    .ticker-track { display: flex; gap: 28px; white-space: nowrap; animation: tickerScroll 24s linear infinite; font-size: 11px; }
     @keyframes tickerScroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
     .container { max-width: 1160px; margin: 0 auto; padding: 0 14px; }
     .glass-card {
@@ -69,7 +69,7 @@
       background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35);
       color: var(--emerald); font-size: 11.5px; font-weight: 700;
     }
-    .dot-live { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); animation: ping 1.3s infinite; }
+    .dot-live { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); animation: ping 0.8s infinite; }
     .dot-live.paused { background: var(--amber); animation: none; }
     @keyframes ping { 0% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.45); opacity: 0.45; } 100% { transform: scale(1); opacity: 1; } }
     .wallet-strip {
@@ -96,7 +96,7 @@
     .cta-row { display: grid; grid-template-columns: 1.6fr 1fr 0.8fr 0.8fr; gap: 8px; margin-top: 14px; }
     button {
       background: var(--glass-2); color: var(--text); border: 1px solid var(--glass-border);
-      padding: 11px 10px; border-radius: 11px; font-weight: 700; font-size: 12px; cursor: pointer; transition: all 0.18s ease;
+      padding: 11px 10px; border-radius: 11px; font-weight: 700; font-size: 12px; cursor: pointer; transition: all 0.15s ease;
     }
     button:active { transform: scale(0.97); }
     button.btn-primary { background: linear-gradient(135deg, var(--lime), #a3e635); color: #030507; border: none; font-weight: 800; box-shadow: 0 6px 20px var(--lime-glow); }
@@ -113,7 +113,7 @@
     @media (max-width: 820px) { .agents-16-grid { grid-template-columns: repeat(2, 1fr); } }
     .agent-card { background: rgba(15, 21, 29, 0.8); border: 1px solid var(--glass-border); border-radius: 14px; padding: 11px; position: relative; overflow: hidden; }
     .agent-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--ac, var(--lime)); opacity: 0.45; }
-    .agent-card.active-pulse { border-color: var(--ac, var(--lime)); box-shadow: 0 0 22px rgba(204, 255, 0, 0.2); }
+    .agent-card.active-pulse { border-color: var(--ac, var(--lime)); box-shadow: 0 0 22px rgba(204, 255, 0, 0.22); }
     .ag-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
     .ag-badge { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 11px; color: #030507; background: var(--ac, var(--lime)); }
     .ag-layer { font-size: 9px; padding: 2px 6px; border-radius: 5px; background: rgba(255, 255, 255, 0.06); color: var(--muted); }
@@ -130,11 +130,14 @@
     .debate-box { background: rgba(15, 21, 29, 0.85); border: 1px solid var(--glass-border); border-radius: 13px; padding: 12px; font-size: 11.5px; line-height: 1.5; margin-bottom: 8px; }
     .form-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .inp-grp label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
-    .inp-grp input { width: 100%; background: rgba(5, 8, 12, 0.9); border: 1px solid var(--glass-border); color: var(--text); padding: 10px; border-radius: 9px; font-size: 12px; }
+    .inp-grp input, .inp-grp textarea {
+      width: 100%; background: rgba(5, 8, 12, 0.9); border: 1px solid var(--glass-border); color: var(--text);
+      padding: 10px; border-radius: 9px; font-size: 12px; font-family: 'JetBrains Mono', monospace;
+    }
     #toast {
       position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(100px);
       background: var(--lime); color: #030507; font-weight: 800; font-size: 12px;
-      padding: 11px 20px; border-radius: 99px; z-index: 9999; transition: 0.3s ease;
+      padding: 11px 20px; border-radius: 99px; z-index: 9999; transition: 0.25s ease;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
     }
     #toast.show { transform: translateX(-50%) translateY(0); }
@@ -148,7 +151,7 @@
 
   <div class="ticker-wrap mono">
     <div class="ticker-track" id="liveTicker">
-      <span>⚡ FULL-AUTO SNIPER ACTIVE (ALL POTENTIALS)</span><span>•</span><span>🤖 16 AUTONOMOUS AGENTS</span><span>•</span><span>🛡️ ZERO-POPUP AUTO-SIGNER</span>
+      <span>⚡ SUB-SECOND (500ms) RADAR ACTIVE</span><span>•</span><span>🤖 16 AUTONOMOUS AGENTS</span><span>•</span><span>🪶 ROBINHOOD FULL ECOSYSTEM (AI, CASHCAT, PONS, STONK, NVDA, USDG)</span>
     </div>
   </div>
 
@@ -157,8 +160,8 @@
       <div class="brand">
         <div class="brand-logo display">16</div>
         <div>
-          <div class="brand-title display">GROK QUANT <span style="color:var(--lime);">// FULL-AUTO SNIPER</span></div>
-          <div class="brand-sub mono">Tüm Potansiyel Coinlerde Eşzamanlı İmzasız Al-Sat Motoru</div>
+          <div class="brand-title display">GROK QUANT <span style="color:var(--lime);">// SUB-SECOND SNIPER</span></div>
+          <div class="brand-sub mono">Saniyenin Altında Tüm Coinleri Takip Eden İmzasız Otonom Terminal</div>
         </div>
       </div>
       <div class="status-badge mono">
@@ -169,7 +172,7 @@
 
     <div class="wallet-strip mono">
       <div style="font-size:11px;">
-        <span style="color:var(--lime); font-weight:800;">⚡ OTONOM CÜZDAN:</span>
+        <span style="color:var(--lime); font-weight:800;">⚡ AKTİF CÜZDAN:</span>
         <span id="botEvmAddr" style="color:var(--text); font-weight:700; margin-left:6px;">-</span>
       </div>
       <div style="display:flex; align-items:center; gap:8px;">
@@ -194,12 +197,12 @@
           </div>
 
           <div class="mono" style="font-size:11px; color:var(--muted); margin-top:6px;" id="equitySub">
-            Çoklu Pozisyon (Max 15) • İşlem Başı: 0.000005 ETH (~$0.015)
+            Sub-Second (500ms) • Multi-Hop (WETH/USDG/NVDA) • Max 15 Pozisyon
           </div>
           <div class="equity-big mono" id="equityDisplay">$0.1300</div>
           <div>
             <span class="pnl-chip mono" id="pnlDisplay">+$0.0000 (0.0%)</span>
-            <span class="mono" style="font-size:11px; color:var(--muted); margin-left:8px;" id="winRateBadge">Win Rate: %0</span>
+            <span class="mono" style="font-size:11px; color:var(--cyan); margin-left:8px;" id="tickSpeedBadge">Hız: 500ms</span>
           </div>
 
           <div class="cta-row">
@@ -212,7 +215,7 @@
 
         <div class="chart-panel">
           <div class="chart-header mono">
-            <span style="color:var(--lime); font-weight:700;">📈 CANLI PORTFÖY & İVME EĞRİSİ (60 FPS)</span>
+            <span style="color:var(--lime); font-weight:700;">📈 CANLI MİKRO-TİCK PORTFÖY EĞRİSİ</span>
             <span id="chartPeakLabel">Zirve: $0.1300</span>
           </div>
           <canvas id="liveEquityCanvas"></canvas>
@@ -225,7 +228,7 @@
       <div class="nav-tab" data-tab="radar">📡 Canlı Radar (<span id="tabRadarCount">0</span>)</div>
       <div class="nav-tab" data-tab="trades">💰 İşlemler (<span id="tabOpenCount">0</span>)</div>
       <div class="nav-tab" data-tab="debate">🧠 Konsey Kararları (<span id="tabDebateCount">0</span>)</div>
-      <div class="nav-tab" data-tab="settings">🔑 Cüzdan & Çekim</div>
+      <div class="nav-tab" data-tab="settings">🔑 Kurtarma Cümlesi & Cüzdan</div>
     </div>
 
     <!-- SEKME 1: 16 AJAN -->
@@ -241,7 +244,7 @@
 
       <div class="glass-card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:11px;" class="mono">
-          <span style="color:var(--muted); font-weight:700;">⚡ CANLI İŞLEM & AUTO-SIGNER TELEMETRİ AKIŞI</span>
+          <span style="color:var(--muted); font-weight:700;">⚡ SUB-SECOND CANLI İŞLEM TELEMETRİSİ</span>
           <span id="btnClearLog" style="cursor:pointer; color:var(--lime);">Temizle</span>
         </div>
         <div class="feed-scroll mono" id="logFeed" style="max-height:240px;"></div>
@@ -252,7 +255,7 @@
     <div class="view-sec" id="sec-radar">
       <div class="glass-card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:11px;" class="mono">
-          <span style="color:var(--lime); font-weight:700;">📡 YAKALANAN TÜM COİNLER</span>
+          <span style="color:var(--lime); font-weight:700;">📡 ROBINHOOD & SOLANA TÜM YAKALANAN COİNLER</span>
           <span id="radarTotalLabel">0 COİN</span>
         </div>
         <div id="allTokensList" style="max-height:520px; overflow-y:auto;"></div>
@@ -263,7 +266,7 @@
     <div class="view-sec" id="sec-trades">
       <div class="glass-card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:11px;" class="mono">
-          <span style="color:var(--emerald); font-weight:700;">AÇIK POZİSYONLAR (CANLI FİYAT & AUTO-SELL)</span>
+          <span style="color:var(--emerald); font-weight:700;">AÇIK POZİSYONLAR (500ms CANLI FİYAT TAKİBİ)</span>
           <span id="cashLabel">Nakit: $0.1300</span>
         </div>
         <div id="openPositionsList"></div>
@@ -284,47 +287,73 @@
       </div>
     </div>
 
-    <!-- SEKME 5: CÜZDAN YEDEKLEME & TEK TIKLA ÇEKİM -->
+    <!-- SEKME 5: KURTARMA CÜMLESİ (MNEMONIC) İLE CÜZDAN EKLEME & ÇEKİM -->
     <div class="view-sec" id="sec-settings">
-      <div class="glass-card" style="border-color: rgba(16, 185, 129, 0.35);">
-        <div style="font-size:12px; font-weight:800; color:var(--emerald); margin-bottom:8px;" class="mono">
-          💸 BAKİYEYİ ANA CÜZDANINA GERİ AKTAR (WITHDRAW ETH)
+      <!-- BÖLÜM 1: KENDİ KURTARMA İFADELERİNLE CÜZDAN EKLE -->
+      <div class="glass-card" style="border-color: rgba(204, 255, 0, 0.4);">
+        <div style="font-size:12px; font-weight:800; color:var(--lime); margin-bottom:8px;" class="mono">
+          🌱 KENDİ KURTARMA İFADELERİNLE (12/24 KELİME) CÜZDAN EKLE
         </div>
+        <p style="font-size:11px; color:var(--muted); margin-bottom:10px; line-height:1.45;">
+          Mevcut cüzdanının <b>12 veya 24 kelimelik kurtarma cümlesini</b> (veya <code>0x...</code> Private Key'ini) aşağıya yazarak doğrudan kendi cüzdanını bağlayabilirsin. Veriler yalnızca senin tarayıcında saklanır.
+        </p>
         <div class="inp-grp" style="margin-bottom:10px;">
-          <label>Alıcı Ana Cüzdan Adresin (0x...)</label>
-          <input type="text" id="inWithdrawTo" placeholder="0x Senin MetaMask Adresin...">
+          <label>12 / 24 Kelime Kurtarma Cümlesi veya 0x Private Key Girin</label>
+          <textarea id="inImportPhrase" rows="2" placeholder="kelime1 kelime2 kelime3 ... kelime12 (veya 0x...)"></textarea>
         </div>
-        <button class="btn-primary" id="btnWithdrawAll" style="width:100%; padding:12px;">
-          🚀 Tüm ETH Bakiyesini Ana Cüzdanıma Aktar
+        <button class="btn-primary" id="btnImportWallet" style="width:100%; padding:12px;">
+          🔗 Kurtarma İfadeleriyle Cüzdanı Bağla
         </button>
       </div>
 
+      <!-- BÖLÜM 2: AKTİF CÜZDANIN KURTARMA CÜMLESİ & YEDEĞİ -->
       <div class="glass-card">
-        <div style="font-size:12px; font-weight:800; color:var(--lime); margin-bottom:8px;" class="mono">
-          🔑 ÖZEL ANAHTAR (PRIVATE KEY) YEDEKLE & METAMASK'A AKTAR
+        <div style="font-size:12px; font-weight:800; color:var(--cyan); margin-bottom:8px;" class="mono">
+          🔑 AKTİF CÜZDAN KURTARMA CÜMLESİ (SEED PHRASE) & PRIVATE KEY
         </div>
         <div class="inp-grp" style="margin-bottom:8px;">
-          <label>Bot EVM (Robinhood Chain 4663) Private Key</label>
+          <label>12 Kelimelik Kurtarma İfadesi (Seed Phrase)</label>
+          <input type="password" id="inActiveMnemonic" readonly placeholder="Bu cüzdan Private Key ile içe aktarıldı (Seed Phrase yok)">
+        </div>
+        <div class="inp-grp" style="margin-bottom:10px;">
+          <label>EVM (Robinhood Chain 4663) Private Key</label>
           <input type="password" id="inEvmPrivKey" readonly>
         </div>
-        <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:8px; margin-bottom:16px;">
-          <button id="btnToggleKeys">👁️ Göster</button>
-          <button id="btnCopyPrivKey" style="border-color:var(--lime); color:var(--lime);">📋 Key Kopyala</button>
-          <button id="btnNewBurner" style="color:var(--red);">⚠️ Yeni Üret</button>
+        <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:8px; margin-bottom:12px;">
+          <button id="btnToggleKeys">👁️ Göster / Gizle</button>
+          <button id="btnCopyMnemonic" style="border-color:var(--lime); color:var(--lime);">📋 Cümleyi Kopyala</button>
+          <button id="btnNewBurner" style="color:var(--amber);">🔄 Yeni 12 Kelime Üret</button>
         </div>
+      </div>
 
-        <div style="font-size:12px; font-weight:800; color:var(--cyan); margin-bottom:10px;" class="mono">
-          ⚡ FULL-AUTO SCALPING PARAMETRELERİ
+      <!-- BÖLÜM 3: TEK TIKLA ETH ÇEKME -->
+      <div class="glass-card" style="border-color: rgba(16, 185, 129, 0.35);">
+        <div style="font-size:12px; font-weight:800; color:var(--emerald); margin-bottom:8px;" class="mono">
+          💸 TÜM BAKİYEYİ BAŞKA ADRESE AKTAR (WITHDRAW ETH)
+        </div>
+        <div class="inp-grp" style="margin-bottom:10px;">
+          <label>Alıcı Cüzdan Adresi (0x...)</label>
+          <input type="text" id="inWithdrawTo" placeholder="0x...">
+        </div>
+        <button id="btnWithdrawAll" style="width:100%; padding:11px; border-color:var(--emerald); color:var(--emerald);">
+          🚀 Tüm ETH Bakiyesini Gönder
+        </button>
+      </div>
+
+      <!-- BÖLÜM 4: SUB-SECOND & SCALPING PARAMETRELERİ -->
+      <div class="glass-card">
+        <div style="font-size:12px; font-weight:800; color:var(--purple); margin-bottom:10px;" class="mono">
+          ⚡ SANİYENİN ALTINDA TAKİP (SUB-SECOND) & SCALPING AYARLARI
         </div>
         <div class="form-2">
+          <div class="inp-grp"><label>Fiyat Takip Hızı (Milisaniye • 500ms = 0.5sn)</label><input type="number" step="100" min="250" id="inTickMs" value="500"></div>
           <div class="inp-grp"><label>RH İşlem Başı ETH (~$0.015 = 0.000005)</label><input type="number" step="0.000001" id="inTradeEth" value="0.000005"></div>
-          <div class="inp-grp"><label>Maksimum Eşzamanlı Pozisyon</label><input type="number" id="inMaxPos" value="15"></div>
           <div class="inp-grp"><label>Stop-Loss (%)</label><input type="number" id="inSl" value="6"></div>
           <div class="inp-grp"><label>Hızlı Kâr Al / Trailing (%)</label><input type="number" id="inTrail" value="12"></div>
-          <div class="inp-grp"><label>Tarama Hızı (Saniye)</label><input type="number" id="inInterval" value="6"></div>
+          <div class="inp-grp"><label>Maksimum Eşzamanlı Pozisyon</label><input type="number" id="inMaxPos" value="15"></div>
           <div class="inp-grp"><label>Simülasyon Bakiye ($)</label><input type="number" step="0.01" id="inInitBal" value="0.13"></div>
         </div>
-        <button id="btnSaveSettings" style="width:100%; margin-top:14px; padding:12px; border-color:var(--lime); color:var(--lime);">💾 Parametreleri Kaydet</button>
+        <button id="btnSaveSettings" style="width:100%; margin-top:14px; padding:12px; border-color:var(--lime); color:var(--lime);">💾 Ayarları Kaydet</button>
       </div>
     </div>
   </div>
@@ -334,37 +363,49 @@
       { id: "scout", code: "SC", name: "SCOUT", layer: "KEŞİF", desc: "Çoklu DEX havuz tarayıcı", color: "#3b82f6" },
       { id: "sniper", code: "SN", name: "SNIPER", layer: "KEŞİF", desc: "Yeni pair & ilk blok avcısı", color: "#ccff00" },
       { id: "whale", code: "WH", name: "WHALE", layer: "KEŞİF", desc: "Büyük cüzdan giriş radarı", color: "#06b6d4" },
-      { id: "mempool", code: "MP", name: "MEMPOOL", layer: "KEŞİF", desc: "Anlık TX akış dinleyici", color: "#38bdf8" },
+      { id: "mempool", code: "MP", name: "MEMPOOL", layer: "KEŞİF", desc: "Sub-second TX dinleyici", color: "#38bdf8" },
       { id: "rugshield", code: "RS", name: "RUG-SHIELD", layer: "GÜVENLİK", desc: "Honeypot & kontrat kalkanı", color: "#f97316" },
-      { id: "liqguard", code: "LG", name: "LIQ-GUARD", layer: "GÜVENLİK", desc: "Havuz derinlik & kilit kontrol", color: "#fb923c" },
+      { id: "liqguard", code: "LG", name: "LIQ-GUARD", layer: "GÜVENLİK", desc: "WETH/USDG/NVDA derinlik", color: "#fb923c" },
       { id: "gasopt", code: "GS", name: "GAS-OPT", layer: "GÜVENLİK", desc: "$0.13 bakiye & gas koruma", color: "#f59e0b" },
       { id: "filter", code: "FL", name: "FILTER", layer: "GÜVENLİK", desc: "Ölü hacim & spam temizleyici", color: "#eab308" },
       { id: "quant", code: "QT", name: "QUANT", layer: "ANALİZ", desc: "Matematiksel ivme skoru", color: "#ec4899" },
-      { id: "momentum", code: "MM", name: "MOMENTUM", layer: "ANALİZ", desc: "5dk/1s hacim patlama ölçer", color: "#d946ef" },
+      { id: "momentum", code: "MM", name: "MOMENTUM", layer: "ANALİZ", desc: "Milisaniyelik hacim sıçraması", color: "#d946ef" },
       { id: "sentiment", code: "ST", name: "SENTIMENT", layer: "ANALİZ", desc: "Meme viral & hype endeksi", color: "#a855f7" },
       { id: "orderflow", code: "OF", name: "ORDERFLOW", layer: "ANALİZ", desc: "Alım/Satım baskı dengesi", color: "#8b5cf6" },
       { id: "bear", code: "BR", name: "BEAR", layer: "KARAR", desc: "Şeytanın avukatı & risk veto", color: "#ef4444" },
       { id: "analyst", code: "AN", name: "ANALYST", layer: "KARAR", desc: "12 ajan veri sentez lideri", color: "#14b8a6" },
       { id: "risk", code: "RK", name: "RISK", layer: "KARAR", desc: "-6% SL / +12% Trailing bekçisi", color: "#10b981" },
-      { id: "chief", code: "CH", name: "CHIEF", layer: "İCRA", desc: "İmzasız otonom swap tetiği", color: "#ffffff" }
+      { id: "chief", code: "CH", name: "CHIEF", layer: "İCRA", desc: "Multi-Hop otonom swap tetiği", color: "#ffffff" }
     ];
 
-    const DB_KEY = "grok_quant_16agents_v10";
+    const DB_KEY = "grok_quant_16agents_v11";
     const WALLET_KEY = "grok_swarm_burner_keys_v1";
     const RH_RPC = "https://rpc.mainnet.chain.robinhood.com";
     const RH_WETH = "0x4200000000000000000000000000000000000006";
     const RH_SWAP_ROUTER = "0x2626664c2603336E57B271c5C0b26F421741e481";
 
+    // Robinhood Chain (4663) Tam Ekosistem Sorgu Havuzu (Meme Coinler + Hisse Pariteli Havuzlar + DeFi)
+    const RH_ECOSYSTEM_QUERIES = [
+      "robinhood", "WETH", "USDG", "USDe", "4663",
+      "AI", "CASHCAT", "PONS", "STONK", "BONER", "MICRODUCK", "INDEX", "PIPEDOG", "TENDIES", "HMM", "SAYLORMOON", "SHRUB", "ARROW", "HOODRAT", "YOLO", "OBS",
+      "NVDA", "TSLA", "HIMS", "MSTR", "AAPL", "COIN", "AMD", "PLTR",
+      "CAT", "DOG", "PEPE", "MEME", "INU", "MOON", "AERO", "UNI"
+    ];
+
     const defaultData = {
-      cfg: { mode: "auto_live", chain: "robinhood", tradeEth: 0.000005, maxPos: 15, sl: 6, trail: 12, intervalSec: 6, initBal: 0.13 },
+      cfg: { mode: "auto_live", chain: "robinhood", tickMs: 500, tradeEth: 0.000005, maxPos: 15, sl: 6, trail: 12, initBal: 0.13 },
       simCash: 0.13, open: [], closed: [], debates: [], scannedList: [], equityCurve: [0.13, 0.13, 0.13, 0.13],
-      stats: { batch: 0, rhPairs: 0, solPairs: 0, scanned: 0, sniperHits: 0, killed: 0, vetoed: 0, passed: 0, lastQuant: 0 }
+      stats: { batch: 0, rhPairs: 0, solPairs: 0, scanned: 0, killed: 0, passed: 0 }
     };
 
     let state = JSON.parse(localStorage.getItem(DB_KEY)) || structuredClone(defaultData);
     let burner = null;
     let liveBalances = { eth: 0, ethUsd: 0, ethPrice: 3200 };
-    let running = false, busy = false, loopId = null;
+    let running = false;
+    let discoveryBusy = false;
+    let priceTickBusy = false;
+    let discoveryLoopId = null;
+    let priceTickLoopId = null;
     let activeAgentSet = new Set();
     const seen = new Map();
 
@@ -378,7 +419,7 @@
         </div>`).join("");
     }
 
-    function pulseAgents(ids, statusTxt = "Aktif...") {
+    function pulseAgents(ids, statusTxt = "Aktif") {
       document.querySelectorAll(".agent-card").forEach(c => c.classList.remove("active-pulse"));
       activeAgentSet = new Set(ids);
       ids.forEach(id => {
@@ -389,24 +430,91 @@
       });
     }
 
+    // ==========================================
+    // 1. KURTARMA CÜMLESİ (MNEMONIC) & CÜZDAN YÖNETİMİ
+    // ==========================================
     function initBurner(forceNew = false) {
       let saved = null;
       if (!forceNew) { try { saved = JSON.parse(localStorage.getItem(WALLET_KEY)); } catch {} }
       if (!saved || !saved.evmPriv) {
-        const w = ethers.Wallet.createRandom();
+        const w = ethers.Wallet.createRandom(); // 12 kelimelik mnemonic ile oluşturur
         const kp = solanaWeb3.Keypair.generate();
-        saved = { evmPriv: w.privateKey, evmAddr: w.address, solSecret: JSON.stringify(Array.from(kp.secretKey)), solAddr: kp.publicKey.toString() };
+        saved = {
+          mnemonic: w.mnemonic ? w.mnemonic.phrase : "",
+          evmPriv: w.privateKey,
+          evmAddr: w.address,
+          solSecret: JSON.stringify(Array.from(kp.secretKey)),
+          solAddr: kp.publicKey.toString()
+        };
         localStorage.setItem(WALLET_KEY, JSON.stringify(saved));
       }
       burner = saved;
       document.getElementById("botEvmAddr").innerText = `${burner.evmAddr.slice(0, 8)}...${burner.evmAddr.slice(-6)}`;
       document.getElementById("inEvmPrivKey").value = burner.evmPriv;
+      document.getElementById("inActiveMnemonic").value = burner.mnemonic || "(Private Key ile içe aktarılmış cüzdan)";
     }
+
+    // KULLANICININ 12/24 KELİME KURTARMA İFADESİYLE CÜZDAN EKLEMESİ
+    document.getElementById("btnImportWallet").addEventListener("click", () => {
+      const raw = document.getElementById("inImportPhrase").value.trim();
+      if (!raw) return showToast("⚠️ Lütfen kurtarma cümlenizi veya 0x anahtarınızı girin!");
+
+      try {
+        let walletObj = null;
+        let mnemonicPhrase = "";
+
+        if (raw.startsWith("0x") || (!raw.includes(" ") && raw.length >= 64)) {
+          const pk = raw.startsWith("0x") ? raw : "0x" + raw;
+          walletObj = new ethers.Wallet(pk);
+        } else {
+          const cleanedPhrase = raw.toLowerCase().replace(/\s+/g, " ");
+          walletObj = ethers.Wallet.fromPhrase(cleanedPhrase);
+          mnemonicPhrase = cleanedPhrase;
+        }
+
+        const kp = solanaWeb3.Keypair.generate();
+        burner = {
+          mnemonic: mnemonicPhrase,
+          evmPriv: walletObj.privateKey,
+          evmAddr: walletObj.address,
+          solSecret: burner?.solSecret || JSON.stringify(Array.from(kp.secretKey)),
+          solAddr: burner?.solAddr || kp.publicKey.toString()
+        };
+        localStorage.setItem(WALLET_KEY, JSON.stringify(burner));
+        document.getElementById("inImportPhrase").value = "";
+        initBurner(false);
+        refreshBalances();
+        logEvent("AUTO-TX", `YENİ CÜZDAN BAĞLANDI: <b>${burner.evmAddr.slice(0,10)}...</b>`);
+        showToast("✅ Cüzdanınız kurtarma ifadeleriyle başarıyla bağlandı!");
+      } catch (err) {
+        showToast("❌ Geçersiz kurtarma cümlesi veya Private Key! Kelimeleri kontrol edin.");
+      }
+    });
+
+    document.getElementById("btnToggleKeys").addEventListener("click", () => {
+      const m = document.getElementById("inActiveMnemonic");
+      const p = document.getElementById("inEvmPrivKey");
+      const next = p.type === "password" ? "text" : "password";
+      m.type = next; p.type = next;
+    });
+
+    document.getElementById("btnCopyMnemonic").addEventListener("click", () => {
+      const txt = burner.mnemonic || burner.evmPriv;
+      navigator.clipboard.writeText(txt);
+      showToast(burner.mnemonic ? "🌱 12 Kelimelik Kurtarma Cümlesi kopyalandı!" : "🔑 Private Key kopyalandı!");
+    });
+
+    document.getElementById("btnNewBurner").addEventListener("click", () => {
+      if (!confirm("Mevcut cüzdanınızın kurtarma cümlesini yedeklemediyseniz bakiyenize erişemezsiniz. Yeni 12 kelimeli cüzdan üretilsin mi?")) return;
+      initBurner(true);
+      refreshBalances();
+      showToast("🌱 Yeni 12 kelimeli cüzdan oluşturuldu!");
+    });
 
     window.copyAddr = function() {
       if (!burner) return;
       navigator.clipboard.writeText(burner.evmAddr);
-      showToast("📋 RH Cüzdan adresi kopyalandı!");
+      showToast("📋 Cüzdan adresi kopyalandı!");
     };
 
     window.refreshBalances = async function() {
@@ -427,7 +535,7 @@
       const toAddr = document.getElementById("inWithdrawTo").value.trim();
       if (!ethers.isAddress(toAddr)) return showToast("❌ Geçerli bir 0x alıcı adresi girin!");
       try {
-        showToast("⏳ Transfer hazırlanıyor...");
+        showToast("⏳ Transfer gönderiliyor...");
         const provider = new ethers.JsonRpcProvider(RH_RPC);
         const wallet = new ethers.Wallet(burner.evmPriv, provider);
         const balWei = await provider.getBalance(wallet.address);
@@ -439,41 +547,26 @@
         const sendVal = balWei - gasCost;
         const tx = await wallet.sendTransaction({ to: toAddr, value: sendVal, gasLimit: 21000n, maxFeePerGas: gasPrice, maxPriorityFeePerGas: gasPrice });
         logEvent("AUTO-TX", `ÇEKİM GÖNDERİLDİ (${ethers.formatEther(sendVal)} ETH) → <a href="https://robinhoodchain.blockscout.com/tx/${tx.hash}" target="_blank" style="color:var(--lime);">TX ↗</a>`);
-        showToast("✅ Tüm bakiye cüzdanına gönderildi!");
-        setTimeout(refreshBalances, 3000);
+        showToast("✅ Tüm bakiye gönderildi!");
+        setTimeout(refreshBalances, 2500);
       } catch (err) {
         showToast("❌ Çekim hatası: " + (err.shortMessage || err.message));
       }
-    });
-
-    document.getElementById("btnToggleKeys").addEventListener("click", () => {
-      const inp = document.getElementById("inEvmPrivKey");
-      inp.type = inp.type === "password" ? "text" : "password";
-    });
-
-    document.getElementById("btnCopyPrivKey").addEventListener("click", () => {
-      navigator.clipboard.writeText(burner.evmPriv);
-      showToast("🔑 Private Key kopyalandı!");
-    });
-
-    document.getElementById("btnNewBurner").addEventListener("click", () => {
-      if (!confirm("Mevcut cüzdan bakiyeni çekmediysen erişimini kaybedersin. Yeni cüzdan üretilsin mi?")) return;
-      initBurner(true);
-      refreshBalances();
     });
 
     function showToast(msg) {
       const el = document.getElementById("toast");
       el.innerText = msg;
       el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 3200);
+      setTimeout(() => el.classList.remove("show"), 3000);
     }
 
     function save() { localStorage.setItem(DB_KEY, JSON.stringify(state)); render(); }
 
     function logEvent(tag, msg) {
       const feed = document.getElementById("logFeed");
-      const time = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      const now = new Date();
+      const time = `${now.toLocaleTimeString("tr-TR", { hour12: false })}.${String(now.getMilliseconds()).padStart(3, "0")}`;
       const row = document.createElement("div");
       row.className = "row-item";
       let col = tag === "AUTO-TX" ? "#ccff00" : tag === "GAS-OPT" ? "#f59e0b" : tag === "FILTER" ? "#ef4444" : "#10b981";
@@ -511,23 +604,29 @@
     });
 
     function syncInputs() {
+      document.getElementById("inTickMs").value = state.cfg.tickMs || 500;
       document.getElementById("inTradeEth").value = state.cfg.tradeEth;
       document.getElementById("inMaxPos").value = state.cfg.maxPos || 15;
       document.getElementById("inSl").value = state.cfg.sl;
       document.getElementById("inTrail").value = state.cfg.trail;
-      document.getElementById("inInterval").value = state.cfg.intervalSec;
       document.getElementById("inInitBal").value = state.cfg.initBal;
+      document.getElementById("tickSpeedBadge").innerText = `Hız: ${state.cfg.tickMs || 500}ms`;
     }
 
     document.getElementById("btnSaveSettings").addEventListener("click", () => {
+      state.cfg.tickMs = Math.max(250, Number(document.getElementById("inTickMs").value) || 500);
       state.cfg.tradeEth = Number(document.getElementById("inTradeEth").value) || 0.000005;
       state.cfg.maxPos = Math.max(1, Number(document.getElementById("inMaxPos").value) || 15);
       state.cfg.sl = Number(document.getElementById("inSl").value) || 6;
       state.cfg.trail = Number(document.getElementById("inTrail").value) || 12;
-      state.cfg.intervalSec = Math.max(4, Number(document.getElementById("inInterval").value) || 6);
       state.cfg.initBal = Number(document.getElementById("inInitBal").value) || 0.13;
+      syncInputs();
       save();
-      showToast("✅ Ayarlar kaydedildi!");
+      if (running) {
+        clearInterval(priceTickLoopId);
+        priceTickLoopId = setInterval(subSecondPriceTick, state.cfg.tickMs);
+      }
+      showToast(`✅ Ayarlar kaydedildi (${state.cfg.tickMs}ms hız)!`);
     });
 
     document.getElementById("btnReset").addEventListener("click", () => {
@@ -540,9 +639,9 @@
     document.getElementById("btnClearLog").addEventListener("click", () => { document.getElementById("logFeed").innerHTML = ""; });
 
     // ==========================================
-    // İMZASIZ ZİNCİR ÜSTÜ ALIM VE OTOMATİK SATIŞ
+    // 2. MULTI-HOP (WETH + USDG/NVDA) İMZASIZ SWAP & OTO-SATIŞ
     // ==========================================
-    async function executeZeroPopupSwap(chain, tokenAddress, symbol) {
+    async function executeZeroPopupSwap(chain, tokenAddress, quoteTokenAddr, symbol) {
       if (chain !== "robinhood") return null;
       const provider = new ethers.JsonRpcProvider(RH_RPC);
       const wallet = new ethers.Wallet(burner.evmPriv, provider);
@@ -551,29 +650,47 @@
       const usdVal = ethVal * liveBalances.ethPrice;
 
       if (usdVal < 0.01) {
-        logEvent("GAS-OPT", `Otonom cüzdan bakiyesi $${usdVal.toFixed(4)}. Yeni alım için bakiye bekleniyor.`);
+        logEvent("GAS-OPT", `Bakiye $${usdVal.toFixed(4)} — Yeni işlem için bakiye bekleniyor.`);
         return null;
       }
 
       const spendEth = Math.min(state.cfg.tradeEth, ethVal * 0.4);
       const valueWei = ethers.parseEther(spendEth.toFixed(8));
+
       try {
-        const iface = new ethers.Interface(["function exactInputSingle((address tokenIn, address tokenOut, uint24 fee, address recipient, uint256 amountIn, uint256 amountOutMinimum, uint160 sqrtPriceLimitX96)) external payable returns (uint256 amountOut)"]);
-        const data = iface.encodeFunctionData("exactInputSingle", [{
-          tokenIn: RH_WETH, tokenOut: tokenAddress, fee: 3000, recipient: wallet.address,
-          amountIn: valueWei, amountOutMinimum: 0n, sqrtPriceLimitX96: 0n
-        }]);
+        // Havuz WETH eşleşmeli ise tek adım exactInputSingle; hisse/USDG eşleşmeli ise multi-hop exactInput
+        const isDirectWeth = !quoteTokenAddr || quoteTokenAddr.toLowerCase() === RH_WETH.toLowerCase();
+        let txData;
+
+        if (isDirectWeth) {
+          const iface = new ethers.Interface(["function exactInputSingle((address tokenIn, address tokenOut, uint24 fee, address recipient, uint256 amountIn, uint256 amountOutMinimum, uint160 sqrtPriceLimitX96)) external payable returns (uint256 amountOut)"]);
+          txData = iface.encodeFunctionData("exactInputSingle", [{
+            tokenIn: RH_WETH, tokenOut: tokenAddress, fee: 3000, recipient: wallet.address,
+            amountIn: valueWei, amountOutMinimum: 0n, sqrtPriceLimitX96: 0n
+          }]);
+        } else {
+          // Multi-Hop Path: WETH -> (fee 3000) -> QuoteToken (USDG/NVDA/TSLA) -> (fee 3000) -> TargetMeme
+          const pathBytes = ethers.solidityPacked(
+            ["address", "uint24", "address", "uint24", "address"],
+            [RH_WETH, 3000, quoteTokenAddr, 3000, tokenAddress]
+          );
+          const iface = new ethers.Interface(["function exactInput((bytes path, address recipient, uint256 amountIn, uint256 amountOutMinimum)) external payable returns (uint256 amountOut)"]);
+          txData = iface.encodeFunctionData("exactInput", [{
+            path: pathBytes, recipient: wallet.address, amountIn: valueWei, amountOutMinimum: 0n
+          }]);
+        }
+
         const feeData = await provider.getFeeData();
         const tx = await wallet.sendTransaction({
-          to: RH_SWAP_ROUTER, data, value: valueWei, gasLimit: 260000n,
+          to: RH_SWAP_ROUTER, data: txData, value: valueWei, gasLimit: 320000n,
           maxFeePerGas: feeData.maxFeePerGas || ethers.parseUnits("0.05", "gwei"),
           maxPriorityFeePerGas: feeData.maxPriorityFeePerGas || ethers.parseUnits("0.01", "gwei")
         });
-        logEvent("AUTO-TX", `İMZASIZ ALIM <b>$${symbol}</b> ($${(spendEth * liveBalances.ethPrice).toFixed(4)}) → <a href="https://robinhoodchain.blockscout.com/tx/${tx.hash}" target="_blank" style="color:var(--lime);">TX ↗</a>`);
+        logEvent("AUTO-TX", `İMZASIZ ALIM <b>$${symbol}</b> (${isDirectWeth ? "WETH" : "MULTI-HOP"}) → <a href="https://robinhoodchain.blockscout.com/tx/${tx.hash}" target="_blank" style="color:var(--lime);">TX ↗</a>`);
         refreshBalances();
         return { hash: tx.hash, investedUsd: spendEth * liveBalances.ethPrice };
       } catch (err) {
-        logEvent("GAS-OPT", `Router havuz uyarısı (${symbol}): ${err.shortMessage || err.message}`);
+        logEvent("GAS-OPT", `Havuz likidite/router kontrolü (${symbol}): ${err.shortMessage || err.message}`);
         return null;
       }
     }
@@ -599,40 +716,65 @@
           tokenIn: tokenAddress, tokenOut: RH_WETH, fee: 3000, recipient: wallet.address,
           amountIn: tokenBal, amountOutMinimum: 0n, sqrtPriceLimitX96: 0n
         }]);
-        const tx = await wallet.sendTransaction({ to: RH_SWAP_ROUTER, data, gasLimit: 280000n });
+        const tx = await wallet.sendTransaction({ to: RH_SWAP_ROUTER, data, gasLimit: 300000n });
         logEvent("AUTO-TX", `İMZASIZ OTO-SATIŞ <b>$${symbol}</b> → <a href="https://robinhoodchain.blockscout.com/tx/${tx.hash}" target="_blank" style="color:var(--emerald);">TX ↗</a>`);
         refreshBalances();
       } catch {}
     }
 
     // ==========================================
-    // AÇIK POZİSYON FİYAT & OTO-SATIŞ TAKİBİ
+    // 3. SANİYENİN ALTINDA (500ms) TÜM COİNLER CANLI FİYAT TAKİBİ
     // ==========================================
-    async function updatePositions() {
-      if (!state.open.length) return;
-      for (let i = state.open.length - 1; i >= 0; i--) {
-        const pos = state.open[i];
-        try {
-          const res = await fetch(`https://api.dexscreener.com/tokens/v1/${pos.chain}/${pos.address}`).then(r => r.json());
-          const list = Array.isArray(res) ? res : (res.pairs || []);
-          if (!list.length) continue;
-          const cur = Number(list[0].priceUsd);
-          if (!cur) continue;
+    async function subSecondPriceTick() {
+      if (priceTickBusy) return;
+      priceTickBusy = true;
+      try {
+        // Açık pozisyonlar + radardaki ilk 25 coinin adreslerini tek batch'te (milisaniyeler içinde) sorgula
+        const rhOpen = state.open.filter(p => p.chain === "robinhood").map(p => p.address);
+        const rhRadar = (state.scannedList || []).filter(t => t.chain === "robinhood").slice(0, 25).map(t => t.address);
+        const uniqueRhAddrs = [...new Set([...rhOpen, ...rhRadar])].slice(0, 30);
 
-          pos.current = cur;
-          if (cur > pos.peak) pos.peak = cur;
+        if (uniqueRhAddrs.length > 0) {
+          const res = await fetch(`https://api.dexscreener.com/tokens/v1/robinhood/${uniqueRhAddrs.join(",")}`).then(r => r.json()).catch(() => []);
+          const pairs = Array.isArray(res) ? res : (res.pairs || []);
+          const priceMap = new Map();
 
-          const pnlPct = ((cur - pos.entry) / pos.entry) * 100;
-          const peakPct = ((pos.peak - pos.entry) / pos.entry) * 100;
-          const dropPeak = ((pos.peak - cur) / pos.peak) * 100;
+          pairs.forEach(p => {
+            const a = p.baseToken?.address?.toLowerCase();
+            if (a && p.priceUsd) priceMap.set(a, Number(p.priceUsd));
+          });
 
-          if (pnlPct <= -state.cfg.sl) {
-            await closePosition(i, cur, `Stop-Loss (-%${state.cfg.sl})`);
-          } else if (peakPct >= state.cfg.trail && dropPeak >= 3) {
-            await closePosition(i, cur, `Trailing Kâr Al (+%${pnlPct.toFixed(1)})`);
+          // Radardaki coinlerin canlı fiyatlarını anında güncelle
+          if (state.scannedList) {
+            state.scannedList.forEach(t => {
+              const p = priceMap.get(t.address.toLowerCase());
+              if (p) t.price = p;
+            });
           }
-        } catch {}
-      }
+
+          // Açık pozisyonların SL / Trailing TP kontrolünü 500ms içinde yap
+          for (let i = state.open.length - 1; i >= 0; i--) {
+            const pos = state.open[i];
+            const cur = priceMap.get(pos.address.toLowerCase());
+            if (!cur) continue;
+
+            pos.current = cur;
+            if (cur > pos.peak) pos.peak = cur;
+
+            const pnlPct = ((cur - pos.entry) / pos.entry) * 100;
+            const peakPct = ((pos.peak - pos.entry) / pos.entry) * 100;
+            const dropPeak = ((pos.peak - cur) / pos.peak) * 100;
+
+            if (pnlPct <= -state.cfg.sl) {
+              await closePosition(i, cur, `Stop-Loss (-%${state.cfg.sl})`);
+            } else if (peakPct >= state.cfg.trail && dropPeak >= 3) {
+              await closePosition(i, cur, `Trailing Kâr Al (+%${pnlPct.toFixed(1)})`);
+            }
+          }
+          render();
+        }
+      } catch {}
+      priceTickBusy = false;
     }
 
     window.closePosition = async function(idx, exitPrice, reason) {
@@ -646,7 +788,7 @@
       if (!pos.isLive) state.simCash += outUsd;
 
       state.closed.unshift({
-        time: new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+        time: new Date().toLocaleTimeString("tr-TR", { hour12: false }),
         chain: pos.chain, symbol: pos.symbol, entry: pos.entry, exit: exitPrice,
         invested: pos.invested, pnl: netPnl, pct: pct * 100, reason
       });
@@ -665,16 +807,23 @@
     }
 
     // ==========================================
-    // TÜM POTANSİYEL COİNLERİ YAKALAYIP İŞLEM AÇAN MOTOR
+    // 4. TAM ROBINHOOD EKOSİSTEM HAVUZ KEŞFİ
     // ==========================================
     async function fetchAllPools() {
       pulseAgents(["scout", "sniper", "whale", "mempool"], "Taranıyor");
       const selectedChain = state.cfg.chain || "robinhood";
-      const rhQueries = ["robinhood", "WETH", "USDC", "4663", "HOOD", "PONS", "NOXA", "ODYSSEY", "OBS", "PEPE", "DOGE", "MEME", "AI", "CAT"];
       const solQueries = ["SOL", "PUMP", "RAY", "JUP", "BONK", "WIF", "PEPE", "MEME", "AI"];
-      const queries = selectedChain === "robinhood" ? rhQueries : selectedChain === "solana" ? solQueries : [...new Set([...rhQueries, ...solQueries])];
+      const queries = selectedChain === "robinhood"
+        ? RH_ECOSYSTEM_QUERIES
+        : selectedChain === "solana"
+          ? solQueries
+          : [...new Set([...RH_ECOSYSTEM_QUERIES, ...solQueries])];
 
-      const urls = ["https://api.dexscreener.com/token-boosts/latest/v1", ...queries.map(q => `https://api.dexscreener.com/latest/dex/search?q=${encodeURIComponent(q)}`)];
+      const urls = [
+        "https://api.dexscreener.com/token-boosts/latest/v1",
+        "https://api.dexscreener.com/token-profiles/latest/v1",
+        ...queries.map(q => `https://api.dexscreener.com/latest/dex/search?q=${encodeURIComponent(q)}`)
+      ];
       const responses = await Promise.all(urls.map(u => fetch(u).then(r => r.json()).catch(() => null)));
       const pairMap = new Map();
 
@@ -700,30 +849,43 @@
       state.stats.solPairs = all.filter(p => p.chainId === "solana").length;
       state.scannedList = all
         .sort((a, b) => (b.pairCreatedAt || 0) - (a.pairCreatedAt || 0) || Number(b.volume?.h24 || 0) - Number(a.volume?.h24 || 0))
-        .slice(0, 150)
-        .map(p => ({ chain: p.chainId, symbol: p.baseToken.symbol, address: p.baseToken.address, price: Number(p.priceUsd || 0), liq: Number(p.liquidity?.usd || 0) }));
+        .slice(0, 200)
+        .map(p => ({
+          chain: p.chainId,
+          symbol: p.baseToken.symbol,
+          quoteSymbol: p.quoteToken?.symbol || "WETH",
+          quoteAddress: p.quoteToken?.address || RH_WETH,
+          address: p.baseToken.address,
+          price: Number(p.priceUsd || 0),
+          liq: Number(p.liquidity?.usd || 0)
+        }));
+
+      if (state.scannedList.length >= 4) {
+        const items = state.scannedList.slice(0, 10).map(t =>
+          `<span>${t.chain === "robinhood" ? "🪶" : "◎"} <b>$${t.symbol}/${t.quoteSymbol}</b> $${t.price < 0.01 ? t.price.toFixed(6) : t.price.toFixed(3)}</span>`
+        ).join("<span>•</span>");
+        document.getElementById("liveTicker").innerHTML = items + "<span>•</span>" + items;
+      }
       return all;
     }
 
-    async function scanCycle() {
-      if (busy) return;
-      busy = true;
-      document.getElementById("statusLabel").innerText = "TÜM POTANSİYELLER AVLANIYOR...";
+    async function discoveryCycle() {
+      if (discoveryBusy) return;
+      discoveryBusy = true;
+      document.getElementById("statusLabel").innerText = "500ms CANLI AV AKTİF";
 
       try {
-        await updatePositions();
         const pairs = await fetchAllPools();
         state.stats.batch = pairs.length;
 
         const now = Date.now();
         for (const [k, ts] of seen.entries()) {
-          if (now - ts > 180000) seen.delete(k); // 3 dakikada bir yeniden değerlendir
+          if (now - ts > 180000) seen.delete(k);
         }
 
         const openAddrs = new Set(state.open.map(o => `${o.chain}:${o.address.toLowerCase()}`));
         const potentials = [];
 
-        // 1. AŞAMA: TÜM POTANSİYEL COİNLERİ FİLTRELE (TEK BİR TANE DEĞİL, HEPSİ)
         for (const p of pairs) {
           const uniq = `${p.chainId}:${p.baseToken.address.toLowerCase()}`;
           if (openAddrs.has(uniq) || seen.has(uniq)) continue;
@@ -736,7 +898,6 @@
           const sells = p.txns?.h24?.sells || 1;
           const ratio = buys / Math.max(1, sells);
 
-          // Çöp/sıfır likidite hariç tüm potansiyel hareketli coinler
           if (liq < 15 || price <= 0 || ratio < 0.65) {
             state.stats.killed++;
             continue;
@@ -744,11 +905,9 @@
           potentials.push({ pair: p, ratio, score: Math.min(99, Math.round(ratio * 42 + Math.min(liq, 20000) / 500)) });
         }
 
-        // En güçlü ivmeden başlayarak sırala
         potentials.sort((a, b) => b.score - a.score);
-
-        // 2. AŞAMA: YAKALANAN TÜM POTANSİYEL COİNLERDE ARKA ARKAYA İŞLEM AÇ
         const maxPositions = state.cfg.maxPos || 15;
+
         for (const item of potentials) {
           if (state.open.length >= maxPositions) break;
 
@@ -756,18 +915,20 @@
           const sym = cand.baseToken.symbol;
           const cid = cand.chainId;
           const price = Number(cand.priceUsd);
+          const quoteAddr = cand.quoteToken?.address || RH_WETH;
+          const quoteSym = cand.quoteToken?.symbol || "WETH";
 
-          pulseAgents(["quant", "momentum", "sentiment", "orderflow", "analyst", "risk", "chief"], `Alınıyor: $${sym}`);
+          pulseAgents(["quant", "momentum", "sentiment", "orderflow", "analyst", "risk", "chief"], `Alım: $${sym}`);
 
           state.debates.unshift({
-            time: new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
-            chain: cid, symbol: sym, score: item.score, ratio: item.ratio.toFixed(2)
+            time: new Date().toLocaleTimeString("tr-TR", { hour12: false }),
+            chain: cid, symbol: sym, quote: quoteSym, score: item.score, ratio: item.ratio.toFixed(2)
           });
           if (state.debates.length > 40) state.debates.pop();
 
           if (state.cfg.mode === "auto_live") {
-            const liveTx = await executeZeroPopupSwap(cid, cand.baseToken.address, sym);
-            if (!liveTx) break; // Bakiye yetersizse döngüyü durdur
+            const liveTx = await executeZeroPopupSwap(cid, cand.baseToken.address, quoteAddr, sym);
+            if (!liveTx) break;
             state.stats.passed++;
             state.open.push({
               isLive: true, chain: cid, symbol: sym, address: cand.baseToken.address,
@@ -782,7 +943,7 @@
               isLive: false, chain: cid, symbol: sym, address: cand.baseToken.address,
               entry: price, current: price, peak: price, invested: invest
             });
-            logEvent("AUTO-TX", `POTANSİYEL YAKALANDI & ALINDI <b>$${sym}</b> [Skor: ${item.score}/100] ($${invest.toFixed(4)})`);
+            logEvent("AUTO-TX", `POTANSİYEL ALINDI <b>$${sym}/${quoteSym}</b> [Skor: ${item.score}/100] ($${invest.toFixed(4)})`);
           }
         }
         pushCurvePoint();
@@ -792,8 +953,7 @@
 
       document.querySelectorAll(".agent-card").forEach(c => c.classList.remove("active-pulse"));
       activeAgentSet.clear();
-      document.getElementById("statusLabel").innerText = running ? "16 AJAN CANLI AVDA" : "SİSTEM HAZIR";
-      busy = false;
+      discoveryBusy = false;
       save();
     }
 
@@ -803,16 +963,24 @@
       const dot = document.getElementById("pulseDot");
       if (running) {
         btn.innerText = "⏸ Duraklat"; btn.classList.add("running"); dot.classList.remove("paused");
-        showToast("⚡ Tüm Potansiyeller İçin Av Başlatıldı!");
-        scanCycle();
-        loopId = setInterval(scanCycle, (state.cfg.intervalSec || 6) * 1000);
+        document.getElementById("statusLabel").innerText = "500ms CANLI AV AKTİF";
+        showToast(`⚡ Saniyenin Altında (${state.cfg.tickMs || 500}ms) Takip & Av Başladı!`);
+        discoveryCycle();
+        subSecondPriceTick();
+        discoveryLoopId = setInterval(discoveryCycle, 3500);
+        priceTickLoopId = setInterval(subSecondPriceTick, state.cfg.tickMs || 500);
       } else {
         btn.innerText = "▶ Tümünü Avla Başlat"; btn.classList.remove("running"); dot.classList.add("paused");
-        clearInterval(loopId);
+        document.getElementById("statusLabel").innerText = "DURAKLATILDI";
+        clearInterval(discoveryLoopId);
+        clearInterval(priceTickLoopId);
       }
     });
 
-    document.getElementById("btnScanNow").addEventListener("click", () => scanCycle());
+    document.getElementById("btnScanNow").addEventListener("click", () => {
+      discoveryCycle();
+      subSecondPriceTick();
+    });
 
     function render() {
       const isLive = state.cfg.mode === "auto_live";
@@ -841,8 +1009,11 @@
       if (state.scannedList?.length) {
         radarDiv.innerHTML = state.scannedList.map(t => `
           <div class="row-item">
-            <div><b style="color:var(--lime)">$${t.symbol}</b> <span class="tag tag-rh">${t.chain.toUpperCase()}</span>
-            <div class="mono" style="font-size:10px; color:var(--muted);">Fiyat: $${t.price.toFixed(6)} • Liq: $${Math.round(t.liq).toLocaleString()}</div></div>
+            <div>
+              <b style="color:var(--lime)">$${t.symbol}</b> <span style="color:var(--muted); font-size:10.5px;">/${t.quoteSymbol}</span>
+              <span class="tag tag-rh">${t.chain.toUpperCase()}</span>
+              <div class="mono" style="font-size:10px; color:var(--muted);">Fiyat: $${t.price < 0.01 ? t.price.toFixed(6) : t.price.toFixed(3)} • Liq: $${Math.round(t.liq).toLocaleString()}</div>
+            </div>
           </div>`).join("");
       }
 
@@ -863,23 +1034,22 @@
           </div>`;
       }).join("") : `<div style="color:var(--muted); font-size:12px;">Açık pozisyon yok.</div>`;
 
-      let realized = 0, wins = 0;
+      let realized = 0;
       const closedDiv = document.getElementById("closedTradesList");
       if (state.closed.length) {
         closedDiv.innerHTML = state.closed.map(c => {
-          realized += c.pnl; if (c.pnl > 0) wins++;
+          realized += c.pnl;
           return `<div class="row-item"><div><b>$${c.symbol}</b> (${c.time}) - ${c.reason}</div><span class="mono" style="color:${c.pnl>=0?'var(--lime)':'var(--red)'};">${c.pnl>=0?'+':''}$${c.pnl.toFixed(4)}</span></div>`;
         }).join("");
       }
       document.getElementById("realizedLabel").innerText = `NET: ${realized >= 0 ? "+" : ""}$${realized.toFixed(4)}`;
-      document.getElementById("winRateBadge").innerText = `Win Rate: %${state.closed.length ? Math.round((wins / state.closed.length) * 100) : 0}`;
 
       const debateDiv = document.getElementById("debateFeed");
       if (state.debates.length) {
         debateDiv.innerHTML = state.debates.map(d => `
           <div class="debate-box">
             <div style="display:flex; justify-content:space-between;">
-              <b>$${d.symbol} [${d.chain.toUpperCase()}]</b>
+              <b>$${d.symbol}/${d.quote || "WETH"} [${d.chain.toUpperCase()}]</b>
               <span class="tag tag-rh">EXECUTE • SKOR ${d.score}/100</span>
             </div>
             <div style="color:var(--muted); font-size:11px; margin-top:4px;">${d.time} • Alım/Satım Oranı: ${d.ratio}x • 16 Ajan Otomatik İşlem Açtı</div>
@@ -920,7 +1090,7 @@
           }
           nodes.forEach((n, idx) => {
             nCtx.fillStyle = "#090d12"; nCtx.strokeStyle = n.color; nCtx.lineWidth = 1.8;
-            nCtx.beginPath(); nCtx.arc(n.x, n.y, 9 + Math.sin(Date.now() * 0.004 + idx) * 1.5, 0, Math.PI * 2); nCtx.fill(); nCtx.stroke();
+            nCtx.beginPath(); nCtx.arc(n.x, n.y, 9 + Math.sin(Date.now() * 0.005 + idx) * 1.5, 0, Math.PI * 2); nCtx.fill(); nCtx.stroke();
             nCtx.fillStyle = "#fff"; nCtx.font = "700 8px JetBrains Mono"; nCtx.textAlign = "center"; nCtx.textBaseline = "middle";
             nCtx.fillText(n.code, n.x, n.y);
           });
@@ -932,7 +1102,7 @@
           eCtx.save(); eCtx.scale(dpr, dpr); eCtx.clearRect(0, 0, er.width, er.height);
           eCtx.strokeStyle = "#ccff00"; eCtx.lineWidth = 2.5; eCtx.beginPath();
           for (let x = 10; x < er.width - 10; x += 8) {
-            const y = er.height / 2 + Math.sin(x * 0.03 + Date.now() * 0.003) * 14;
+            const y = er.height / 2 + Math.sin(x * 0.03 + Date.now() * 0.005) * 14;
             x === 10 ? eCtx.moveTo(x, y) : eCtx.lineTo(x, y);
           }
           eCtx.stroke();
