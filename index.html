@@ -2,762 +2,936 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>SWARM DESK // Mobile 6-Agent AI & PnL Command</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GROK BOT // The Swarm 6-Agent Desk</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #080b0a; --panel: #0e1311; --border: #1c2622;
-      --green: #10b981; --green-dim: rgba(16, 185, 129, 0.12);
-      --red: #ef4444; --red-dim: rgba(239, 68, 68, 0.12);
-      --amber: #f59e0b; --blue: #3b82f6; --purple: #a855f7; --text: #e5e7eb; --muted: #6b7280;
+      --bg: #050706;
+      --surface: #0b0f0d;
+      --surface-2: #111714;
+      --border: #1b2420;
+      --green: #10b981;
+      --green-glow: rgba(16, 185, 129, 0.25);
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --blue: #3b82f6;
+      --purple: #8b5cf6;
+      --text: #f3f4f6;
+      --muted: #6b7280;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, monospace; }
-    body { background: var(--bg); color: var(--text); padding: 12px; font-size: 13px; }
-    .topbar {
-      display: flex; justify-content: space-between; align-items: center;
-      background: var(--panel); border: 1px solid var(--border);
-      padding: 12px 14px; border-radius: 8px; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, sans-serif;
+      padding: 14px;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding-bottom: 70px;
     }
-    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
-    .dot.paused { background: var(--amber); box-shadow: none; }
-    .badge { background: var(--green-dim); color: var(--green); border: 1px solid var(--green); padding: 2px 7px; border-radius: 4px; font-size: 10px; }
-    .controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; width: 100%; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* Toast Bildirim */
+    #toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px);
+      background: var(--green); color: #03110b; font-weight: 700; font-size: 12px;
+      padding: 10px 18px; border-radius: 99px; z-index: 9999; transition: 0.3s ease;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* Üst Header (Görsel 1 Stili) */
+    .hero-card {
+      background: radial-gradient(circle at top right, rgba(16,185,129,0.08), transparent 60%), var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .hero-top {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;
+    }
+    .bot-id { display: flex; align-items: center; gap: 10px; }
+    .bot-avatar {
+      width: 34px; height: 34px; border-radius: 50%; background: #fff; color: #000;
+      display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 16px;
+    }
+    .bot-title { font-weight: 700; font-size: 16px; letter-spacing: -0.3px; }
+    .bot-sub { font-size: 11px; color: var(--muted); }
+    .live-pill {
+      display: flex; align-items: center; gap: 6px;
+      background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.3);
+      color: var(--green); padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 600;
+    }
+    .pulse {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--green);
+      animation: pulse 1.5s infinite;
+    }
+    .pulse.off { background: var(--amber); animation: none; }
+    @keyframes pulse { 0% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.3); } 100% { opacity: 1; transform: scale(1); } }
+
+    .equity-label { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+    .equity-row { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+    .equity-val { font-size: 36px; font-weight: 800; letter-spacing: -1px; }
+    .equity-pnl { font-size: 14px; font-weight: 600; color: var(--green); }
+    .equity-pnl.neg { color: var(--red); }
+
+    .action-bar {
+      display: grid; grid-template-columns: 1.4fr 1fr 1fr 0.8fr; gap: 8px; margin-top: 16px;
+    }
     button {
-      background: #141c19; color: var(--text); border: 1px solid var(--border);
-      padding: 8px 12px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 12px;
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      padding: 11px 10px; border-radius: 10px; font-weight: 600; font-size: 12px; cursor: pointer;
+      transition: 0.15s;
     }
-    button:active { transform: scale(0.98); }
-    button.primary { background: var(--green); color: #04130d; border-color: var(--green); }
-    button.danger { border-color: var(--red); color: var(--red); }
-    input, select {
-      background: var(--bg); border: 1px solid var(--border); color: var(--text);
-      padding: 8px; border-radius: 5px; font-size: 12px; width: 100%;
+    button:active { transform: scale(0.96); }
+    button.run-btn { background: var(--green); color: #03120b; border: none; font-weight: 700; }
+    button.run-btn.active { background: #1f2937; color: var(--amber); border: 1px solid var(--amber); }
+
+    /* Sekme Navigasyonu (Mobilde Karmaşayı Önler) */
+    .tabs {
+      display: flex; gap: 6px; background: var(--surface); border: 1px solid var(--border);
+      padding: 5px; border-radius: 12px; margin-bottom: 14px; overflow-x: auto;
     }
-    .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 12px; }
-    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
-    .card-title {
-      font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px;
-      color: var(--muted); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    .tab {
+      flex: 1; text-align: center; padding: 9px 10px; border-radius: 8px;
+      font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; white-space: nowrap;
     }
-    .col-4 { grid-column: span 4; } .col-5 { grid-column: span 5; }
-    .col-6 { grid-column: span 6; } .col-7 { grid-column: span 7; }
-    .col-8 { grid-column: span 8; } .col-12 { grid-column: span 12; }
-    @media (max-width: 900px) { .col-4, .col-5, .col-6, .col-7, .col-8 { grid-column: span 12; } }
-    .stat-big { font-size: 26px; font-weight: 700; margin: 4px 0; }
-    .pos { color: var(--green); } .neg { color: var(--red); }
-    .rules-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .input-group label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
-    canvas { width: 100%; height: 190px; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; display: block; }
-    .debate-box, .log-box {
-      height: 280px; overflow-y: auto; background: var(--bg); border: 1px solid var(--border);
-      border-radius: 6px; padding: 10px; display: flex; flex-direction: column; gap: 8px;
+    .tab.active { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* THE SWARM GÖRSEL AĞ (Görsel 2 Stili) */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px; margin-bottom: 14px;
     }
-    .debate-card {
-      background: #0c110f; border: 1px solid var(--border); border-radius: 6px; padding: 9px; font-size: 12px; line-height: 1.4;
+    .card-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px;
+      margin-bottom: 14px;
     }
-    .debate-header { display: flex; justify-content: space-between; margin-bottom: 5px; font-weight: 700; }
-    .agent-line { margin-top: 4px; padding-left: 7px; border-left: 2px solid var(--border); }
-    .log-item { font-size: 11px; border-bottom: 1px solid #121816; padding-bottom: 5px; line-height: 1.35; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); white-space: nowrap; }
-    th { color: var(--muted); font-size: 11px; }
-    .pill { padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 600; }
-    .pill-win { background: var(--green-dim); color: var(--green); }
-    .pill-loss { background: var(--red-dim); color: var(--red); }
-    a { color: var(--green); text-decoration: none; }
+    .swarm-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    }
+    .agent-node {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px 8px; text-align: center; transition: 0.25s;
+    }
+    .agent-node.working {
+      border-color: var(--green); box-shadow: 0 0 18px var(--green-glow); transform: translateY(-2px);
+    }
+    .node-circle {
+      width: 38px; height: 38px; border-radius: 50%; margin: 0 auto 8px;
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; color: #050706;
+    }
+    .node-name { font-size: 11px; font-weight: 700; letter-spacing: 0.5px; }
+    .node-stat { font-size: 10px; color: var(--muted); margin-top: 3px; }
+
+    /* Desk 6 Agents Satır Listesi (Görsel 3 Stili) */
+    .desk-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid #131a17; font-size: 12px;
+    }
+    .desk-row:last-child { border-bottom: none; }
+    .desk-left { display: flex; align-items: center; gap: 10px; }
+    .desk-icon {
+      width: 26px; height: 26px; border-radius: 7px; display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700;
+    }
+    .desk-pill {
+      padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600;
+    }
+
+    /* Debate & Logger */
+    .feed-box {
+      max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+    }
+    .debate-item {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: 12px; line-height: 1.45;
+    }
+    .debate-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-weight: 700; }
+    .debate-line { margin-top: 5px; font-size: 11.5px; color: #d1d5db; }
+
+    .log-row { font-size: 11.5px; padding: 7px 0; border-bottom: 1px solid #121815; line-height: 1.4; }
+
+    /* İşlem Kartları */
+    .pos-card {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; margin-bottom: 10px;
+    }
+    .pos-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .pos-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; font-size: 11px; color: var(--muted); }
+    .pos-grid b { display: block; color: var(--text); font-size: 12px; margin-top: 2px; }
+
+    /* Ayarlar Formu */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .field input {
+      width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text);
+      padding: 10px; border-radius: 8px; font-size: 13px;
+    }
+    canvas { width: 100%; height: 200px; display: block; }
   </style>
 </head>
 <body>
 
-  <div class="topbar">
-    <div class="brand">
-      <div class="dot paused" id="statusDot"></div>
-      <span>SWARM DESK MOBILE</span>
-      <span class="badge">6 AGENTS • SUNUCUSUZ</span>
+  <div id="toast">Bildirim</div>
+
+  <!-- ÜST ÖZET KARTI (GROK BOT STİLİ) -->
+  <div class="hero-card">
+    <div class="hero-top">
+      <div class="bot-id">
+        <div class="bot-avatar">••</div>
+        <div>
+          <div class="bot-title">Grok Bot <span style="color:var(--muted); font-weight:400; font-size:12px;">// Swarm</span></div>
+          <div class="bot-sub mono">Solana memes • strict RM • paper → live</div>
+        </div>
+      </div>
+      <div class="live-pill">
+        <div class="pulse off" id="pulseDot"></div>
+        <span id="statusLabel">Hazır</span>
+      </div>
     </div>
-    <div id="statusText" style="font-size:11px; color:var(--amber);">Duraklatıldı • Başlatmaya Hazır</div>
-    <div class="controls">
-      <button class="primary" id="toggleBtn" onclick="toggleDesk()">▶ Başlat</button>
-      <button onclick="runFullCycle()">↻ Şimdi Tara</button>
-      <button onclick="exportCSV()">📥 CSV</button>
-      <button class="danger" onclick="resetAll()">Sıfırla</button>
+
+    <div class="equity-label mono" id="equitySub">Equity • $280 başlangıç • 8% max size</div>
+    <div class="equity-row">
+      <div class="equity-val mono" id="equityDisplay">$280.00</div>
+      <div class="equity-pnl mono" id="pnlDisplay">+$0.00 (0.0%)</div>
+    </div>
+
+    <div class="action-bar">
+      <button class="run-btn" id="btnStart">▶ Run Desk</button>
+      <button id="btnScanNow">↻ Tara</button>
+      <button id="btnExport">📥 CSV</button>
+      <button id="btnReset" style="color:var(--red);">Sıfırla</button>
     </div>
   </div>
 
-  <div class="grid">
-    <!-- Bakiye -->
-    <div class="card col-4">
-      <div class="card-title"><span>TOPLAM BAKİYE</span><span id="winRateBadge">WIN RATE: %0</span></div>
-      <div class="stat-big" id="totalEquity">$280.00</div>
-      <div id="totalPnlText" class="pos" style="font-size:12px; margin-bottom:6px;">+$0.00 (%0.00) • Nakit: $280.00</div>
-      <div id="scanStats" style="font-size:11px; color:var(--muted)">Son Havuz: 0 | Taranan: 0 | Elenen: 0</div>
-    </div>
+  <!-- TEMİZ MOBİL SEKMELER -->
+  <div class="tabs">
+    <div class="tab active" data-tab="swarm">🤖 The Swarm</div>
+    <div class="tab" data-tab="trades">💰 İşlemler (<span id="tabOpenCount">0</span>)</div>
+    <div class="tab" data-tab="debate">🧠 Konsey (<span id="tabDebateCount">0</span>)</div>
+    <div class="tab" data-tab="charts">📈 Grafik & PnL</div>
+    <div class="tab" data-tab="settings">⚙️ Ayarlar</div>
+  </div>
 
-    <!-- Ayarlar -->
-    <div class="card col-8">
-      <div class="card-title">
-        <span>AJAN & RİSK AYARLARI</span>
-        <button class="primary" onclick="saveSettings()" style="padding:5px 12px;">💾 Ayarları Kaydet</button>
+  <!-- SEKME 1: THE SWARM & DESK 6 AGENTS -->
+  <div class="section active" id="sec-swarm">
+    <div class="card">
+      <div class="card-head">
+        <span>THE SWARM • 6 AGENTS</span>
+        <span class="mono" style="color:var(--green);" id="batchInfo">0 HAVUZ TARANDI</span>
       </div>
-      <div class="rules-grid">
-        <div class="input-group"><label>İşlem Payı (%)</label><input type="number" id="cfgSize" value="8" /></div>
-        <div class="input-group"><label>Stop-Loss (%)</label><input type="number" id="cfgSl" value="8" /></div>
-        <div class="input-group"><label>Trailing Stop (%)</label><input type="number" id="cfgTrail" value="15" /></div>
-        <div class="input-group"><label>Min Likidite ($)</label><input type="number" id="cfgLiq" value="25000" /></div>
-        <div class="input-group"><label>Min MCap ($)</label><input type="number" id="cfgMinMcap" value="150000" /></div>
-        <div class="input-group"><label>Gemini API Key (AI)</label><input type="password" id="cfgGemini" placeholder="AIza..." /></div>
-        <div class="input-group"><label>Telegram Bot Token</label><input type="password" id="cfgTgToken" placeholder="Opsiyonel" /></div>
-        <div class="input-group"><label>Telegram Chat ID</label><input type="text" id="cfgTgChat" placeholder="Opsiyonel" /></div>
-      </div>
-    </div>
-
-    <!-- Grafik 1 -->
-    <div class="card col-7">
-      <div class="card-title"><span>📈 BAKİYE GELİŞİM GRAFİĞİ</span><span>BAŞLANGIÇ: $280</span></div>
-      <canvas id="equityChart"></canvas>
-    </div>
-
-    <!-- Grafik 2 -->
-    <div class="card col-5">
-      <div class="card-title"><span>📊 COİN BAZLI KÂR / ZARAR ($)</span><span>TOP COİNS</span></div>
-      <canvas id="coinBarChart"></canvas>
-    </div>
-
-    <!-- 4 AI Ajan Tartışma Odası -->
-    <div class="card col-6">
-      <div class="card-title"><span>🧠 4 AI AJAN TARTIŞMA ODASI</span><span id="debateCount">0 KARAR</span></div>
-      <div class="debate-box" id="debateBox">
-        <div style="color:var(--muted)">Filtreyi geçen aday bulunduğunda Bear, Analyst, Risk ve Chief ajanları burada tartışacak...</div>
-      </div>
-    </div>
-
-    <!-- Canlı Tarama Akışı -->
-    <div class="card col-6">
-      <div class="card-title"><span>📡 SCOUT & FILTER CANLI AKIŞ</span><span onclick="clearLogs()" style="cursor:pointer;">Temizle</span></div>
-      <div class="log-box" id="logBox"></div>
-    </div>
-
-    <!-- Açık İşlemler -->
-    <div class="card col-12">
-      <div class="card-title"><span>AÇIK İŞLEMLER (CANLI TAKİP)</span><span id="openCount">0 POZİSYON</span></div>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead><tr><th>Token</th><th>Giriş</th><th>Anlık</th><th>Yatırılan</th><th>Kâr/Zarar</th><th>İşlem</th></tr></thead>
-          <tbody id="openTable"></tbody>
-        </table>
+      <div class="swarm-grid">
+        <div class="agent-node" id="node-scout">
+          <div class="node-circle" style="background:#3b82f6;">••</div>
+          <div class="node-name">SCOUT</div>
+          <div class="node-stat mono" id="stat-scout">Bekliyor</div>
+        </div>
+        <div class="agent-node" id="node-filter">
+          <div class="node-circle" style="background:#f59e0b;">••</div>
+          <div class="node-name">FILTER</div>
+          <div class="node-stat mono" id="stat-filter">0 elendi</div>
+        </div>
+        <div class="agent-node" id="node-bear">
+          <div class="node-circle" style="background:#ef4444;">••</div>
+          <div class="node-name">BEAR</div>
+          <div class="node-stat mono" id="stat-bear">0 veto</div>
+        </div>
+        <div class="agent-node" id="node-analyst">
+          <div class="node-circle" style="background:#8b5cf6;">••</div>
+          <div class="node-name">ANALYST</div>
+          <div class="node-stat mono" id="stat-analyst">0 skor</div>
+        </div>
+        <div class="agent-node" id="node-risk">
+          <div class="node-circle" style="background:#10b981;">••</div>
+          <div class="node-name">RISK</div>
+          <div class="node-stat mono" id="stat-risk">-8% / +15%</div>
+        </div>
+        <div class="agent-node" id="node-chief">
+          <div class="node-circle" style="background:#ffffff;">••</div>
+          <div class="node-name">CHIEF</div>
+          <div class="node-stat mono" id="stat-chief">0 işlem</div>
+        </div>
       </div>
     </div>
 
-    <!-- En Çok Kâr Getiren Coinler -->
-    <div class="card col-5">
-      <div class="card-title"><span>🏆 EN ÇOK KÂR GETİREN COİNLER</span><span id="coinCount">0 COİN</span></div>
-      <div style="overflow-x:auto; max-height:240px;">
-        <table>
-          <thead><tr><th>#</th><th>Token</th><th>İşlem</th><th>Net Kâr</th></tr></thead>
-          <tbody id="topCoinsTable"></tbody>
-        </table>
+    <!-- DESK 6 AGENTS CANLI DURUM SATIRLARI -->
+    <div class="card">
+      <div class="card-head">
+        <span>DESK • CANLI AKIŞ ÖZETİ</span>
+        <span class="mono" id="lastCoinScanned">-</span>
+      </div>
+      <div class="desk-row">
+        <div class="desk-left">
+          <div class="desk-icon" style="background:rgba(59,130,246,0.15); color:#3b82f6;">S</div>
+          <div><b>Scout</b><div style="font-size:11px; color:var(--muted);">Solana yeni & trend pariteler</div></div>
+        </div>
+        <span class="desk-pill mono" style="background:rgba(59,130,246,0.15); color:#3b82f6;" id="pill-scout">0 pairs</span>
+      </div>
+      <div class="desk-row">
+        <div class="desk-left">
+          <div class="desk-icon" style="background:rgba(239,68,68,0.15); color:#ef4444;">F</div>
+          <div><b>Filter</b><div style="font-size:11px; color:var(--muted);">Likidite, MCap & güvenlik</div></div>
+        </div>
+        <span class="desk-pill mono" style="background:rgba(239,68,68,0.15); color:#ef4444;" id="pill-filter">0 killed</span>
+      </div>
+      <div class="desk-row">
+        <div class="desk-left">
+          <div class="desk-icon" style="background:rgba(139,92,246,0.15); color:#8b5cf6;">A</div>
+          <div><b>Analyst & Bear</b><div style="font-size:11px; color:var(--muted);">Şüpheci veto & momentum</div></div>
+        </div>
+        <span class="desk-pill mono" style="background:rgba(139,92,246,0.15); color:#8b5cf6;" id="pill-analyst">0 scored</span>
+      </div>
+      <div class="desk-row">
+        <div class="desk-left">
+          <div class="desk-icon" style="background:rgba(16,185,129,0.15); color:#10b981;">E</div>
+          <div><b>Executor</b><div style="font-size:11px; color:var(--muted);">Otomatik alım & trailing stop</div></div>
+        </div>
+        <span class="desk-pill mono" style="background:rgba(16,185,129,0.15); color:#10b981;" id="pill-exec">0 active</span>
       </div>
     </div>
 
-    <!-- Kapanan İşlemler -->
-    <div class="card col-7">
-      <div class="card-title"><span>KAPANAN İŞLEMLER & PNL DEFTERİ</span><span id="realizedBadge">NET: $0.00</span></div>
-      <div style="overflow-x:auto; max-height:240px;">
-        <table>
-          <thead><tr><th>Saat</th><th>Token</th><th>Giriş → Çıkış</th><th>Net Kâr/Zarar</th><th>Neden</th></tr></thead>
-          <tbody id="closedTable"></tbody>
-        </table>
+    <!-- LOGGER -->
+    <div class="card">
+      <div class="card-head">
+        <span>LOGGER • SYSTEM EVENTS</span>
+        <span id="btnClearLog" style="cursor:pointer; color:var(--green);">Temizle</span>
       </div>
+      <div class="feed-box mono" id="logFeed" style="max-height:220px;"></div>
+    </div>
+  </div>
+
+  <!-- SEKME 2: İŞLEMLER (AÇIK & KAPANAN) -->
+  <div class="section" id="sec-trades">
+    <div class="card">
+      <div class="card-head">
+        <span>AÇIK POZİSYONLAR (CANLI)</span>
+        <span class="mono" id="cashLabel">Nakit: $280.00</span>
+      </div>
+      <div id="openPositionsList">
+        <div style="color:var(--muted); font-size:12px;">Henüz açık pozisyon yok. "Run Desk" başlattığınızda onaylanan coinler otomatik alınır.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span>KAPANAN İŞLEMLER & NET KÂR/ZARAR</span>
+        <span class="mono" id="realizedLabel">NET: $0.00</span>
+      </div>
+      <div id="closedTradesList">
+        <div style="color:var(--muted); font-size:12px;">Henüz kapanmış işlem yok.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEKME 3: 4 AI AJAN TARTIŞMA ODASI -->
+  <div class="section" id="sec-debate">
+    <div class="card">
+      <div class="card-head">
+        <span>DEBATE LOG • BEAR vs ANALYST vs CHIEF</span>
+        <span class="mono">AI COUNCIL</span>
+      </div>
+      <div class="feed-box" id="debateFeed" style="max-height:520px;">
+        <div style="color:var(--muted); font-size:12px;">Tarama başladığında ajanların her coin için yaptığı tartışmalar burada listelenir.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEKME 4: GRAFİKLER & EN ÇOK KAZANDIRAN COİNLER -->
+  <div class="section" id="sec-charts">
+    <div class="card">
+      <div class="card-head">
+        <span>BAKİYE GELİŞİM EĞRİSİ (EQUITY CURVE)</span>
+        <span class="mono" id="winRateText">WIN RATE: %0</span>
+      </div>
+      <canvas id="equityCanvas"></canvas>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span>🏆 EN ÇOK KÂR GETİREN COİNLER</span>
+        <span class="mono">TOP PERFORMERS</span>
+      </div>
+      <div id="topCoinsList">
+        <div style="color:var(--muted); font-size:12px;">İşlem kapandığında coin sıralaması oluşur.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEKME 5: AYARLAR -->
+  <div class="section" id="sec-settings">
+    <div class="card">
+      <div class="card-head">
+        <span>BOT PARAMETRELERİ & API ANAHTARLARI</span>
+        <span class="mono" style="color:var(--green);">LOCAL STORAGE</span>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label>Pozisyon Payı (%)</label><input type="number" id="inSize" value="8"></div>
+        <div class="field"><label>Stop-Loss (%)</label><input type="number" id="inSl" value="8"></div>
+        <div class="field"><label>Trailing Stop (%)</label><input type="number" id="inTrail" value="15"></div>
+        <div class="field"><label>Min Likidite ($)</label><input type="number" id="inLiq" value="15000"></div>
+        <div class="field"><label>Min MarketCap ($)</label><input type="number" id="inMcap" value="50000"></div>
+        <div class="field"><label>Başlangıç Bakiye ($)</label><input type="number" id="inInitBal" value="280"></div>
+      </div>
+      <div class="field" style="margin-top:10px;">
+        <label>Gemini API Key (Gerçek AI Tartışması İçin - Ücretsiz)</label>
+        <input type="password" id="inGemini" placeholder="AIzaSy...">
+      </div>
+      <div class="form-grid" style="margin-top:10px;">
+        <div class="field"><label>Telegram Bot Token</label><input type="password" id="inTgToken" placeholder="Opsiyonel"></div>
+        <div class="field"><label>Telegram Chat ID</label><input type="text" id="inTgChat" placeholder="Opsiyonel"></div>
+      </div>
+      <button class="run-btn" id="btnSaveSettings" style="width:100%; margin-top:14px; padding:13px;">💾 Ayarları Kaydet ve Uygula</button>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "swarm_mobile_v1";
-    const DEFAULT_STATE = {
-      config: {
-        posSizePct: 8, stopLossPct: 8, trailPct: 15,
-        minLiq: 25000, minMcap: 150000, maxMcap: 25000000,
-        geminiKey: "", tgToken: "", tgChat: ""
-      },
-      initialBalance: 280.0,
-      cash: 280.0,
-      openPositions: [],
-      closedTrades: [],
+    const DB_KEY = "grok_swarm_pro_v1";
+    const defaultData = {
+      cfg: { size: 8, sl: 8, trail: 15, minLiq: 15000, minMcap: 50000, initBal: 280, gemini: "", tgToken: "", tgChat: "" },
+      cash: 280,
+      open: [],
+      closed: [],
       debates: [],
-      equityHistory: [{ time: new Date().toLocaleTimeString("tr-TR", {hour:"2-digit", minute:"2-digit"}), equity: 280.0 }],
-      stats: { scanned: 0, killed: 0, passed: 0, lastBatch: 0 }
+      history: [{ t: "Start", v: 280 }],
+      stats: { batch: 0, scanned: 0, killed: 0, vetoed: 0, passed: 0 }
     };
 
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(DEFAULT_STATE);
-    let isRunning = false;
-    let isScanning = false;
-    let loopTimer = null;
-    let countdownTimer = null;
-    let secondsLeft = 35;
-    const seenTokens = new Map();
+    let state = JSON.parse(localStorage.getItem(DB_KEY)) || structuredClone(defaultData);
+    let running = false;
+    let busy = false;
+    let loopId = null;
+    const seen = new Set();
 
-    // Kayıtlı ayarları kutulara doldur
-    function loadInputs() {
-      const c = state.config;
-      document.getElementById("cfgSize").value = c.posSizePct;
-      document.getElementById("cfgSl").value = c.stopLossPct;
-      document.getElementById("cfgTrail").value = c.trailPct;
-      document.getElementById("cfgLiq").value = c.minLiq;
-      document.getElementById("cfgMinMcap").value = c.minMcap;
-      document.getElementById("cfgGemini").value = c.geminiKey || "";
-      document.getElementById("cfgTgToken").value = c.tgToken || "";
-      document.getElementById("cfgTgChat").value = c.tgChat || "";
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.innerText = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2400);
     }
 
-    function persist() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      renderAll();
+    function save() {
+      localStorage.setItem(DB_KEY, JSON.stringify(state));
+      render();
     }
 
-    function saveSettings() {
-      state.config.posSizePct = Number(document.getElementById("cfgSize").value) || 8;
-      state.config.stopLossPct = Number(document.getElementById("cfgSl").value) || 8;
-      state.config.trailPct = Number(document.getElementById("cfgTrail").value) || 15;
-      state.config.minLiq = Number(document.getElementById("cfgLiq").value) || 25000;
-      state.config.minMcap = Number(document.getElementById("cfgMinMcap").value) || 150000;
-      state.config.geminiKey = document.getElementById("cfgGemini").value.trim();
-      state.config.tgToken = document.getElementById("cfgTgToken").value.trim();
-      state.config.tgChat = document.getElementById("cfgTgChat").value.trim();
-      persist();
-      addLog("SYSTEM", "✅ Tüm ayarlar telefon hafızasına kaydedildi!");
-      alert("Ayarlar kaydedildi!");
+    function highlightNode(nodeId) {
+      document.querySelectorAll(".agent-node").forEach(n => n.classList.remove("working"));
+      const el = document.getElementById("node-" + nodeId);
+      if (el) el.classList.add("working");
     }
 
-    function resetAll() {
-      if (!confirm("Tüm işlem geçmişi silinecek ve bakiye $280.00 olarak sıfırlanacak. Emin misiniz?")) return;
-      const savedCfg = { ...state.config };
-      state = structuredClone(DEFAULT_STATE);
-      state.config = savedCfg;
-      seenTokens.clear();
-      persist();
-      addLog("SYSTEM", "Portföy $280.00 olarak sıfırlandı.");
+    function logEvent(tag, msg) {
+      const feed = document.getElementById("logFeed");
+      const time = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      const row = document.createElement("div");
+      row.className = "log-row";
+      let col = "#10b981";
+      if (tag === "FILTER" || tag === "VETO") col = "#ef4444";
+      if (tag === "SCOUT") col = "#3b82f6";
+      if (tag === "AI") col = "#f59e0b";
+      row.innerHTML = `<span style="color:var(--muted)">${time}</span> <b style="color:${col}">[${tag}]</b> ${msg}`;
+      feed.prepend(row);
+      if (feed.children.length > 80) feed.removeChild(feed.lastChild);
     }
 
-    function addLog(tag, msg) {
-      const box = document.getElementById("logBox");
-      const time = new Date().toLocaleTimeString("tr-TR");
-      const div = document.createElement("div");
-      div.className = "log-item";
-      let color = "var(--green)";
-      if (tag === "FILTER" || tag === "HATA") color = "var(--red)";
-      if (tag === "AI KONSEY") color = "var(--amber)";
-      if (tag === "EXECUTOR") color = "var(--blue)";
-      div.innerHTML = `<span style="color:var(--muted)">${time}</span> <b style="color:${color}">[${tag}]</b> ${msg}`;
-      box.prepend(div);
-      if (box.children.length > 120) box.removeChild(box.lastChild);
+    // Sekme Geçişleri
+    document.querySelectorAll(".tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+        document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+        tab.classList.add("active");
+        document.getElementById("sec-" + tab.dataset.tab).classList.add("active");
+        if (tab.dataset.tab === "charts") drawChart();
+      });
+    });
+
+    // Ayarları Yükle & Kaydet
+    function syncInputs() {
+      document.getElementById("inSize").value = state.cfg.size;
+      document.getElementById("inSl").value = state.cfg.sl;
+      document.getElementById("inTrail").value = state.cfg.trail;
+      document.getElementById("inLiq").value = state.cfg.minLiq;
+      document.getElementById("inMcap").value = state.cfg.minMcap;
+      document.getElementById("inInitBal").value = state.cfg.initBal;
+      document.getElementById("inGemini").value = state.cfg.gemini || "";
+      document.getElementById("inTgToken").value = state.cfg.tgToken || "";
+      document.getElementById("inTgChat").value = state.cfg.tgChat || "";
     }
 
-    function clearLogs() { document.getElementById("logBox").innerHTML = ""; }
+    document.getElementById("btnSaveSettings").addEventListener("click", () => {
+      state.cfg.size = Number(document.getElementById("inSize").value) || 8;
+      state.cfg.sl = Number(document.getElementById("inSl").value) || 8;
+      state.cfg.trail = Number(document.getElementById("inTrail").value) || 15;
+      state.cfg.minLiq = Number(document.getElementById("inLiq").value) || 15000;
+      state.cfg.minMcap = Number(document.getElementById("inMcap").value) || 50000;
+      state.cfg.initBal = Number(document.getElementById("inInitBal").value) || 280;
+      state.cfg.gemini = document.getElementById("inGemini").value.trim();
+      state.cfg.tgToken = document.getElementById("inTgToken").value.trim();
+      state.cfg.tgChat = document.getElementById("inTgChat").value.trim();
+      save();
+      showToast("✅ Ayarlar kaydedildi!");
+      logEvent("SYSTEM", "Yeni parametreler kaydedildi.");
+    });
 
-    function sendTelegram(text) {
-      const { tgToken, tgChat } = state.config;
-      if (!tgToken || !tgChat) return;
-      fetch(`https://api.telegram.org/bot${tgToken}/sendMessage`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ chat_id: tgChat, text, parse_mode: "HTML" })
-      }).catch(() => {});
+    document.getElementById("btnReset").addEventListener("click", () => {
+      const keepCfg = { ...state.cfg };
+      state = structuredClone(defaultData);
+      state.cfg = keepCfg;
+      state.cash = keepCfg.initBal;
+      state.history = [{ t: "Start", v: keepCfg.initBal }];
+      seen.clear();
+      save();
+      showToast("🔄 Portföy sıfırlandı ($" + keepCfg.initBal + ")");
+    });
+
+    document.getElementById("btnClearLog").addEventListener("click", () => {
+      document.getElementById("logFeed").innerHTML = "";
+    });
+
+    document.getElementById("btnExport").addEventListener("click", () => {
+      if (!state.closed.length) return showToast("⚠️ Henüz kapanmış işlem yok");
+      const rows = [["Saat", "Token", "Giris", "Cikis", "Yatirilan", "Net Kar", "Neden"],
+        ...state.closed.map(c => [c.time, c.symbol, c.entry, c.exit, c.invested.toFixed(2), c.pnl.toFixed(2), c.reason])];
+      const csv = "\uFEFF" + rows.map(r => r.join(";")).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = "grok_swarm_pnl.csv";
+      a.click();
+      showToast("📥 CSV indirildi");
+    });
+
+    // CORS UYUMLU GENİŞ SOLANA TARAMASI (DexScreener Paralel Arama + Boosts + Profiles)
+    async function fetchSolanaUniverse() {
+      highlightNode("scout");
+      const queries = ["SOL", "PUMP", "RAY", "AI", "MEME", "CAT", "DOG", "PEPE", "TRUMP", "AGENT"];
+      const urls = [
+        "https://api.dexscreener.com/token-boosts/latest/v1",
+        "https://api.dexscreener.com/token-boosts/top/v1",
+        "https://api.dexscreener.com/token-profiles/latest/v1",
+        ...queries.map(q => `https://api.dexscreener.com/latest/dex/search?q=${q}`)
+      ];
+
+      const pairMap = new Map();
+      const responses = await Promise.all(urls.map(u => fetch(u).then(r => r.json()).catch(() => null)));
+
+      const extraAddrs = new Set();
+      responses.forEach(res => {
+        if (!res) return;
+        if (Array.isArray(res.pairs)) {
+          res.pairs.forEach(p => {
+            if (p.chainId === "solana" && p.baseToken?.address) {
+              const addr = p.baseToken.address;
+              const liq = Number(p.liquidity?.usd || 0);
+              if (!pairMap.has(addr) || liq > Number(pairMap.get(addr).liquidity?.usd || 0)) {
+                pairMap.set(addr, p);
+              }
+            }
+          });
+        } else if (Array.isArray(res)) {
+          res.forEach(item => {
+            if (item.chainId === "solana" && item.tokenAddress && !pairMap.has(item.tokenAddress)) {
+              extraAddrs.add(item.tokenAddress);
+            }
+          });
+        }
+      });
+
+      // Boost/Profile adreslerinin detaylarını toplu çek
+      const addrArr = [...extraAddrs].slice(0, 60);
+      for (let i = 0; i < addrArr.length; i += 30) {
+        try {
+          const r = await fetch(`https://api.dexscreener.com/latest/dex/tokens/${addrArr.slice(i, i + 30).join(",")}`).then(x => x.json());
+          (r.pairs || []).forEach(p => {
+            if (p.chainId === "solana" && p.baseToken?.address) {
+              pairMap.set(p.baseToken.address, p);
+            }
+          });
+        } catch {}
+      }
+
+      const ignore = new Set(["So11111111111111111111111111111111111111112", "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"]);
+      return [...pairMap.values()].filter(p => !ignore.has(p.baseToken.address));
+    }
+
+    // 4 AI AJAN KONSEYİ
+    async function consultCouncil(pair) {
+      const symbol = pair.baseToken.symbol;
+      const mcap = Number(pair.marketCap || pair.fdv || 0);
+      const liq = Number(pair.liquidity?.usd || 0);
+      const vol = Number(pair.volume?.h24 || 0);
+      const buys = pair.txns?.h24?.buys || 10;
+      const sells = pair.txns?.h24?.sells || 10;
+      const ch1h = pair.priceChange?.h1 || 0;
+
+      highlightNode("bear");
+      await new Promise(r => setTimeout(r, 250));
+      highlightNode("analyst");
+
+      if (state.cfg.gemini) {
+        try {
+          const prompt = `Sen 4 yapay zeka ajanından oluşan kripto konseyisin: BEAR (Şüpheci), ANALYST (Analist), RISK ve CHIEF.
+Coin: $${symbol}, MCap: $${Math.round(mcap)}, Liq: $${Math.round(liq)}, 24s Hacim: $${Math.round(vol)}, Alım/Satım: ${buys}/${sells}, 1s Değişim: %${ch1h}.
+Sadece JSON yanıt ver:
+{"bear":"2 kısa risk itirazı","analyst":"karşı momentum analizi","risk":"pozisyon önerisi","decision":"EXECUTE veya VETO","chief":"1 cümle karar"}`;
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${state.cfg.gemini}`, {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+          }).then(r => r.json());
+          const txt = res.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          const m = txt.match(/\{[\s\S]*\}/);
+          if (m) {
+            const j = JSON.parse(m[0]);
+            highlightNode("chief");
+            return {
+              approved: String(j.decision).toUpperCase() === "EXECUTE",
+              bear: j.bear, analyst: j.analyst, risk: j.risk, chief: j.chief
+            };
+          }
+        } catch (e) {
+          logEvent("AI", "Gemini API limiti, kantitatif konseye geçildi.");
+        }
+      }
+
+      // Yerel Kantitatif Konsey (API Key olmadan da gerçek piyasa verisiyle karar alır)
+      const ratio = buys / Math.max(1, sells);
+      const volLiq = vol / Math.max(1, liq);
+      const approved = ratio >= 1.05 && volLiq >= 0.4;
+      highlightNode("chief");
+
+      return {
+        approved,
+        bear: `1) Likidite $${Math.round(liq).toLocaleString()} seviyesinde ani çıkışlara açık. 2) 1s değişim %${ch1h}, kısa vadeli kâr satışı gelebilir.`,
+        analyst: `24s Alım/Satım oranı ${ratio.toFixed(2)}x ve Hacim/Likidite çarpanı ${volLiq.toFixed(1)}x ile alıcı momentumu aktif.`,
+        risk: `Kasa %${state.cfg.size} ($${(state.cash * state.cfg.size / 100).toFixed(2)}) tahsis edildi. SL: -%${state.cfg.sl} | Trail: +%${state.cfg.trail}`,
+        chief: approved ? `ONAYLANDI: Alıcı baskısı (${ratio.toFixed(2)}x) Bear itirazlarını karşıladı.` : `VETO EDİLDİ: Satıcı baskısı veya düşük hacim çarpanı.`
+      };
+    }
+
+    async function updateOpenTrades() {
+      if (!state.open.length) return;
+      const addrs = state.open.map(o => o.address).join(",");
+      try {
+        const res = await fetch(`https://api.dexscreener.com/latest/dex/tokens/${addrs}`).then(r => r.json());
+        const map = new Map((res.pairs || []).map(p => [p.baseToken.address, Number(p.priceUsd)]));
+
+        for (let i = state.open.length - 1; i >= 0; i--) {
+          const pos = state.open[i];
+          const cur = map.get(pos.address);
+          if (!cur) continue;
+          pos.current = cur;
+          if (cur > pos.peak) pos.peak = cur;
+
+          const pnlPct = ((cur - pos.entry) / pos.entry) * 100;
+          const peakPct = ((pos.peak - pos.entry) / pos.entry) * 100;
+          const dropPeak = ((pos.peak - cur) / pos.peak) * 100;
+
+          if (pnlPct <= -state.cfg.sl) {
+            closeTrade(i, cur, `Stop-Loss (-%${state.cfg.sl})`);
+          } else if (peakPct >= state.cfg.trail && dropPeak >= 4) {
+            closeTrade(i, cur, `Trailing Stop (+%${pnlPct.toFixed(1)})`);
+          }
+        }
+      } catch {}
+    }
+
+    function closeTrade(idx, exitPrice, reason) {
+      const pos = state.open.splice(idx, 1)[0];
+      const pct = (exitPrice - pos.entry) / pos.entry;
+      const outUsd = pos.invested * (1 + pct);
+      const netPnl = outUsd - pos.invested;
+      state.cash += outUsd;
+
+      state.closed.unshift({
+        time: new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }),
+        symbol: pos.symbol,
+        address: pos.address,
+        entry: pos.entry,
+        exit: exitPrice,
+        invested: pos.invested,
+        pnl: netPnl,
+        pct: pct * 100,
+        reason
+      });
+
+      recordEquity();
+      logEvent("EXECUTOR", `SATILDI <b>$${pos.symbol}</b> → ${netPnl >= 0 ? "+" : ""}$${netPnl.toFixed(2)} (${reason})`);
+      save();
     }
 
     function recordEquity() {
       let openVal = 0;
-      for (const p of state.openPositions) {
-        const pct = (p.currentPrice - p.entryPrice) / p.entryPrice;
-        openVal += p.investedUsd * (1 + pct);
-      }
-      const eq = Number((state.cash + openVal).toFixed(2));
+      state.open.forEach(p => {
+        openVal += p.invested * (1 + (p.current - p.entry) / p.entry);
+      });
+      const total = Number((state.cash + openVal).toFixed(2));
       const t = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
-      const last = state.equityHistory[state.equityHistory.length - 1];
-      if (!last || last.equity !== eq || last.time !== t) {
-        state.equityHistory.push({ time: t, equity: eq });
-        if (state.equityHistory.length > 60) state.equityHistory.shift();
-      }
+      state.history.push({ t, v: total });
+      if (state.history.length > 50) state.history.shift();
     }
 
-    // --- ÇOK KAYNAKLI GENİŞ TARAMA (150 - 300+ SOLANA HAVUZU) ---
-    async function discoverTokens() {
-      const addrs = new Set();
-      const ignore = new Set([
-        "So11111111111111111111111111111111111111112",
-        "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-        "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB"
-      ]);
-
-      const requests = [
-        fetch("https://api.geckoterminal.com/api/v2/networks/solana/trending_pools?page=1").then(r => r.json()).catch(() => null),
-        fetch("https://api.geckoterminal.com/api/v2/networks/solana/trending_pools?page=2").then(r => r.json()).catch(() => null),
-        fetch("https://api.geckoterminal.com/api/v2/networks/solana/new_pools?page=1").then(r => r.json()).catch(() => null),
-        fetch("https://api.geckoterminal.com/api/v2/networks/solana/new_pools?page=2").then(r => r.json()).catch(() => null),
-        fetch("https://api.geckoterminal.com/api/v2/networks/solana/pools?page=1").then(r => r.json()).catch(() => null),
-        fetch("https://api.dexscreener.com/token-boosts/latest/v1").then(r => r.json()).catch(() => null),
-        fetch("https://api.dexscreener.com/token-boosts/top/v1").then(r => r.json()).catch(() => null),
-        fetch("https://api.dexscreener.com/latest/dex/search?q=SOL").then(r => r.json()).catch(() => null),
-        fetch("https://api.dexscreener.com/latest/dex/search?q=PUMP").then(r => r.json()).catch(() => null)
-      ];
-
-      const results = await Promise.all(requests);
-
-      results.forEach(data => {
-        if (!data) return;
-        // GeckoTerminal formatı
-        if (Array.isArray(data.data)) {
-          data.data.forEach(pool => {
-            const id = pool?.relationships?.base_token?.data?.id || "";
-            if (id.startsWith("solana_")) addrs.add(id.replace("solana_", ""));
-          });
-        }
-        // DexScreener Boosts formatı
-        if (Array.isArray(data)) {
-          data.forEach(item => {
-            if (item.chainId === "solana" && item.tokenAddress) addrs.add(item.tokenAddress);
-          });
-        }
-        // DexScreener Search formatı
-        if (Array.isArray(data.pairs)) {
-          data.pairs.forEach(p => {
-            if (p.chainId === "solana" && p.baseToken?.address) addrs.add(p.baseToken.address);
-          });
-        }
-      });
-
-      return [...addrs].filter(a => !ignore.has(a));
-    }
-
-    async function fetchBatchPairs(addresses) {
-      const bestPairs = new Map();
-      for (let i = 0; i < addresses.length; i += 30) {
-        const chunk = addresses.slice(i, i + 30).join(",");
-        try {
-          const res = await fetch(`https://api.dexscreener.com/latest/dex/tokens/${chunk}`);
-          const data = await res.json();
-          (data.pairs || []).forEach(p => {
-            if (p.chainId !== "solana") return;
-            const addr = p.baseToken?.address;
-            const liq = Number(p.liquidity?.usd || 0);
-            if (!bestPairs.has(addr) || liq > Number(bestPairs.get(addr).liquidity?.usd || 0)) {
-              bestPairs.set(addr, p);
-            }
-          });
-        } catch (e) {}
-      }
-      return [...bestPairs.values()];
-    }
-
-    async function checkRugCheck(address) {
-      try {
-        const res = await fetch(`https://api.rugcheck.xyz/v1/tokens/${address}/report/summary`);
-        if (!res.ok) return { ok: true };
-        const data = await res.json();
-        for (const r of (data.risks || [])) {
-          const name = (r.name || "").toLowerCase();
-          if (name.includes("mint") && (name.includes("mutable") || name.includes("not revoked"))) {
-            return { ok: false, reason: "Mint yetkisi iptal edilmemiş" };
-          }
-          if (name.includes("lp") && (name.includes("unlocked") || name.includes("low liquidity"))) {
-            return { ok: false, reason: "LP yakılmamış/kilitli değil" };
-          }
-        }
-        return { ok: true };
-      } catch {
-        return { ok: true };
-      }
-    }
-
-    // --- 4 AI AJAN KONSEYİ (BEAR -> ANALYST -> RISK -> CHIEF) ---
-    async function runAgentCouncil(token) {
-      const apiKey = state.config.geminiKey;
-      const brief = `Token: $${token.symbol} | MCap: $${Math.round(token.mcap).toLocaleString()} | Liq: $${Math.round(token.liq).toLocaleString()} | 24s Hacim: $${Math.round(token.vol).toLocaleString()} | Alım/Satım: ${token.buys}/${token.sells} | 1s Değişim: %${token.change1h}`;
-
-      if (!apiKey) {
-        const ratio = token.buys / Math.max(1, token.sells);
-        const score = Math.min(0.92, (ratio * 0.45) + (token.liq > 50000 ? 0.3 : 0.15));
-        const decision = score >= 0.72 ? "EXECUTE" : "VETO";
-        state.debates.unshift({
-          time: new Date().toLocaleTimeString("tr-TR", {hour:"2-digit", minute:"2-digit"}),
-          symbol: token.symbol,
-          decision,
-          bear: `Alım/Satım dengesi ${ratio.toFixed(2)}x (Gemini API Key girilmediği için hızlı kantitatif mod aktif)`,
-          analyst: `24s Hacim: $${Math.round(token.vol).toLocaleString()} | 1s Trend: %${token.change1h}`,
-          risk: `Pozisyon: %${state.config.posSizePct} | SL: -%${state.config.stopLossPct}`,
-          chief: `Skor ${score.toFixed(2)} → ${decision}`
-        });
-        if (state.debates.length > 30) state.debates.pop();
-        return { approved: decision === "EXECUTE", sizePct: state.config.posSizePct, slPct: state.config.stopLossPct };
-      }
+    async function scanCycle() {
+      if (busy) return;
+      busy = true;
+      document.getElementById("statusLabel").innerText = "Taranıyor...";
 
       try {
-        const prompt = `Sen 4 yapay zeka ajanından oluşan kripto yatırım konseyisin: BEAR (Şüpheci), ANALYST (Analist), RISK (Risk Yöneticisi) ve CHIEF (Yönetici).
-Veri: ${brief}
-Mevcut Nakit: $${state.cash.toFixed(2)}, Max Pozisyon Payı: %${state.config.posSizePct}.
-Her ajanın kısa Türkçe değerlendirmesini ve Chief'in nihai kararını SADECE şu JSON formatında ver:
-{
-  "bear": "Bear'ın 2 kısa risk itirazı",
-  "analyst": "Analyst'in karşı momentum analizi",
-  "risk": "Risk'in pozisyon ve stop önerisi",
-  "decision": "EXECUTE veya VETO",
-  "sizePct": 6,
-  "slPct": 8,
-  "chief": "Chief'in 1 cümlelik nihai karar özeti"
-}`;
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-        });
-        const data = await res.json();
-        const txt = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
-        const match = txt.match(/\{[\s\S]*\}/);
-        if (match) {
-          const parsed = JSON.parse(match[0]);
-          const decision = String(parsed.decision || "VETO").toUpperCase();
-          state.debates.unshift({
-            time: new Date().toLocaleTimeString("tr-TR", {hour:"2-digit", minute:"2-digit"}),
-            symbol: token.symbol,
-            decision,
-            bear: parsed.bear || "-",
-            analyst: parsed.analyst || "-",
-            risk: parsed.risk || "-",
-            chief: parsed.chief || "-"
-          });
-          if (state.debates.length > 30) state.debates.pop();
-          addLog("AI KONSEY", `<b>$${token.symbol}</b> → ${decision}: ${parsed.chief}`);
-          return {
-            approved: decision === "EXECUTE",
-            sizePct: Math.min(state.config.posSizePct, Math.max(2, Number(parsed.sizePct) || state.config.posSizePct)),
-            slPct: Math.min(20, Math.max(4, Number(parsed.slPct) || state.config.stopLossPct))
-          };
-        }
-      } catch (e) {
-        addLog("HATA", "Gemini AI yanıt hatası: " + e.message);
-      }
-      return { approved: false, sizePct: state.config.posSizePct, slPct: state.config.stopLossPct };
-    }
+        await updateOpenTrades();
+        const pairs = await fetchSolanaUniverse();
+        state.stats.batch = pairs.length;
+        logEvent("SCOUT", `${pairs.length} aktif Solana havuzu çekildi.`);
 
-    async function updatePositions() {
-      if (!state.openPositions.length) return;
-      const pairs = await fetchBatchPairs(state.openPositions.map(p => p.address));
-      const map = new Map(pairs.map(p => [p.baseToken.address, p]));
-      const trailPct = state.config.trailPct / 100;
+        highlightNode("filter");
+        const candidates = [];
 
-      for (let i = state.openPositions.length - 1; i >= 0; i--) {
-        const pos = state.openPositions[i];
-        const p = map.get(pos.address);
-        if (!p) continue;
-
-        const cur = Number(p.priceUsd || pos.currentPrice);
-        pos.currentPrice = cur;
-        if (cur > pos.peakPrice) pos.peakPrice = cur;
-
-        const slPct = (pos.slPct || state.config.stopLossPct) / 100;
-        const pnlPct = (cur - pos.entryPrice) / pos.entryPrice;
-        const peakGain = (pos.peakPrice - pos.entryPrice) / pos.entryPrice;
-        const dropPeak = (pos.peakPrice - cur) / pos.peakPrice;
-
-        if (pnlPct <= -slPct) {
-          closePosition(i, cur, `Stop-Loss (-${(slPct*100).toFixed(0)}%)`);
-        } else if (peakGain >= trailPct && dropPeak >= 0.05) {
-          closePosition(i, cur, `Trailing Stop (+${(pnlPct*100).toFixed(1)}%)`);
-        }
-      }
-    }
-
-    function closePosition(idx, exitPrice, reason) {
-      const pos = state.openPositions.splice(idx, 1)[0];
-      const pnlPct = (exitPrice - pos.entryPrice) / pos.entryPrice;
-      const exitVal = pos.investedUsd * (1 + pnlPct);
-      const netPnl = exitVal - pos.investedUsd;
-
-      state.cash += exitVal;
-      state.closedTrades.unshift({
-        time: new Date().toLocaleTimeString("tr-TR", {hour:"2-digit", minute:"2-digit"}),
-        symbol: pos.symbol,
-        address: pos.address,
-        entryPrice: pos.entryPrice,
-        exitPrice,
-        investedUsd: pos.investedUsd,
-        netPnlUsd: netPnl,
-        pnlPct: pnlPct * 100,
-        reason
-      });
-      recordEquity();
-      const msg = `SATILDI $${pos.symbol} | Net: ${netPnl >= 0 ? "+" : ""}$${netPnl.toFixed(2)} (${(pnlPct*100).toFixed(1)}%) • ${reason}`;
-      addLog("EXECUTOR", msg);
-      sendTelegram(`🔔 <b>SWARM DESK</b>\n${msg}`);
-      persist();
-    }
-
-    async function runFullCycle() {
-      if (isScanning) return;
-      isScanning = true;
-      document.getElementById("statusText").innerText = "🔄 Piyasalar taranıyor...";
-
-      try {
-        await updatePositions();
-        recordEquity();
-
-        const now = Date.now();
-        for (const [k, ts] of seenTokens.entries()) {
-          if (now - ts > 3600000) seenTokens.delete(k);
-        }
-
-        const allAddrs = await discoverTokens();
-        state.stats.lastBatch = allAddrs.length;
-        const freshAddrs = allAddrs.filter(a => !seenTokens.has(a));
-        addLog("SCOUT", `${allAddrs.length} havuz bulundu, ${freshAddrs.length} yeni aday inceleniyor...`);
-
-        const pairs = await fetchBatchPairs(freshAddrs);
-        for (const pair of pairs) {
-          const addr = pair.baseToken.address;
-          seenTokens.set(addr, now);
+        for (const p of pairs) {
+          const addr = p.baseToken.address;
+          if (seen.has(addr)) continue;
+          seen.add(addr);
           state.stats.scanned++;
+          document.getElementById("lastCoinScanned").innerText = "$" + p.baseToken.symbol;
 
-          const symbol = pair.baseToken.symbol || "UNKNOWN";
-          const mcap = Number(pair.marketCap || pair.fdv || 0);
-          const liq = Number(pair.liquidity?.usd || 0);
-          const price = Number(pair.priceUsd || 0);
-          const vol = Number(pair.volume?.h24 || 0);
-          const created = pair.pairCreatedAt || 0;
-          const ageMin = created ? (now - created) / 60000 : 120;
+          const mcap = Number(p.marketCap || p.fdv || 0);
+          const liq = Number(p.liquidity?.usd || 0);
+          const price = Number(p.priceUsd || 0);
 
-          if (ageMin < 15 || ageMin > 5760 || mcap < state.config.minMcap || mcap > state.config.maxMcap || liq < state.config.minLiq || price <= 0) {
+          if (mcap < state.cfg.minMcap || liq < state.cfg.minLiq || price <= 0) {
             state.stats.killed++;
             continue;
           }
+          candidates.push(p);
+        }
 
-          const rug = await checkRugCheck(addr);
-          if (!rug.ok) {
-            state.stats.killed++;
-            addLog("FILTER", `<b>$${symbol}</b> elendi: ${rug.reason}`);
-            continue;
-          }
+        // En yüksek 24s hacimli ilk 4 adayı AI konseyine sok
+        candidates.sort((a, b) => Number(b.volume?.h24 || 0) - Number(a.volume?.h24 || 0));
+        const topCandidates = candidates.slice(0, 4);
 
-          const verdict = await runAgentCouncil({
-            symbol, mcap, liq, vol,
-            buys: pair.txns?.h24?.buys || 10,
-            sells: pair.txns?.h24?.sells || 10,
-            change1h: pair.priceChange?.h1 || 0
+        for (const cand of topCandidates) {
+          const sym = cand.baseToken.symbol;
+          const verdict = await consultCouncil(cand);
+
+          state.debates.unshift({
+            time: new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }),
+            symbol: sym,
+            decision: verdict.approved ? "EXECUTE" : "VETO",
+            bear: verdict.bear,
+            analyst: verdict.analyst,
+            risk: verdict.risk,
+            chief: verdict.chief
           });
+          if (state.debates.length > 25) state.debates.pop();
 
           if (!verdict.approved) {
-            state.stats.killed++;
+            state.stats.vetoed++;
+            logEvent("VETO", `<b>$${sym}</b> Bear/Chief tarafından reddedildi.`);
             continue;
           }
 
-          if (state.openPositions.length < 5 && state.cash >= 10) {
-            const invest = state.cash * (verdict.sizePct / 100);
+          if (state.open.length < 5 && state.cash >= 10) {
+            const invest = state.cash * (state.cfg.size / 100);
             state.cash -= invest;
             state.stats.passed++;
-            state.openPositions.push({
-              symbol, address: addr, entryPrice: price, currentPrice: price,
-              peakPrice: price, investedUsd: invest, slPct: verdict.slPct
+            const price = Number(cand.priceUsd);
+            state.open.push({
+              symbol: sym,
+              address: cand.baseToken.address,
+              entry: price,
+              current: price,
+              peak: price,
+              invested: invest
             });
-            recordEquity();
-            const msg = `ALINDI $${symbol} ($${invest.toFixed(2)} @ $${price.toFixed(6)})`;
-            addLog("EXECUTOR", msg);
-            sendTelegram(`🚀 <b>SWARM DESK</b>\n${msg}`);
+            logEvent("EXECUTOR", `ALINDI <b>$${sym}</b> ($${invest.toFixed(2)} @ $${price.toFixed(6)})`);
           }
         }
-      } catch (e) {
-        addLog("HATA", "Tarama hatası: " + e.message);
+
+        recordEquity();
+      } catch (err) {
+        logEvent("FILTER", "Ağ gecikmesi: " + err.message);
       }
 
-      isScanning = false;
-      persist();
+      document.querySelectorAll(".agent-node").forEach(n => n.classList.remove("working"));
+      document.getElementById("statusLabel").innerText = running ? "Canlı İzliyor" : "Hazır";
+      busy = false;
+      save();
     }
 
-    function toggleDesk() {
-      const btn = document.getElementById("toggleBtn");
-      const dot = document.getElementById("statusDot");
-      isRunning = !isRunning;
+    // Başlat / Duraklat
+    document.getElementById("btnStart").addEventListener("click", () => {
+      running = !running;
+      const btn = document.getElementById("btnStart");
+      const dot = document.getElementById("pulseDot");
 
-      if (isRunning) {
+      if (running) {
         btn.innerText = "⏸ Duraklat";
-        dot.classList.remove("paused");
-        addLog("SYSTEM", "▶ 6 Ajanlı otonom tarama başlatıldı!");
-        runFullCycle();
-        secondsLeft = 35;
-        countdownTimer = setInterval(() => {
-          if (!isScanning) {
-            secondsLeft--;
-            document.getElementById("statusText").innerText = `● Aktif • Sonraki tarama: ${secondsLeft}sn`;
-            if (secondsLeft <= 0) {
-              secondsLeft = 35;
-              runFullCycle();
-            }
-          }
-        }, 1000);
+        btn.classList.add("active");
+        dot.classList.remove("off");
+        document.getElementById("statusLabel").innerText = "Canlı İzliyor";
+        showToast("🚀 Swarm 6-Agent Başlatıldı!");
+        scanCycle();
+        loopId = setInterval(scanCycle, 25000);
       } else {
-        btn.innerText = "▶ Başlat";
-        dot.classList.add("paused");
-        clearInterval(countdownTimer);
-        document.getElementById("statusText").innerText = "Duraklatıldı";
-        addLog("SYSTEM", "⏸ Tarama duraklatıldı.");
+        btn.innerText = "▶ Run Desk";
+        btn.classList.remove("active");
+        dot.classList.add("off");
+        document.getElementById("statusLabel").innerText = "Duraklatıldı";
+        clearInterval(loopId);
+        showToast("⏸ Duraklatıldı");
       }
-    }
+    });
 
-    function exportCSV() {
-      if (!state.closedTrades.length) return alert("Henüz kapanmış işlem yok.");
-      const headers = ["Saat", "Token", "Giris", "Cikis", "Yatirilan", "Net Kar ($)", "Yuzde", "Neden"];
-      const rows = state.closedTrades.map(t => [
-        t.time, t.symbol, t.entryPrice, t.exitPrice, t.investedUsd.toFixed(2), t.netPnlUsd.toFixed(2), t.pnlPct.toFixed(1)+"%", `"${t.reason}"`
-      ]);
-      const csv = "\uFEFF" + [headers.join(";"), ...rows.map(r => r.join(";"))].join("\n");
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-      a.download = `swarm_mobile_pnl.csv`;
-      a.click();
-    }
+    document.getElementById("btnScanNow").addEventListener("click", () => {
+      showToast("↻ Tarama tetiklendi...");
+      scanCycle();
+    });
 
-    function drawCharts(topCoins) {
-      // 1. Equity Chart
-      const c1 = document.getElementById("equityChart");
-      const ctx1 = c1.getContext("2d");
+    function drawChart() {
+      const canvas = document.getElementById("equityCanvas");
+      const ctx = canvas.getContext("2d");
       const dpr = window.devicePixelRatio || 1;
-      const r1 = c1.getBoundingClientRect();
-      c1.width = r1.width * dpr; c1.height = r1.height * dpr; ctx1.scale(dpr, dpr);
-      const W1 = r1.width, H1 = r1.height;
-      ctx1.clearRect(0, 0, W1, H1);
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width) return;
+      canvas.width = rect.width * dpr; canvas.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
 
-      const pts = state.equityHistory;
-      const vals = pts.map(p => p.equity);
-      const minV = Math.min(...vals, 280) * 0.995, maxV = Math.max(...vals, 280) * 1.005;
+      const W = rect.width, H = rect.height;
+      ctx.clearRect(0, 0, W, H);
+      const pts = state.history;
+      const vals = pts.map(p => p.v);
+      const minV = Math.min(...vals, state.cfg.initBal) * 0.99;
+      const maxV = Math.max(...vals, state.cfg.initBal) * 1.01;
       const rng = Math.max(1, maxV - minV);
-      const padL = 46, padR = 12, padT = 15, padB = 22, pW = W1 - padL - padR, pH = H1 - padT - padB;
-
-      ctx1.strokeStyle = "#17201c"; ctx1.fillStyle = "#6b7280"; ctx1.font = "10px monospace";
-      for (let i = 0; i <= 3; i++) {
-        const y = padT + (pH / 3) * i;
-        ctx1.beginPath(); ctx1.moveTo(padL, y); ctx1.lineTo(W1 - padR, y); ctx1.stroke();
-        ctx1.fillText("$" + (maxV - (rng / 3) * i).toFixed(0), 4, y + 3);
-      }
 
       const coords = pts.map((p, i) => ({
-        x: padL + (pts.length === 1 ? pW / 2 : (i / (pts.length - 1)) * pW),
-        y: padT + pH - ((p.equity - minV) / rng) * pH
+        x: 16 + (pts.length === 1 ? (W - 32) / 2 : (i / (pts.length - 1)) * (W - 32)),
+        y: 20 + (H - 40) - ((p.v - minV) / rng) * (H - 40)
       }));
-      const col = vals[vals.length - 1] >= 280 ? "#10b981" : "#ef4444";
-      ctx1.strokeStyle = col; ctx1.lineWidth = 2; ctx1.beginPath();
-      coords.forEach((c, i) => i === 0 ? ctx1.moveTo(c.x, c.y) : ctx1.lineTo(c.x, c.y));
-      ctx1.stroke();
-      coords.forEach(c => { ctx1.fillStyle = col; ctx1.beginPath(); ctx1.arc(c.x, c.y, 3, 0, Math.PI*2); ctx1.fill(); });
 
-      // 2. Coin Bar Chart
-      const c2 = document.getElementById("coinBarChart");
-      const ctx2 = c2.getContext("2d");
-      const r2 = c2.getBoundingClientRect();
-      c2.width = r2.width * dpr; c2.height = r2.height * dpr; ctx2.scale(dpr, dpr);
-      const W2 = r2.width, H2 = r2.height;
-      ctx2.clearRect(0, 0, W2, H2);
+      const col = vals[vals.length - 1] >= state.cfg.initBal ? "#10b981" : "#ef4444";
+      ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.beginPath();
+      coords.forEach((c, i) => i === 0 ? ctx.moveTo(c.x, c.y) : ctx.lineTo(c.x, c.y));
+      ctx.stroke();
 
-      const items = topCoins.slice(0, 6);
-      if (!items.length) {
-        ctx2.fillStyle = "#6b7280"; ctx2.font = "11px monospace";
-        ctx2.fillText("Kapanan işlem sonrası grafik oluşur...", 16, H2 / 2);
-        return;
-      }
-      const maxA = Math.max(...items.map(i => Math.abs(i.pnl)), 1);
-      const midY = H2 / 2, slot = (W2 - 24) / items.length, bW = Math.min(30, slot * 0.6);
-      ctx2.strokeStyle = "#1c2622"; ctx2.beginPath(); ctx2.moveTo(12, midY); ctx2.lineTo(W2 - 12, midY); ctx2.stroke();
-      items.forEach((it, i) => {
-        const cx = 12 + slot * i + slot / 2;
-        const bH = (Math.abs(it.pnl) / maxA) * (midY - 24);
-        const pos = it.pnl >= 0;
-        ctx2.fillStyle = pos ? "#10b981" : "#ef4444";
-        ctx2.fillRect(cx - bW / 2, pos ? midY - bH : midY, bW, Math.max(3, bH));
-        ctx2.fillStyle = "#e5e7eb"; ctx2.font = "9px monospace"; ctx2.textAlign = "center";
-        ctx2.fillText("$" + it.symbol.slice(0, 5), cx, H2 - 6);
+      coords.forEach(c => {
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(c.x, c.y, 3.5, 0, Math.PI * 2); ctx.fill();
       });
-      ctx2.textAlign = "left";
     }
 
-    function renderAll() {
-      // Tartışma Odası
-      document.getElementById("debateCount").innerText = `${state.debates.length} KARAR`;
-      if (state.debates.length) {
-        document.getElementById("debateBox").innerHTML = state.debates.map(d => `
-          <div class="debate-card">
-            <div class="debate-header"><span>$${d.symbol} (${d.time})</span><span class="pill ${d.decision==="EXECUTE"?"pill-win":"pill-loss"}">${d.decision}</span></div>
-            <div class="agent-line" style="border-color:var(--red)"><b style="color:var(--red)">🐻 BEAR:</b> ${d.bear}</div>
-            <div class="agent-line" style="border-color:var(--blue)"><b style="color:var(--blue)">📊 ANALYST:</b> ${d.analyst}</div>
-            <div class="agent-line" style="border-color:var(--amber)"><b style="color:var(--amber)">🛡️ RISK:</b> ${d.risk}</div>
-            <div class="agent-line" style="border-color:var(--purple)"><b style="color:var(--purple)">👔 CHIEF:</b> ${d.chief}</div>
+    function render() {
+      let openVal = 0;
+      state.open.forEach(p => { openVal += p.invested * (1 + (p.current - p.entry) / p.entry); });
+      const totalEq = state.cash + openVal;
+      const diff = totalEq - state.cfg.initBal;
+      const diffPct = (diff / state.cfg.initBal) * 100;
+
+      document.getElementById("equityDisplay").innerText = `$${totalEq.toFixed(2)}`;
+      const pnlEl = document.getElementById("pnlDisplay");
+      pnlEl.innerText = `${diff >= 0 ? "+" : ""}$${diff.toFixed(2)} (${diffPct.toFixed(2)}%)`;
+      pnlEl.className = "equity-pnl mono" + (diff < 0 ? " neg" : "");
+      document.getElementById("equitySub").innerText = `Equity • $${state.cfg.initBal} başlangıç • ${state.cfg.size}% max size`;
+      document.getElementById("cashLabel").innerText = `Nakit: $${state.cash.toFixed(2)}`;
+
+      // Swarm Sayaçları
+      document.getElementById("batchInfo").innerText = `${state.stats.batch} HAVUZ TARANDI`;
+      document.getElementById("stat-scout").innerText = `${state.stats.scanned} incelendi`;
+      document.getElementById("stat-filter").innerText = `${state.stats.killed} elendi`;
+      document.getElementById("stat-bear").innerText = `${state.stats.vetoed} veto`;
+      document.getElementById("stat-analyst").innerText = `${state.debates.length} analiz`;
+      document.getElementById("stat-risk").innerText = `-${state.cfg.sl}% / +${state.cfg.trail}%`;
+      document.getElementById("stat-chief").innerText = `${state.stats.passed} işlem`;
+
+      document.getElementById("pill-scout").innerText = `${state.stats.batch} pairs`;
+      document.getElementById("pill-filter").innerText = `${state.stats.killed} killed`;
+      document.getElementById("pill-analyst").innerText = `${state.debates.length} scored`;
+      document.getElementById("pill-exec").innerText = `${state.open.length} active`;
+
+      document.getElementById("tabOpenCount").innerText = state.open.length;
+      document.getElementById("tabDebateCount").innerText = state.debates.length;
+
+      // Açık Pozisyonlar
+      const openDiv = document.getElementById("openPositionsList");
+      if (!state.open.length) {
+        openDiv.innerHTML = `<div style="color:var(--muted); font-size:12px;">Henüz açık pozisyon yok.</div>`;
+      } else {
+        openDiv.innerHTML = state.open.map((p, idx) => {
+          const pct = ((p.current - p.entry) / p.entry) * 100;
+          const usd = p.invested * (pct / 100);
+          return `
+            <div class="pos-card">
+              <div class="pos-top">
+                <a href="https://dexscreener.com/solana/${p.address}" target="_blank" style="color:var(--text); font-weight:700; text-decoration:none;">$${p.symbol} ↗</a>
+                <span class="mono" style="color:${usd >= 0 ? "var(--green)" : "var(--red)"}; font-weight:700;">
+                  ${usd >= 0 ? "+" : ""}$${usd.toFixed(2)} (${pct.toFixed(1)}%)
+                </span>
+              </div>
+              <div class="pos-grid mono">
+                <div>Giriş<b>$${p.entry.toFixed(6)}</b></div>
+                <div>Anlık<b>$${p.current.toFixed(6)}</b></div>
+                <div style="text-align:right;"><button onclick="closeTrade(${idx}, ${p.current}, 'Manuel Satış')" style="padding:5px 12px;">Sat</button></div>
+              </div>
+            </div>`;
+        }).join("");
+      }
+
+      // Kapanan İşlemler & Coin Sıralaması
+      let realized = 0, wins = 0;
+      const coinTotals = {};
+      const closedDiv = document.getElementById("closedTradesList");
+      if (!state.closed.length) {
+        closedDiv.innerHTML = `<div style="color:var(--muted); font-size:12px;">Henüz kapanmış işlem yok.</div>`;
+      } else {
+        closedDiv.innerHTML = state.closed.map(c => {
+          realized += c.pnl;
+          if (c.pnl > 0) wins++;
+          coinTotals[c.symbol] = (coinTotals[c.symbol] || 0) + c.pnl;
+          return `
+            <div class="desk-row">
+              <div>
+                <b>$${c.symbol}</b> <span style="color:var(--muted); font-size:11px;">(${c.time})</span>
+                <div style="font-size:11px; color:var(--muted);">${c.reason}</div>
+              </div>
+              <span class="mono" style="font-weight:700; color:${c.pnl >= 0 ? "var(--green)" : "var(--red)"};">
+                ${c.pnl >= 0 ? "+" : ""}$${c.pnl.toFixed(2)} (${c.pct.toFixed(1)}%)
+              </span>
+            </div>`;
+        }).join("");
+      }
+
+      document.getElementById("realizedLabel").innerText = `NET: ${realized >= 0 ? "+" : ""}$${realized.toFixed(2)}`;
+      document.getElementById("winRateText").innerText = `WIN RATE: %${state.closed.length ? Math.round((wins / state.closed.length) * 100) : 0}`;
+
+      const sortedCoins = Object.entries(coinTotals).sort((a, b) => b[1] - a[1]);
+      const topDiv = document.getElementById("topCoinsList");
+      if (sortedCoins.length) {
+        topDiv.innerHTML = sortedCoins.map(([sym, val], i) => `
+          <div class="desk-row">
+            <div><span class="mono" style="color:var(--muted); margin-right:8px;">#${i + 1}</span><b>$${sym}</b></div>
+            <span class="mono" style="font-weight:700; color:${val >= 0 ? "var(--green)" : "var(--red)"};">${val >= 0 ? "+" : ""}$${val.toFixed(2)}</span>
           </div>`).join("");
       }
 
-      // Açık İşlemler
-      let openVal = 0;
-      const openTbody = document.getElementById("openTable");
-      if (!state.openPositions.length) {
-        openTbody.innerHTML = `<tr><td colspan="6" style="color:var(--muted)">Açık pozisyon yok.</td></tr>`;
-      } else {
-        openTbody.innerHTML = state.openPositions.map((p, i) => {
-          const pct = ((p.currentPrice - p.entryPrice) / p.entryPrice) * 100;
-          const val = p.investedUsd * (1 + pct / 100);
-          const pnl = val - p.investedUsd;
-          openVal += val;
-          return `
-            <tr>
-              <td><a href="https://dexscreener.com/solana/${p.address}" target="_blank"><b>$${p.symbol}</b> ↗</a></td>
-              <td>$${p.entryPrice.toFixed(6)}</td>
-              <td>$${p.currentPrice.toFixed(6)}</td>
-              <td>$${p.investedUsd.toFixed(2)}</td>
-              <td class="${pnl>=0?"pos":"neg"}"><b>${pnl>=0?"+":""}$${pnl.toFixed(2)} (${pct.toFixed(1)}%)</b></td>
-              <td><button onclick="closePosition(${i}, ${p.currentPrice}, 'Manuel')">Sat</button></td>
-            </tr>`;
-        }).join("");
+      // Tartışma Odası
+      const debateDiv = document.getElementById("debateFeed");
+      if (state.debates.length) {
+        debateDiv.innerHTML = state.debates.map(d => `
+          <div class="debate-item">
+            <div class="debate-top">
+              <span>$${d.symbol} <span style="color:var(--muted); font-weight:400;">${d.time}</span></span>
+              <span class="desk-pill mono" style="background:${d.decision==="EXECUTE"?"rgba(16,185,129,0.15)":"rgba(239,68,68,0.15)"}; color:${d.decision==="EXECUTE"?"#10b981":"#ef4444"};">${d.decision}</span>
+            </div>
+            <div class="debate-line"><b style="color:#ef4444;">Bear:</b> ${d.bear}</div>
+            <div class="debate-line"><b style="color:#8b5cf6;">Analyst:</b> ${d.analyst}</div>
+            <div class="debate-line"><b style="color:#10b981;">Chief:</b> ${d.chief}</div>
+          </div>`).join("");
       }
-      document.getElementById("openCount").innerText = `${state.openPositions.length} POZİSYON`;
-
-      // Kapanan İşlemler & Top Coins
-      let realized = 0, wins = 0;
-      const coinMap = {};
-      const closedTbody = document.getElementById("closedTable");
-      if (!state.closedTrades.length) {
-        closedTbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted)">Henüz kapanan işlem yok.</td></tr>`;
-      } else {
-        closedTbody.innerHTML = state.closedTrades.map(t => {
-          realized += t.netPnlUsd;
-          if (t.netPnlUsd > 0) wins++;
-          if (!coinMap[t.symbol]) coinMap[t.symbol] = { symbol: t.symbol, count: 0, pnl: 0 };
-          coinMap[t.symbol].count++;
-          coinMap[t.symbol].pnl += t.netPnlUsd;
-          return `
-            <tr>
-              <td style="color:var(--muted)">${t.time}</td>
-              <td><b>$${t.symbol}</b></td>
-              <td>$${t.entryPrice.toFixed(5)} → $${t.exitPrice.toFixed(5)}</td>
-              <td><span class="pill ${t.netPnlUsd>=0?"pill-win":"pill-loss"}">${t.netPnlUsd>=0?"+":""}$${t.netPnlUsd.toFixed(2)}</span></td>
-              <td style="color:var(--muted)">${t.reason}</td>
-            </tr>`;
-        }).join("");
-      }
-
-      const topCoins = Object.values(coinMap).sort((a, b) => b.pnl - a.pnl);
-      document.getElementById("coinCount").innerText = `${topCoins.length} COİN`;
-      document.getElementById("topCoinsTable").innerHTML = topCoins.map((c, i) => `
-        <tr><td>#${i+1}</td><td><b>$${c.symbol}</b></td><td>${c.count}x</td>
-        <td class="${c.pnl>=0?"pos":"neg"}"><b>${c.pnl>=0?"+":""}$${c.pnl.toFixed(2)}</b></td></tr>`).join("");
-
-      const eq = state.cash + openVal;
-      const diff = eq - state.initialBalance;
-      document.getElementById("totalEquity").innerText = `$${eq.toFixed(2)}`;
-      document.getElementById("totalPnlText").innerText = `${diff>=0?"+":""}$${diff.toFixed(2)} (${((diff/state.initialBalance)*100).toFixed(2)}%) • Nakit: $${state.cash.toFixed(2)}`;
-      document.getElementById("totalPnlText").className = diff >= 0 ? "pos" : "neg";
-      document.getElementById("realizedBadge").innerText = `NET: ${realized>=0?"+":""}$${realized.toFixed(2)}`;
-      document.getElementById("winRateBadge").innerText = `WIN RATE: %${state.closedTrades.length ? Math.round((wins/state.closedTrades.length)*100) : 0}`;
-      document.getElementById("scanStats").innerText = `Son Havuz: ${state.stats.lastBatch} | Taranan: ${state.stats.scanned} | Elenen: ${state.stats.killed}`;
-
-      drawCharts(topCoins);
     }
 
-    loadInputs();
-    renderAll();
+    syncInputs();
+    render();
   </script>
 </body>
 </html>
