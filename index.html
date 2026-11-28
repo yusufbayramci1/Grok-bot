@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SWARM DESK // Live Multi-Agent & PnL Tracker</title>
+  <style>
+    :root {
+      --bg: #080b0a;
+      --panel: #0e1311;
+      --border: #1c2622;
+      --green: #10b981;
+      --green-dim: rgba(16, 185, 129, 0.12);
+      --red: #ef4444;
+      --red-dim: rgba(239, 68, 68, 0.12);
+      --amber: #f59e0b;
+      --blue: #3b82f6;
+      --text: #e5e7eb;
+      --muted: #6b7280;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'JetBrains Mono', 'Fira Code', monospace; }
+    body { background: var(--bg); color: var(--text); padding: 16px; font-size: 13px; }
+
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--panel); border: 1px solid var(--border);
+      padding: 14px 18px; border-radius: 8px; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
+    .dot.paused { background: var(--amber); box-shadow: none; }
+    .badge { background: var(--green-dim); color: var(--green); border: 1px solid var(--green); padding: 3px 8px; border-radius: 4px; font-size: 11px; }
+
+    .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    button {
+      background: #141c19; color: var(--text); border: 1px solid var(--border);
+      padding: 7px 12px; border-radius: 6px; cursor: pointer; font-weight: 600; transition: 0.2s; font-size: 12px;
+    }
+    button:hover { border-color: var(--green); color: var(--green); }
+    button.primary { background: var(--green); color: #04130d; border-color: var(--green); }
+    button.danger { border-color: var(--red); color: var(--red); }
+
+    .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
+    .card-title {
+      font-size: 11px; text-transform: uppercase; letter-spacing: 1px;
+      color: var(--muted); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+
+    .col-4 { grid-column: span 4; }
+    .col-5 { grid-column: span 5; }
+    .col-6 { grid-column: span 6; }
+    .col-7 { grid-column: span 7; }
+    .col-8 { grid-column: span 8; }
+    .col-12 { grid-column: span 12; }
+    @media (max-width: 1024px) {
+      .col-4, .col-5, .col-6, .col-7, .col-8 { grid-column: span 12; }
+    }
+
+    .stat-big { font-size: 26px; font-weight: 700; margin: 4px 0; }
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+
+    .rules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+    .input-group label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .input-group input {
+      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      color: var(--text); padding: 7px 9px; border-radius: 4px; font-size: 12px;
+    }
+
+    .log-box {
+      height: 290px; overflow-y: auto; background: var(--bg);
+      border: 1px solid var(--border); border-radius: 6px; padding: 10px;
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .log-item { font-size: 12px; line-height: 1.45; border-bottom: 1px solid #121816; padding-bottom: 6px; }
+    .tag-kill { color: var(--red); font-weight: 700; }
+    .tag-pass { color: var(--green); font-weight: 700; }
+    .tag-bear { color: var(--amber); font-weight: 700; }
+    .tag-exec { color: var(--blue); font-weight: 700; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 11px; }
+    .pill { padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+    .pill-win { background: var(--green-dim); color: var(--green); }
+    .pill-loss { background: var(--red-dim); color: var(--red); }
+    .rank-badge {
+      display: inline-block; width: 20px; height: 20px; line-height: 20px; text-align: center;
+      border-radius: 4px; background: #141c19; border: 1px solid var(--border); font-size: 11px; font-weight: 700;
+    }
+    a { color: var(--green); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="dot paused" id="statusDot"></div>
+      <span>SWARM DESK</span>
+      <span class="badge">6 AGENTS • PNL & ANALYTICS</span>
+    </div>
+    <div class="controls">
+      <span id="countdown" style="color:var(--muted); font-size:12px;">Duraklatıldı</span>
+      <button class="primary" id="toggleBtn" onclick="toggleDesk()">▶ Run Desk</button>
+      <button onclick="runFullCycle()">↻ Şimdi Tara & Fiyat Güncelle</button>
+      <button onclick="exportTradesCSV()">📥 CSV İndir</button>
+      <button class="danger" onclick="resetPortfolio()">Sıfırla ($280)</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- Bakiye & Toplam Kâr/Zarar -->
+    <div class="card col-4">
+      <div class="card-title"><span>TOPLAM BAKİYE (EQUITY)</span><span id="winRateBadge">WIN RATE: %0</span></div>
+      <div class="stat-big" id="totalEquity">$280.00</div>
+      <div id="totalPnlText" style="font-size:12px; margin-bottom:6px;" class="pos">+$0.00 (%0.00) • Nakit: $280.00</div>
+      <div style="font-size:11px; color:var(--muted)" id="scanStats">Taranan: 0 | Elenen: 0 | İşlem: 0</div>
+    </div>
+
+    <!-- Kurallar & AI Key -->
+    <div class="card col-8">
+      <div class="card-title"><span>RİSK & FİLTRE KURALLARI</span><span>8% MAX SIZE • -6% SL • +12% TRAIL</span></div>
+      <div class="rules-grid">
+        <div class="input-group">
+          <label>Pozisyon Payı (%)</label>
+          <input type="number" id="posSizePct" value="8" />
+        </div>
+        <div class="input-group">
+          <label>Stop-Loss (%)</label>
+          <input type="number" id="stopLossPct" value="6" />
+        </div>
+        <div class="input-group">
+          <label>Trailing Stop (%)</label>
+          <input type="number" id="trailPct" value="12" />
+        </div>
+        <div class="input-group">
+          <label>Min Likidite ($)</label>
+          <input type="number" id="minLiq" value="40000" />
+        </div>
+        <div class="input-group">
+          <label>Gemini API Key (Opsiyonel)</label>
+          <input type="password" id="geminiKey" placeholder="AIza..." onchange="saveState()" />
+        </div>
+      </div>
+    </div>
+
+    <!-- AÇIK POZİSYONLAR (CANLI KÂR/ZARAR) -->
+    <div class="card col-12">
+      <div class="card-title">
+        <span>AÇIK İŞLEMLER (CANLI TAKİP)</span>
+        <span id="openCount">0 AÇIK POZİSYON</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Token</th>
+              <th>Giriş Fiyatı</th>
+              <th>Anlık Fiyat</th>
+              <th>Yatırılan</th>
+              <th>Anlık Kâr / Zarar</th>
+              <th>Zirve (Peak)</th>
+              <th>Durum / Hedef</th>
+              <th>Manuel</th>
+            </tr>
+          </thead>
+          <tbody id="openPositionsTable">
+            <tr><td colspan="8" style="color:var(--muted)">Şu an açık pozisyon yok. "Run Desk" başlattığınızda onaylanan tokenlar otomatik alınır.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- EN ÇOK KÂR GETİREN COİNLER (TOP PERFORMERS) -->
+    <div class="card col-5">
+      <div class="card-title">
+        <span>🏆 EN ÇOK KÂR GETİREN COİNLER</span>
+        <span id="uniqueCoinsCount">0 COİN</span>
+      </div>
+      <div style="overflow-x:auto; max-height: 290px;">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Token</th>
+              <th>İşlem</th>
+              <th>Toplam Net Kâr</th>
+            </tr>
+          </thead>
+          <tbody id="topCoinsTable">
+            <tr><td colspan="4" style="color:var(--muted)">Kapanan işlemlerden sonra liderlik tablosu oluşur.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- KAPANAN İŞLEMLER & KÂR/ZARAR DEFTERİ -->
+    <div class="card col-7">
+      <div class="card-title">
+        <span>KAPANAN İŞLEMLER & KÂR/ZARAR DEFTERİ</span>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <span id="realizedPnlBadge">NET KÂR: $0.00</span>
+          <button onclick="exportTradesCSV()" style="padding:3px 8px; font-size:11px;">📥 Excel/CSV</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto; max-height: 290px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Tarih / Saat</th>
+              <th>Token</th>
+              <th>Giriş → Çıkış</th>
+              <th>Net Kâr/Zarar</th>
+              <th>Kapanış Nedeni</th>
+            </tr>
+          </thead>
+          <tbody id="closedTradesTable">
+            <tr><td colspan="5" style="color:var(--muted)">Henüz kapanan işlem yok.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- BEAR vs ANALYST DEBATE & LOGGER -->
+    <div class="card col-12">
+      <div class="card-title">
+        <span>BEAR (ŞÜPHECİ) & SYSTEM LOGGER</span>
+        <span onclick="clearLogs()" style="cursor:pointer;">Temizle</span>
+      </div>
+      <div class="log-box" id="logBox" style="height: 210px;"></div>
+    </div>
+  </div>
+
+  <script>
+    // --- KALICI STATE (TARAYICI HAFIZASI) ---
+    const DEFAULT_STATE = {
+      initialBalance: 280.0,
+      cash: 280.0,
+      openPositions: [],
+      closedTrades: [],
+      stats: { scanned: 0, killed: 0, passed: 0 },
+      geminiKey: ""
+    };
+
+    let state = JSON.parse(localStorage.getItem("swarm_desk_v3")) || structuredClone(DEFAULT_STATE);
+    let isRunning = false;
+    let timer = null;
+    let secondsLeft = 45;
+    const seenTokens = new Set();
+
+    document.getElementById("geminiKey").value = state.geminiKey || "";
+
+    function saveState() {
+      state.geminiKey = document.getElementById("geminiKey").value.trim();
+      localStorage.setItem("swarm_desk_v3", JSON.stringify(state));
+      renderAll();
+    }
+
+    function resetPortfolio() {
+      if (!confirm("Tüm işlem geçmişi silinecek ve bakiye $280.00 olarak sıfırlanacak. Onaylıyor musunuz?")) return;
+      const savedKey = state.geminiKey;
+      state = structuredClone(DEFAULT_STATE);
+      state.geminiKey = savedKey;
+      seenTokens.clear();
+      saveState();
+      addLog("exec", "Portföy sıfırlandı. Başlangıç bakiyesi: $280.00");
+    }
+
+    function addLog(type, msg) {
+      const box = document.getElementById("logBox");
+      const time = new Date().toLocaleTimeString("tr-TR");
+      const div = document.createElement("div");
+      div.className = "log-item";
+      let tag = `<span class="tag-pass">[SCOUT]</span>`;
+      if (type === "kill") tag = `<span class="tag-kill">[FILTER/BEAR]</span>`;
+      if (type === "bear") tag = `<span class="tag-bear">[DEBATE]</span>`;
+      if (type === "exec") tag = `<span class="tag-exec">[EXECUTOR]</span>`;
+      div.innerHTML = `<span style="color:var(--muted)">${time}</span> ${tag} ${msg}`;
+      box.prepend(div);
+    }
+
+    function clearLogs() {
+      document.getElementById("logBox").innerHTML = "";
+    }
+
+    // --- CSV / EXCEL DIŞA AKTARMA ---
+    function exportTradesCSV() {
+      if (!state.closedTrades.length) {
+        alert("Dışa aktarılacak kapanmış işlem bulunmuyor.");
+        return;
+      }
+      const headers = ["Tarih", "Saat", "Token", "Kontrat Adresi", "Giris Fiyati ($)", "Cikis Fiyati ($)", "Yatirilan ($)", "Net Kar/Zarar ($)", "Degisim (%)", "Kapanis Nedeni"];
+      const rows = state.closedTrades.map(t => [
+        t.date || new Date().toLocaleDateString("tr-TR"),
+        t.time,
+        t.symbol,
+        t.address,
+        t.entryPrice.toFixed(8),
+        t.exitPrice.toFixed(8),
+        t.investedUsd.toFixed(2),
+        t.netPnlUsd.toFixed(2),
+        t.pnlPct.toFixed(2) + "%",
+        `"${t.reason}"`
+      ]);
+
+      const csvContent = "\uFEFF" + [headers.join(";"), ...rows.map(r => r.join(";"))].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `swarm_desk_islemler_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      addLog("exec", `${state.closedTrades.length} işlem CSV/Excel dosyası olarak indirildi.`);
+    }
+
+    // --- AÇIK POZİSYONLARIN CANLI FİYATLARINI GÜNCELLE & STOP/TRAILING KONTROL ET ---
+    async function updateOpenPositions() {
+      if (!state.openPositions.length) return;
+
+      const stopLossPct = Number(document.getElementById("stopLossPct").value) / 100;
+      const trailPct = Number(document.getElementById("trailPct").value) / 100;
+
+      for (let i = state.openPositions.length - 1; i >= 0; i--) {
+        const pos = state.openPositions[i];
+        try {
+          const res = await fetch(`https://api.dexscreener.com/latest/dex/tokens/${pos.address}`);
+          const data = await res.json();
+          const solPairs = (data.pairs || []).filter(p => p.chainId === "solana");
+          if (!solPairs.length) continue;
+
+          const currentPrice = Number(solPairs[0].priceUsd || pos.currentPrice);
+          pos.currentPrice = currentPrice;
+          if (currentPrice > pos.peakPrice) pos.peakPrice = currentPrice;
+
+          const pnlPct = (currentPrice - pos.entryPrice) / pos.entryPrice;
+          const peakGainPct = (pos.peakPrice - pos.entryPrice) / pos.entryPrice;
+          const dropFromPeakPct = (pos.peakPrice - currentPrice) / pos.peakPrice;
+
+          if (pnlPct <= -stopLossPct) {
+            closePosition(i, currentPrice, `Stop-Loss (-${(stopLossPct * 100).toFixed(0)}%)`);
+          } else if (peakGainPct >= trailPct && dropFromPeakPct >= 0.05) {
+            closePosition(i, currentPrice, `Trailing Stop (+${(pnlPct * 100).toFixed(1)}%)`);
+          }
+        } catch (e) {
+          console.error("Fiyat güncelleme hatası:", e);
+        }
+      }
+      saveState();
+    }
+
+    function closePosition(index, exitPrice, reason) {
+      const pos = state.openPositions[index];
+      const pnlPct = (exitPrice - pos.entryPrice) / pos.entryPrice;
+      const exitValue = pos.investedUsd * (1 + pnlPct);
+      const netPnlUsd = exitValue - pos.investedUsd;
+
+      state.cash += exitValue;
+      const now = new Date();
+      state.closedTrades.unshift({
+        date: now.toLocaleDateString("tr-TR"),
+        time: now.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }),
+        symbol: pos.symbol,
+        address: pos.address,
+        entryPrice: pos.entryPrice,
+        exitPrice: exitPrice,
+        investedUsd: pos.investedUsd,
+        netPnlUsd: netPnlUsd,
+        pnlPct: pnlPct * 100,
+        reason: reason
+      });
+
+      state.openPositions.splice(index, 1);
+      addLog("exec", `SATILDI <b>$${pos.symbol}</b> | Net: <b>${netPnlUsd >= 0 ? "+" : ""}$${netPnlUsd.toFixed(2)} (${(pnlPct * 100).toFixed(1)}%)</b> • ${reason}`);
+      saveState();
+    }
+
+    // --- BEAR & ANALYST YAPAY ZEKA DEĞERLENDİRMESİ ---
+    async function evaluateWithAgents(token) {
+      const apiKey = state.geminiKey;
+      if (apiKey) {
+        try {
+          const prompt = `Sen kripto risk denetçisi Bear (Şüpheci) ve Analyst ajanlarısın. Token: $${token.symbol}, MCap: $${token.mcap}, Likidite: $${token.liq}, 24s Alım: ${token.buys}, 24s Satım: ${token.sells}.
+          1) Bear olarak bu coinin neden tehlikeli olabileceğine dair 1 kısa cümle yaz.
+          2) Analyst olarak alım/satım dengesine bakıp 0.00 ile 1.00 arasında skor ver.
+          Sadece şu JSON formatında yanıt ver: {"bearNote": "...", "score": 0.82}`;
+
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+          });
+          const data = await res.json();
+          const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+          if (jsonMatch) return JSON.parse(jsonMatch[0]);
+        } catch (e) {
+          console.warn("Gemini API fallback:", e);
+        }
+      }
+
+      const buyRatio = token.buys / Math.max(1, token.sells);
+      const score = Math.min(0.95, Math.max(0.35, (buyRatio * 0.45) + (token.liq > 80000 ? 0.3 : 0.15)));
+      const bearNote = buyRatio < 1.1
+        ? `Satıcı baskısı yüksek (Alım/Satım: ${buyRatio.toFixed(2)}x)`
+        : `Yeni parite volatilitesi yüksek, likidite/MCap oranı takip edilmeli`;
+      return { bearNote, score: Number(score.toFixed(2)) };
+    }
+
+    async function checkRugCheck(address) {
+      try {
+        const res = await fetch(`https://api.rugcheck.xyz/v1/tokens/${address}/report/summary`);
+        if (!res.ok) return { ok: false, reason: "RugCheck verisi alınamadı" };
+        const data = await res.json();
+        for (const r of (data.risks || [])) {
+          const name = (r.name || "").toLowerCase();
+          if (name.includes("mint") && (name.includes("mutable") || name.includes("not revoked"))) {
+            return { ok: false, reason: "Mint yetkisi iptal edilmemiş" };
+          }
+          if (name.includes("lp") && (name.includes("unlocked") || name.includes("low liquidity"))) {
+            return { ok: false, reason: "LP yakılmamış / kilitli değil" };
+          }
+        }
+        return { ok: true };
+      } catch {
+        return { ok: false, reason: "RugCheck bağlantı hatası" };
+      }
+    }
+
+    // --- ANA TARAMA DÖNGÜSÜ ---
+    async function runFullCycle() {
+      await updateOpenPositions();
+      addLog("exec", "Yeni adaylar taranıyor ve açık işlemler güncelleniyor...");
+
+      const minLiq = Number(document.getElementById("minLiq").value);
+      const posSizePct = Number(document.getElementById("posSizePct").value) / 100;
+
+      try {
+        const res = await fetch("https://api.dexscreener.com/token-profiles/latest/v1");
+        const profiles = await res.json();
+        const solAddrs = [...new Set(profiles.filter(p => p.chainId === "solana").map(p => p.tokenAddress))].slice(0, 12);
+
+        for (const addr of solAddrs) {
+          if (seenTokens.has(addr)) continue;
+          seenTokens.add(addr);
+          state.stats.scanned++;
+
+          const pairRes = await fetch(`https://api.dexscreener.com/latest/dex/tokens/${addr}`);
+          const pairData = await pairRes.json();
+          const solPairs = (pairData.pairs || []).filter(p => p.chainId === "solana");
+          if (!solPairs.length) continue;
+
+          const pair = solPairs.sort((a, b) => (b.liquidity?.usd || 0) - (a.liquidity?.usd || 0))[0];
+          const symbol = pair.baseToken?.symbol || "UNKNOWN";
+          const mcap = Number(pair.marketCap || pair.fdv || 0);
+          const liq = Number(pair.liquidity?.usd || 0);
+          const priceUsd = Number(pair.priceUsd || 0);
+          const created = pair.pairCreatedAt || 0;
+          const ageMin = created ? (Date.now() - created) / 60000 : 60;
+
+          if (ageMin < 30 || ageMin > 4320 || mcap < 300000 || mcap > 20000000 || liq < minLiq || priceUsd <= 0) {
+            state.stats.killed++;
+            addLog("kill", `<b>$${symbol}</b> — Filtre dışı (MCap: $${Math.round(mcap).toLocaleString()}, Liq: $${Math.round(liq).toLocaleString()})`);
+            continue;
+          }
+
+          const rug = await checkRugCheck(addr);
+          if (!rug.ok) {
+            state.stats.killed++;
+            addLog("kill", `<b>$${symbol}</b> — ${rug.reason}`);
+            continue;
+          }
+
+          const buys = pair.txns?.h24?.buys || 10;
+          const sells = pair.txns?.h24?.sells || 10;
+          const verdict = await evaluateWithAgents({ symbol, mcap, liq, buys, sells });
+          addLog("bear", `<b>$${symbol}</b> | Bear: "${verdict.bearNote}" → Analyst Skor: <b>${verdict.score}</b>`);
+
+          if (verdict.score < 0.70) {
+            state.stats.killed++;
+            addLog("kill", `<b>$${symbol}</b> — Bear vetosu (Skor ${verdict.score} < 0.70)`);
+            continue;
+          }
+
+          if (state.openPositions.length < 5 && state.cash >= 10) {
+            const investAmount = Math.min(state.cash, state.cash * posSizePct);
+            state.cash -= investAmount;
+            state.stats.passed++;
+
+            state.openPositions.push({
+              symbol,
+              address: addr,
+              entryPrice: priceUsd,
+              currentPrice: priceUsd,
+              peakPrice: priceUsd,
+              investedUsd: investAmount,
+              openedAt: Date.now()
+            });
+
+            addLog("exec", `ALINDI <b>$${symbol}</b> • Tutar: $${investAmount.toFixed(2)} @ $${priceUsd.toFixed(6)}`);
+          }
+        }
+      } catch (e) {
+        addLog("kill", "Tarama hatası: " + e.message);
+      }
+      saveState();
+    }
+
+    // --- EKRANI GÜNCELLE (RENDER) ---
+    function renderAll() {
+      let openValue = 0;
+      const openTbody = document.getElementById("openPositionsTable");
+      if (!state.openPositions.length) {
+        openTbody.innerHTML = `<tr><td colspan="8" style="color:var(--muted)">Şu an açık pozisyon yok.</td></tr>`;
+      } else {
+        openTbody.innerHTML = state.openPositions.map((pos, idx) => {
+          const pnlPct = ((pos.currentPrice - pos.entryPrice) / pos.entryPrice) * 100;
+          const curVal = pos.investedUsd * (1 + pnlPct / 100);
+          const pnlUsd = curVal - pos.investedUsd;
+          openValue += curVal;
+          const cls = pnlUsd >= 0 ? "pos" : "neg";
+          return `
+            <tr>
+              <td><a href="https://dexscreener.com/solana/${pos.address}" target="_blank"><b>$${pos.symbol}</b> ↗</a></td>
+              <td>$${pos.entryPrice.toFixed(6)}</td>
+              <td>$${pos.currentPrice.toFixed(6)}</td>
+              <td>$${pos.investedUsd.toFixed(2)}</td>
+              <td class="${cls}"><b>${pnlUsd >= 0 ? "+" : ""}$${pnlUsd.toFixed(2)} (${pnlPct.toFixed(2)}%)</b></td>
+              <td>$${pos.peakPrice.toFixed(6)}</td>
+              <td style="font-size:11px; color:var(--muted)">SL: -${document.getElementById("stopLossPct").value}% | Trail: +${document.getElementById("trailPct").value}%</td>
+              <td><button onclick="closePosition(${idx}, ${pos.currentPrice}, 'Manuel Satış')">Sat</button></td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      document.getElementById("openCount").innerText = `${state.openPositions.length} AÇIK POZİSYON`;
+
+      // Kapanan İşlemler ve En Çok Kâr Getiren Coinler Hesabı
+      const closedTbody = document.getElementById("closedTradesTable");
+      const topCoinsTbody = document.getElementById("topCoinsTable");
+      let realizedPnl = 0;
+      let wins = 0;
+      const coinSummary = {};
+
+      if (!state.closedTrades.length) {
+        closedTbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted)">Henüz kapanan işlem yok.</td></tr>`;
+        topCoinsTbody.innerHTML = `<tr><td colspan="4" style="color:var(--muted)">Kapanan işlemlerden sonra liderlik tablosu oluşur.</td></tr>`;
+      } else {
+        closedTbody.innerHTML = state.closedTrades.map(t => {
+          realizedPnl += t.netPnlUsd;
+          if (t.netPnlUsd > 0) wins++;
+          const isWin = t.netPnlUsd >= 0;
+
+          if (!coinSummary[t.symbol]) {
+            coinSummary[t.symbol] = { symbol: t.symbol, address: t.address, trades: 0, totalPnl: 0 };
+          }
+          coinSummary[t.symbol].trades++;
+          coinSummary[t.symbol].totalPnl += t.netPnlUsd;
+
+          return `
+            <tr>
+              <td style="color:var(--muted); font-size:11px;">${t.date || ""} ${t.time}</td>
+              <td><a href="https://dexscreener.com/solana/${t.address}" target="_blank"><b>$${t.symbol}</b></a></td>
+              <td style="font-size:11px;">$${t.entryPrice.toFixed(5)} → $${t.exitPrice.toFixed(5)}</td>
+              <td><span class="pill ${isWin ? "pill-win" : "pill-loss"}">${isWin ? "+" : ""}$${t.netPnlUsd.toFixed(2)} (${t.pnlPct.toFixed(1)}%)</span></td>
+              <td style="font-size:11px; color:var(--muted)">${t.reason}</td>
+            </tr>
+          `;
+        }).join("");
+
+        // En çok kâr getiren coinleri sırala
+        const sortedCoins = Object.values(coinSummary).sort((a, b) => b.totalPnl - a.totalPnl);
+        document.getElementById("uniqueCoinsCount").innerText = `${sortedCoins.length} COİN`;
+
+        topCoinsTbody.innerHTML = sortedCoins.map((c, idx) => {
+          const isWin = c.totalPnl >= 0;
+          return `
+            <tr>
+              <td><span class="rank-badge">${idx + 1}</span></td>
+              <td><a href="https://dexscreener.com/solana/${c.address}" target="_blank"><b>$${c.symbol}</b></a></td>
+              <td style="color:var(--muted)">${c.trades}x</td>
+              <td class="${isWin ? "pos" : "neg"}"><b>${isWin ? "+" : ""}$${c.totalPnl.toFixed(2)}</b></td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      const totalEquity = state.cash + openValue;
+      const totalDiff = totalEquity - state.initialBalance;
+      const totalDiffPct = (totalDiff / state.initialBalance) * 100;
+      const winRate = state.closedTrades.length ? Math.round((wins / state.closedTrades.length) * 100) : 0;
+
+      document.getElementById("totalEquity").innerText = `$${totalEquity.toFixed(2)}`;
+      const pnlEl = document.getElementById("totalPnlText");
+      pnlEl.className = totalDiff >= 0 ? "pos" : "neg";
+      pnlEl.innerText = `${totalDiff >= 0 ? "+" : ""}$${totalDiff.toFixed(2)} (${totalDiffPct.toFixed(2)}%) • Boşta Nakit: $${state.cash.toFixed(2)}`;
+
+      document.getElementById("winRateBadge").innerText = `WIN RATE: %${winRate}`;
+      document.getElementById("realizedPnlBadge").innerText = `NET KÂR: ${realizedPnl >= 0 ? "+" : ""}$${realizedPnl.toFixed(2)}`;
+      document.getElementById("scanStats").innerText =
+        `Taranan: ${state.stats.scanned} | Elenen: ${state.stats.killed} | Alınan: ${state.stats.passed}`;
+    }
+
+    function toggleDesk() {
+      const btn = document.getElementById("toggleBtn");
+      const dot = document.getElementById("statusDot");
+      isRunning = !isRunning;
+
+      if (isRunning) {
+        btn.innerText = "⏸ Pause Desk";
+        dot.classList.remove("paused");
+        runFullCycle();
+        secondsLeft = 45;
+        timer = setInterval(() => {
+          secondsLeft--;
+          document.getElementById("countdown").innerText = `Sonraki döngü: ${secondsLeft}sn`;
+          if (secondsLeft <= 0) {
+            secondsLeft = 45;
+            runFullCycle();
+          }
+        }, 1000);
+      } else {
+        btn.innerText = "▶ Run Desk";
+        dot.classList.add("paused");
+        clearInterval(timer);
+        document.getElementById("countdown").innerText = "Duraklatıldı";
+      }
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
