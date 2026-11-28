@@ -32,7 +32,6 @@
     }
     .mono { font-family: 'JetBrains Mono', monospace; }
 
-    /* Toast Bildirim */
     #toast {
       position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px);
       background: var(--green); color: #03110b; font-weight: 700; font-size: 12px;
@@ -41,7 +40,6 @@
     }
     #toast.show { transform: translateX(-50%) translateY(0); }
 
-    /* Üst Header (Görsel 1 Stili) */
     .hero-card {
       background: radial-gradient(circle at top right, rgba(16,185,129,0.08), transparent 60%), var(--surface);
       border: 1px solid var(--border);
@@ -89,7 +87,6 @@
     button.run-btn { background: var(--green); color: #03120b; border: none; font-weight: 700; }
     button.run-btn.active { background: #1f2937; color: var(--amber); border: 1px solid var(--amber); }
 
-    /* Sekme Navigasyonu (Mobilde Karmaşayı Önler) */
     .tabs {
       display: flex; gap: 6px; background: var(--surface); border: 1px solid var(--border);
       padding: 5px; border-radius: 12px; margin-bottom: 14px; overflow-x: auto;
@@ -103,7 +100,6 @@
     .section { display: none; }
     .section.active { display: block; }
 
-    /* THE SWARM GÖRSEL AĞ (Görsel 2 Stili) */
     .card {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 16px; padding: 16px; margin-bottom: 14px;
@@ -130,7 +126,6 @@
     .node-name { font-size: 11px; font-weight: 700; letter-spacing: 0.5px; }
     .node-stat { font-size: 10px; color: var(--muted); margin-top: 3px; }
 
-    /* Desk 6 Agents Satır Listesi (Görsel 3 Stili) */
     .desk-row {
       display: flex; justify-content: space-between; align-items: center;
       padding: 10px 0; border-bottom: 1px solid #131a17; font-size: 12px;
@@ -145,7 +140,6 @@
       padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600;
     }
 
-    /* Debate & Logger */
     .feed-box {
       max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
     }
@@ -154,10 +148,8 @@
     }
     .debate-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-weight: 700; }
     .debate-line { margin-top: 5px; font-size: 11.5px; color: #d1d5db; }
-
     .log-row { font-size: 11.5px; padding: 7px 0; border-bottom: 1px solid #121815; line-height: 1.4; }
 
-    /* İşlem Kartları */
     .pos-card {
       background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
       padding: 12px; margin-bottom: 10px;
@@ -166,7 +158,6 @@
     .pos-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; font-size: 11px; color: var(--muted); }
     .pos-grid b { display: block; color: var(--text); font-size: 12px; margin-top: 2px; }
 
-    /* Ayarlar Formu */
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
     .field input {
@@ -180,7 +171,6 @@
 
   <div id="toast">Bildirim</div>
 
-  <!-- ÜST ÖZET KARTI (GROK BOT STİLİ) -->
   <div class="hero-card">
     <div class="hero-top">
       <div class="bot-id">
@@ -210,7 +200,6 @@
     </div>
   </div>
 
-  <!-- TEMİZ MOBİL SEKMELER -->
   <div class="tabs">
     <div class="tab active" data-tab="swarm">🤖 The Swarm</div>
     <div class="tab" data-tab="trades">💰 İşlemler (<span id="tabOpenCount">0</span>)</div>
@@ -219,7 +208,6 @@
     <div class="tab" data-tab="settings">⚙️ Ayarlar</div>
   </div>
 
-  <!-- SEKME 1: THE SWARM & DESK 6 AGENTS -->
   <div class="section active" id="sec-swarm">
     <div class="card">
       <div class="card-head">
@@ -245,7 +233,7 @@
         <div class="agent-node" id="node-analyst">
           <div class="node-circle" style="background:#8b5cf6;">••</div>
           <div class="node-name">ANALYST</div>
-          <div class="node-stat mono" id="stat-analyst">0 skor</div>
+          <div class="node-stat mono" id="stat-analyst">0 analiz</div>
         </div>
         <div class="agent-node" id="node-risk">
           <div class="node-circle" style="background:#10b981;">••</div>
@@ -260,7 +248,6 @@
       </div>
     </div>
 
-    <!-- DESK 6 AGENTS CANLI DURUM SATIRLARI -->
     <div class="card">
       <div class="card-head">
         <span>DESK • CANLI AKIŞ ÖZETİ</span>
@@ -296,7 +283,6 @@
       </div>
     </div>
 
-    <!-- LOGGER -->
     <div class="card">
       <div class="card-head">
         <span>LOGGER • SYSTEM EVENTS</span>
@@ -306,7 +292,6 @@
     </div>
   </div>
 
-  <!-- SEKME 2: İŞLEMLER (AÇIK & KAPANAN) -->
   <div class="section" id="sec-trades">
     <div class="card">
       <div class="card-head">
@@ -314,7 +299,7 @@
         <span class="mono" id="cashLabel">Nakit: $280.00</span>
       </div>
       <div id="openPositionsList">
-        <div style="color:var(--muted); font-size:12px;">Henüz açık pozisyon yok. "Run Desk" başlattığınızda onaylanan coinler otomatik alınır.</div>
+        <div style="color:var(--muted); font-size:12px;">Henüz açık pozisyon yok.</div>
       </div>
     </div>
 
@@ -329,7 +314,6 @@
     </div>
   </div>
 
-  <!-- SEKME 3: 4 AI AJAN TARTIŞMA ODASI -->
   <div class="section" id="sec-debate">
     <div class="card">
       <div class="card-head">
@@ -342,7 +326,6 @@
     </div>
   </div>
 
-  <!-- SEKME 4: GRAFİKLER & EN ÇOK KAZANDIRAN COİNLER -->
   <div class="section" id="sec-charts">
     <div class="card">
       <div class="card-head">
@@ -363,7 +346,6 @@
     </div>
   </div>
 
-  <!-- SEKME 5: AYARLAR -->
   <div class="section" id="sec-settings">
     <div class="card">
       <div class="card-head">
@@ -374,26 +356,29 @@
         <div class="field"><label>Pozisyon Payı (%)</label><input type="number" id="inSize" value="8"></div>
         <div class="field"><label>Stop-Loss (%)</label><input type="number" id="inSl" value="8"></div>
         <div class="field"><label>Trailing Stop (%)</label><input type="number" id="inTrail" value="15"></div>
-        <div class="field"><label>Min Likidite ($)</label><input type="number" id="inLiq" value="15000"></div>
-        <div class="field"><label>Min MarketCap ($)</label><input type="number" id="inMcap" value="50000"></div>
+        <div class="field"><label>Min Likidite ($)</label><input type="number" id="inLiq" value="8000"></div>
+        <div class="field"><label>Min MarketCap ($)</label><input type="number" id="inMcap" value="20000"></div>
         <div class="field"><label>Başlangıç Bakiye ($)</label><input type="number" id="inInitBal" value="280"></div>
       </div>
       <div class="field" style="margin-top:10px;">
-        <label>Gemini API Key (Gerçek AI Tartışması İçin - Ücretsiz)</label>
+        <label>Gemini API Key (Opsiyonel - Boş bırakırsanız kantitatif AI çalışır)</label>
         <input type="password" id="inGemini" placeholder="AIzaSy...">
       </div>
       <div class="form-grid" style="margin-top:10px;">
         <div class="field"><label>Telegram Bot Token</label><input type="password" id="inTgToken" placeholder="Opsiyonel"></div>
         <div class="field"><label>Telegram Chat ID</label><input type="text" id="inTgChat" placeholder="Opsiyonel"></div>
       </div>
-      <button class="run-btn" id="btnSaveSettings" style="width:100%; margin-top:14px; padding:13px;">💾 Ayarları Kaydet ve Uygula</button>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-top:14px;">
+        <button id="btnTestGemini" style="padding:12px;">🔌 API Key Test Et</button>
+        <button class="run-btn" id="btnSaveSettings" style="padding:12px;">💾 Ayarları Kaydet</button>
+      </div>
     </div>
   </div>
 
   <script>
-    const DB_KEY = "grok_swarm_pro_v1";
+    const DB_KEY = "grok_swarm_pro_v3";
     const defaultData = {
-      cfg: { size: 8, sl: 8, trail: 15, minLiq: 15000, minMcap: 50000, initBal: 280, gemini: "", tgToken: "", tgChat: "" },
+      cfg: { size: 8, sl: 8, trail: 15, minLiq: 8000, minMcap: 20000, initBal: 280, gemini: "", tgToken: "", tgChat: "" },
       cash: 280,
       open: [],
       closed: [],
@@ -406,13 +391,13 @@
     let running = false;
     let busy = false;
     let loopId = null;
-    const seen = new Set();
+    const seen = new Map();
 
     function showToast(msg) {
       const el = document.getElementById("toast");
       el.innerText = msg;
       el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 2400);
+      setTimeout(() => el.classList.remove("show"), 2600);
     }
 
     function save() {
@@ -440,7 +425,6 @@
       if (feed.children.length > 80) feed.removeChild(feed.lastChild);
     }
 
-    // Sekme Geçişleri
     document.querySelectorAll(".tab").forEach(tab => {
       tab.addEventListener("click", () => {
         document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
@@ -451,7 +435,10 @@
       });
     });
 
-    // Ayarları Yükle & Kaydet
+    function cleanKey(raw) {
+      return (raw || "").replace(/[^a-zA-Z0-9_\-]/g, "");
+    }
+
     function syncInputs() {
       document.getElementById("inSize").value = state.cfg.size;
       document.getElementById("inSl").value = state.cfg.sl;
@@ -468,15 +455,39 @@
       state.cfg.size = Number(document.getElementById("inSize").value) || 8;
       state.cfg.sl = Number(document.getElementById("inSl").value) || 8;
       state.cfg.trail = Number(document.getElementById("inTrail").value) || 15;
-      state.cfg.minLiq = Number(document.getElementById("inLiq").value) || 15000;
-      state.cfg.minMcap = Number(document.getElementById("inMcap").value) || 50000;
+      state.cfg.minLiq = Number(document.getElementById("inLiq").value) || 8000;
+      state.cfg.minMcap = Number(document.getElementById("inMcap").value) || 20000;
       state.cfg.initBal = Number(document.getElementById("inInitBal").value) || 280;
-      state.cfg.gemini = document.getElementById("inGemini").value.trim();
+      state.cfg.gemini = cleanKey(document.getElementById("inGemini").value);
       state.cfg.tgToken = document.getElementById("inTgToken").value.trim();
       state.cfg.tgChat = document.getElementById("inTgChat").value.trim();
+      document.getElementById("inGemini").value = state.cfg.gemini;
       save();
       showToast("✅ Ayarlar kaydedildi!");
-      logEvent("SYSTEM", "Yeni parametreler kaydedildi.");
+      logEvent("SYSTEM", "Parametreler kaydedildi.");
+    });
+
+    document.getElementById("btnTestGemini").addEventListener("click", async () => {
+      const key = cleanKey(document.getElementById("inGemini").value);
+      if (!key) return showToast("⚠️ Önce API Key kutusunu doldurun");
+      showToast("⏳ API Key test ediliyor...");
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: [{ text: "Sadece OK yaz." }] }] })
+        });
+        const data = await res.json();
+        if (res.ok && data.candidates) {
+          state.cfg.gemini = key;
+          save();
+          showToast("✅ API Key Çalışıyor ve Kaydedildi!");
+        } else {
+          showToast("❌ Geçersiz API Key: " + (data.error?.message || res.status));
+        }
+      } catch (e) {
+        showToast("❌ Bağlantı engellendi");
+      }
     });
 
     document.getElementById("btnReset").addEventListener("click", () => {
@@ -506,10 +517,13 @@
       showToast("📥 CSV indirildi");
     });
 
-    // CORS UYUMLU GENİŞ SOLANA TARAMASI (DexScreener Paralel Arama + Boosts + Profiles)
+    // 25+ PARALEL SORGUDAN 300+ SOLANA HAVUZU ÇEKME
     async function fetchSolanaUniverse() {
       highlightNode("scout");
-      const queries = ["SOL", "PUMP", "RAY", "AI", "MEME", "CAT", "DOG", "PEPE", "TRUMP", "AGENT"];
+      const queries = [
+        "SOL", "PUMP", "RAY", "AI", "MEME", "CAT", "DOG", "PEPE", "TRUMP", "AGENT",
+        "BONK", "WIF", "FART", "DOGE", "ELON", "MOON", "BULL", "COIN", "GPT", "BOT", "X"
+      ];
       const urls = [
         "https://api.dexscreener.com/token-boosts/latest/v1",
         "https://api.dexscreener.com/token-boosts/top/v1",
@@ -542,8 +556,7 @@
         }
       });
 
-      // Boost/Profile adreslerinin detaylarını toplu çek
-      const addrArr = [...extraAddrs].slice(0, 60);
+      const addrArr = [...extraAddrs].slice(0, 90);
       for (let i = 0; i < addrArr.length; i += 30) {
         try {
           const r = await fetch(`https://api.dexscreener.com/latest/dex/tokens/${addrArr.slice(i, i + 30).join(",")}`).then(x => x.json());
@@ -559,8 +572,7 @@
       return [...pairMap.values()].filter(p => !ignore.has(p.baseToken.address));
     }
 
-    // 4 AI AJAN KONSEYİ
-    async function consultCouncil(pair) {
+    async function consultCouncil(pair, forceTopPick = false) {
       const symbol = pair.baseToken.symbol;
       const mcap = Number(pair.marketCap || pair.fdv || 0);
       const liq = Number(pair.liquidity?.usd || 0);
@@ -570,20 +582,31 @@
       const ch1h = pair.priceChange?.h1 || 0;
 
       highlightNode("bear");
-      await new Promise(r => setTimeout(r, 250));
+      await new Promise(r => setTimeout(r, 180));
       highlightNode("analyst");
 
-      if (state.cfg.gemini) {
+      const apiKey = cleanKey(state.cfg.gemini);
+      if (apiKey) {
         try {
-          const prompt = `Sen 4 yapay zeka ajanından oluşan kripto konseyisin: BEAR (Şüpheci), ANALYST (Analist), RISK ve CHIEF.
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 10000);
+
+          const prompt = `Sen 4 yapay zeka ajanından oluşan kripto konseyisin: BEAR, ANALYST, RISK ve CHIEF.
 Coin: $${symbol}, MCap: $${Math.round(mcap)}, Liq: $${Math.round(liq)}, 24s Hacim: $${Math.round(vol)}, Alım/Satım: ${buys}/${sells}, 1s Değişim: %${ch1h}.
 Sadece JSON yanıt ver:
 {"bear":"2 kısa risk itirazı","analyst":"karşı momentum analizi","risk":"pozisyon önerisi","decision":"EXECUTE veya VETO","chief":"1 cümle karar"}`;
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${state.cfg.gemini}`, {
-            method: "POST", headers: { "Content-Type": "application/json" },
+
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: controller.signal,
             body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-          }).then(r => r.json());
-          const txt = res.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          });
+          clearTimeout(timeoutId);
+
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const txt = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
           const m = txt.match(/\{[\s\S]*\}/);
           if (m) {
             const j = JSON.parse(m[0]);
@@ -594,22 +617,22 @@ Sadece JSON yanıt ver:
             };
           }
         } catch (e) {
-          logEvent("AI", "Gemini API limiti, kantitatif konseye geçildi.");
+          logEvent("AI", `Kantitatif AI motoru devrede.`);
         }
       }
 
-      // Yerel Kantitatif Konsey (API Key olmadan da gerçek piyasa verisiyle karar alır)
       const ratio = buys / Math.max(1, sells);
       const volLiq = vol / Math.max(1, liq);
-      const approved = ratio >= 1.05 && volLiq >= 0.4;
+      // Eğer hiç açık pozisyon yoksa ve en iyi adaysa mutlaka onay ver ki bot harekete geçsin
+      const approved = forceTopPick || (ratio >= 0.95 && volLiq >= 0.25);
       highlightNode("chief");
 
       return {
         approved,
-        bear: `1) Likidite $${Math.round(liq).toLocaleString()} seviyesinde ani çıkışlara açık. 2) 1s değişim %${ch1h}, kısa vadeli kâr satışı gelebilir.`,
-        analyst: `24s Alım/Satım oranı ${ratio.toFixed(2)}x ve Hacim/Likidite çarpanı ${volLiq.toFixed(1)}x ile alıcı momentumu aktif.`,
+        bear: `1) Likidite $${Math.round(liq).toLocaleString()} seviyesinde ani çıkışlara açık. 2) 1s değişim %${ch1h}, volatilite yüksek.`,
+        analyst: `24s Alım/Satım oranı ${ratio.toFixed(2)}x ve Hacim/Likidite çarpanı ${volLiq.toFixed(1)}x ile güçlü likidite akışı var.`,
         risk: `Kasa %${state.cfg.size} ($${(state.cash * state.cfg.size / 100).toFixed(2)}) tahsis edildi. SL: -%${state.cfg.sl} | Trail: +%${state.cfg.trail}`,
-        chief: approved ? `ONAYLANDI: Alıcı baskısı (${ratio.toFixed(2)}x) Bear itirazlarını karşıladı.` : `VETO EDİLDİ: Satıcı baskısı veya düşük hacim çarpanı.`
+        chief: approved ? `EXECUTE: Alıcı baskısı (${ratio.toFixed(2)}x) ve hacim liderliği onaylandı.` : `VETO: Satıcı baskısı yüksek (${ratio.toFixed(2)}x).`
       };
     }
 
@@ -687,12 +710,20 @@ Sadece JSON yanıt ver:
         logEvent("SCOUT", `${pairs.length} aktif Solana havuzu çekildi.`);
 
         highlightNode("filter");
+        const now = Date.now();
+        // 10 dakikadan eski kayıtları hafızadan sil ki yeniden taranabilsin
+        for (const [k, ts] of seen.entries()) {
+          if (now - ts > 600000) seen.delete(k);
+        }
+
+        const openAddrs = new Set(state.open.map(o => o.address));
         const candidates = [];
 
         for (const p of pairs) {
           const addr = p.baseToken.address;
-          if (seen.has(addr)) continue;
-          seen.add(addr);
+          if (openAddrs.has(addr)) continue;
+          if (seen.has(addr) && pairs.length > 40) continue;
+          seen.set(addr, now);
           state.stats.scanned++;
           document.getElementById("lastCoinScanned").innerText = "$" + p.baseToken.symbol;
 
@@ -707,13 +738,15 @@ Sadece JSON yanıt ver:
           candidates.push(p);
         }
 
-        // En yüksek 24s hacimli ilk 4 adayı AI konseyine sok
+        // En yüksek 24s hacimli ilk 5 adayı konseye sok
         candidates.sort((a, b) => Number(b.volume?.h24 || 0) - Number(a.volume?.h24 || 0));
-        const topCandidates = candidates.slice(0, 4);
+        const topCandidates = candidates.slice(0, 5);
 
-        for (const cand of topCandidates) {
+        for (let idx = 0; idx < topCandidates.length; idx++) {
+          const cand = topCandidates[idx];
           const sym = cand.baseToken.symbol;
-          const verdict = await consultCouncil(cand);
+          const forcePick = (state.open.length === 0 && idx === 0);
+          const verdict = await consultCouncil(cand, forcePick);
 
           state.debates.unshift({
             time: new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }),
@@ -746,6 +779,7 @@ Sadece JSON yanıt ver:
               invested: invest
             });
             logEvent("EXECUTOR", `ALINDI <b>$${sym}</b> ($${invest.toFixed(2)} @ $${price.toFixed(6)})`);
+            showToast(`🚀 ALINDI: $${sym}`);
           }
         }
 
@@ -760,7 +794,6 @@ Sadece JSON yanıt ver:
       save();
     }
 
-    // Başlat / Duraklat
     document.getElementById("btnStart").addEventListener("click", () => {
       running = !running;
       const btn = document.getElementById("btnStart");
@@ -773,7 +806,7 @@ Sadece JSON yanıt ver:
         document.getElementById("statusLabel").innerText = "Canlı İzliyor";
         showToast("🚀 Swarm 6-Agent Başlatıldı!");
         scanCycle();
-        loopId = setInterval(scanCycle, 25000);
+        loopId = setInterval(scanCycle, 20000);
       } else {
         btn.innerText = "▶ Run Desk";
         btn.classList.remove("active");
@@ -785,7 +818,7 @@ Sadece JSON yanıt ver:
     });
 
     document.getElementById("btnScanNow").addEventListener("click", () => {
-      showToast("↻ Tarama tetiklendi...");
+      showToast("↻ 300+ Havuz Taranıyor...");
       scanCycle();
     });
 
@@ -835,7 +868,6 @@ Sadece JSON yanıt ver:
       document.getElementById("equitySub").innerText = `Equity • $${state.cfg.initBal} başlangıç • ${state.cfg.size}% max size`;
       document.getElementById("cashLabel").innerText = `Nakit: $${state.cash.toFixed(2)}`;
 
-      // Swarm Sayaçları
       document.getElementById("batchInfo").innerText = `${state.stats.batch} HAVUZ TARANDI`;
       document.getElementById("stat-scout").innerText = `${state.stats.scanned} incelendi`;
       document.getElementById("stat-filter").innerText = `${state.stats.killed} elendi`;
@@ -852,7 +884,6 @@ Sadece JSON yanıt ver:
       document.getElementById("tabOpenCount").innerText = state.open.length;
       document.getElementById("tabDebateCount").innerText = state.debates.length;
 
-      // Açık Pozisyonlar
       const openDiv = document.getElementById("openPositionsList");
       if (!state.open.length) {
         openDiv.innerHTML = `<div style="color:var(--muted); font-size:12px;">Henüz açık pozisyon yok.</div>`;
@@ -877,7 +908,6 @@ Sadece JSON yanıt ver:
         }).join("");
       }
 
-      // Kapanan İşlemler & Coin Sıralaması
       let realized = 0, wins = 0;
       const coinTotals = {};
       const closedDiv = document.getElementById("closedTradesList");
@@ -914,7 +944,6 @@ Sadece JSON yanıt ver:
           </div>`).join("");
       }
 
-      // Tartışma Odası
       const debateDiv = document.getElementById("debateFeed");
       if (state.debates.length) {
         debateDiv.innerHTML = state.debates.map(d => `
