@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>GROK QUANT // 16-Agent Neural Swarm Terminal</title>
+  <title>GROK QUANT // 16-Agent Full-Auto Sniper Terminal</title>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.2/ethers.umd.min.js"></script>
   <script src="https://unpkg.com/@solana/web3.js@1.95.3/lib/index.iife.min.js"></script>
@@ -16,499 +16,125 @@
       --lime: #ccff00;
       --lime-glow: rgba(204, 255, 0, 0.35);
       --emerald: #10b981;
-      --emerald-glow: rgba(16, 185, 129, 0.35);
       --cyan: #06b6d4;
       --purple: #8b5cf6;
-      --pink: #ec4899;
       --amber: #f59e0b;
       --red: #ef4444;
       --text: #f8fafc;
       --muted: #94a3b8;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-
     body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'Inter', -apple-system, sans-serif;
-      min-height: 100vh;
-      overflow-x: hidden;
-      padding-bottom: 80px;
-      position: relative;
+      background: var(--bg); color: var(--text); font-family: 'Inter', -apple-system, sans-serif;
+      min-height: 100vh; overflow-x: hidden; padding-bottom: 80px; position: relative;
     }
-
-    /* Hareketli Aurora Arka Plan Efektleri */
     .aurora-bg {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      overflow: hidden;
+      position: fixed; inset: 0; z-index: -1; overflow: hidden;
       background: radial-gradient(circle at 50% 0%, #0b131e 0%, #030507 75%);
     }
-    .orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(95px);
-      opacity: 0.35;
-      animation: floatOrb 16s infinite alternate ease-in-out;
-    }
+    .orb { position: absolute; border-radius: 50%; filter: blur(95px); opacity: 0.32; animation: floatOrb 16s infinite alternate ease-in-out; }
     .orb-1 { width: 420px; height: 420px; background: #ccff00; top: -120px; right: -80px; }
     .orb-2 { width: 380px; height: 380px; background: #10b981; bottom: 5%; left: -100px; animation-delay: -5s; }
-    .orb-3 { width: 320px; height: 320px; background: #8b5cf6; top: 40%; left: 45%; animation-delay: -10s; opacity: 0.22; }
-
-    @keyframes floatOrb {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(-40px, 50px) scale(1.15); }
-    }
-
-    /* Izgara Arka Plan Dokusu */
+    @keyframes floatOrb { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(-40px, 50px) scale(1.15); } }
     .grid-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      background-image:
-        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-      background-size: 36px 36px;
-      mask-image: radial-gradient(ellipse at center, black 40%, transparent 90%);
+      position: fixed; inset: 0; z-index: -1;
+      background-image: linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 36px 36px; mask-image: radial-gradient(ellipse at center, black 40%, transparent 90%);
     }
-
     .mono { font-family: 'JetBrains Mono', monospace; }
     .display { font-family: 'Space Grotesk', sans-serif; }
-
-    /* CANLI KAYAN TICKER ŞERİDİ */
     .ticker-wrap {
-      width: 100%;
-      background: rgba(8, 12, 16, 0.9);
-      border-bottom: 1px solid var(--glass-border);
-      backdrop-filter: blur(12px);
-      overflow: hidden;
-      padding: 7px 0;
-      margin-bottom: 14px;
+      width: 100%; background: rgba(8, 12, 16, 0.9); border-bottom: 1px solid var(--glass-border);
+      backdrop-filter: blur(12px); overflow: hidden; padding: 7px 0; margin-bottom: 14px;
     }
-    .ticker-track {
-      display: flex;
-      gap: 28px;
-      white-space: nowrap;
-      animation: tickerScroll 28s linear infinite;
-      font-size: 11px;
-    }
-    @keyframes tickerScroll {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-50%); }
-    }
-
-    .container {
-      max-width: 1160px;
-      margin: 0 auto;
-      padding: 0 14px;
-    }
-
-    /* GLASSMORPHISM KARTLAR */
+    .ticker-track { display: flex; gap: 28px; white-space: nowrap; animation: tickerScroll 28s linear infinite; font-size: 11px; }
+    @keyframes tickerScroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 14px; }
     .glass-card {
-      background: var(--glass);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid var(--glass-border);
-      border-radius: 20px;
-      padding: 18px;
-      margin-bottom: 14px;
+      background: var(--glass); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border); border-radius: 20px; padding: 18px; margin-bottom: 14px;
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-      transition: border-color 0.25s ease;
     }
-    .glass-card:hover {
-      border-color: rgba(255, 255, 255, 0.14);
-    }
-
-    /* ÜST BAŞLIK & DURUM */
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
     .brand-logo {
-      width: 42px;
-      height: 42px;
-      border-radius: 13px;
-      background: linear-gradient(135deg, var(--lime), var(--emerald));
-      color: #030507;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 17px;
+      width: 42px; height: 42px; border-radius: 13px; background: linear-gradient(135deg, var(--lime), var(--emerald));
+      color: #030507; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 17px;
       box-shadow: 0 0 24px var(--lime-glow);
     }
-    .brand-title {
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: -0.4px;
-    }
-    .brand-sub {
-      font-size: 11px;
-      color: var(--muted);
-    }
-
+    .brand-title { font-size: 18px; font-weight: 700; letter-spacing: -0.4px; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
     .status-badge {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 14px;
-      border-radius: 99px;
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      color: var(--emerald);
-      font-size: 11.5px;
-      font-weight: 700;
+      display: flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 99px;
+      background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35);
+      color: var(--emerald); font-size: 11.5px; font-weight: 700;
     }
-    .dot-live {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--emerald);
-      box-shadow: 0 0 10px var(--emerald);
-      animation: ping 1.3s infinite;
-    }
-    .dot-live.paused {
-      background: var(--amber);
-      box-shadow: none;
-      animation: none;
-    }
-    @keyframes ping {
-      0% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.45); opacity: 0.45; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-
-    /* BURNER CÜZDAN ŞERİDİ */
+    .dot-live { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); animation: ping 1.3s infinite; }
+    .dot-live.paused { background: var(--amber); animation: none; }
+    @keyframes ping { 0% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.45); opacity: 0.45; } 100% { transform: scale(1); opacity: 1; } }
     .wallet-strip {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
       background: linear-gradient(90deg, rgba(204, 255, 0, 0.09), rgba(6, 182, 212, 0.06));
-      border: 1px solid rgba(204, 255, 0, 0.28);
-      border-radius: 14px;
-      padding: 11px 14px;
-      margin-bottom: 14px;
+      border: 1px solid rgba(204, 255, 0, 0.28); border-radius: 14px; padding: 11px 14px; margin-bottom: 14px;
     }
-
-    /* HERO GRID: BAKİYE + CANLI ANIMASYONLU GRAFİK */
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1.05fr 1.25fr;
-      gap: 16px;
-      align-items: stretch;
-    }
-    @media (max-width: 820px) {
-      .hero-grid { grid-template-columns: 1fr; }
-    }
-
+    .hero-grid { display: grid; grid-template-columns: 1.05fr 1.25fr; gap: 16px; align-items: stretch; }
+    @media (max-width: 820px) { .hero-grid { grid-template-columns: 1fr; } }
     .seg-control {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 5px;
-      background: rgba(5, 8, 12, 0.85);
-      border: 1px solid var(--glass-border);
-      padding: 4px;
-      border-radius: 11px;
-      margin-bottom: 10px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
+      background: rgba(5, 8, 12, 0.85); border: 1px solid var(--glass-border); padding: 4px; border-radius: 11px; margin-bottom: 10px;
     }
     .seg-control.three { grid-template-columns: repeat(3, 1fr); }
-    .seg-btn {
-      text-align: center;
-      padding: 8px 6px;
-      border-radius: 8px;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .seg-btn.active {
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--text);
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
-    }
-    .seg-btn.active.lime {
-      background: rgba(204, 255, 0, 0.16);
-      color: var(--lime);
-      border: 1px solid rgba(204, 255, 0, 0.35);
-    }
-    .seg-btn.active.emerald {
-      background: rgba(16, 185, 129, 0.16);
-      color: var(--emerald);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-    }
-
+    .seg-btn { text-align: center; padding: 8px 6px; border-radius: 8px; font-size: 11px; font-weight: 700; color: var(--muted); cursor: pointer; }
+    .seg-btn.active.lime { background: rgba(204, 255, 0, 0.16); color: var(--lime); border: 1px solid rgba(204, 255, 0, 0.35); }
+    .seg-btn.active.emerald { background: rgba(16, 185, 129, 0.16); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.35); }
     .equity-big {
-      font-size: 38px;
-      font-weight: 800;
-      letter-spacing: -1.2px;
-      background: linear-gradient(90deg, #ffffff, #cbd5e1);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin: 4px 0;
+      font-size: 38px; font-weight: 800; letter-spacing: -1.2px;
+      background: linear-gradient(90deg, #ffffff, #cbd5e1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 4px 0;
     }
-    .pnl-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      background: rgba(204, 255, 0, 0.12);
-      color: var(--lime);
-    }
-    .pnl-chip.neg {
-      background: rgba(239, 68, 68, 0.14);
-      color: var(--red);
-    }
-
-    .cta-row {
-      display: grid;
-      grid-template-columns: 1.6fr 1fr 0.8fr 0.8fr;
-      gap: 8px;
-      margin-top: 14px;
-    }
+    .pnl-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; background: rgba(204, 255, 0, 0.12); color: var(--lime); }
+    .pnl-chip.neg { background: rgba(239, 68, 68, 0.14); color: var(--red); }
+    .cta-row { display: grid; grid-template-columns: 1.6fr 1fr 0.8fr 0.8fr; gap: 8px; margin-top: 14px; }
     button {
-      background: var(--glass-2);
-      color: var(--text);
-      border: 1px solid var(--glass-border);
-      padding: 11px 10px;
-      border-radius: 11px;
-      font-weight: 700;
-      font-size: 12px;
-      cursor: pointer;
-      transition: all 0.18s ease;
+      background: var(--glass-2); color: var(--text); border: 1px solid var(--glass-border);
+      padding: 11px 10px; border-radius: 11px; font-weight: 700; font-size: 12px; cursor: pointer; transition: all 0.18s ease;
     }
-    button:hover { border-color: rgba(255, 255, 255, 0.22); transform: translateY(-1px); }
     button:active { transform: scale(0.97); }
-    button.btn-primary {
-      background: linear-gradient(135deg, var(--lime), #a3e635);
-      color: #030507;
-      border: none;
-      font-weight: 800;
-      box-shadow: 0 6px 20px var(--lime-glow);
-    }
-    button.btn-primary.running {
-      background: rgba(245, 158, 11, 0.18);
-      color: var(--amber);
-      border: 1px solid var(--amber);
-      box-shadow: none;
-    }
-
-    /* CANLI GRAFİK KUTUSU */
-    .chart-panel {
-      background: rgba(6, 9, 13, 0.65);
-      border: 1px solid var(--glass-border);
-      border-radius: 16px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      position: relative;
-      min-height: 215px;
-    }
-    .chart-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11px;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-    canvas#liveEquityCanvas {
-      width: 100%;
-      height: 175px;
-      display: block;
-    }
-
-    /* NAVİGASYON SEKMELERİ */
-    .nav-tabs {
-      display: flex;
-      gap: 6px;
-      background: var(--glass);
-      backdrop-filter: blur(16px);
-      border: 1px solid var(--glass-border);
-      padding: 6px;
-      border-radius: 14px;
-      margin-bottom: 14px;
-      overflow-x: auto;
-    }
-    .nav-tab {
-      flex: 1;
-      text-align: center;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      cursor: pointer;
-      white-space: nowrap;
-      transition: 0.2s;
-    }
-    .nav-tab.active {
-      background: linear-gradient(135deg, rgba(204, 255, 0, 0.16), rgba(16, 185, 129, 0.12));
-      color: var(--text);
-      border: 1px solid rgba(204, 255, 0, 0.3);
-    }
-
-    .view-sec { display: none; animation: fadeIn 0.25s ease; }
+    button.btn-primary { background: linear-gradient(135deg, var(--lime), #a3e635); color: #030507; border: none; font-weight: 800; box-shadow: 0 6px 20px var(--lime-glow); }
+    button.btn-primary.running { background: rgba(245, 158, 11, 0.18); color: var(--amber); border: 1px solid var(--amber); box-shadow: none; }
+    .chart-panel { background: rgba(6, 9, 13, 0.65); border: 1px solid var(--glass-border); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; min-height: 215px; }
+    .chart-header { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+    canvas#liveEquityCanvas { width: 100%; height: 175px; display: block; }
+    .nav-tabs { display: flex; gap: 6px; background: var(--glass); backdrop-filter: blur(16px); border: 1px solid var(--glass-border); padding: 6px; border-radius: 14px; margin-bottom: 14px; overflow-x: auto; }
+    .nav-tab { flex: 1; text-align: center; padding: 10px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; white-space: nowrap; }
+    .nav-tab.active { background: linear-gradient(135deg, rgba(204, 255, 0, 0.16), rgba(16, 185, 129, 0.12)); color: var(--text); border: 1px solid rgba(204, 255, 0, 0.3); }
+    .view-sec { display: none; }
     .view-sec.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-
-    /* 16 AJANLIK NÖRAL GRID */
-    .agents-16-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-    }
-    @media (max-width: 820px) {
-      .agents-16-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-
-    .agent-card {
-      background: rgba(15, 21, 29, 0.8);
-      border: 1px solid var(--glass-border);
-      border-radius: 14px;
-      padding: 11px;
-      position: relative;
-      overflow: hidden;
-      transition: all 0.25s ease;
-    }
-    .agent-card::before {
-      content: "";
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 2px;
-      background: var(--ac, var(--lime));
-      opacity: 0.45;
-    }
-    .agent-card.active-pulse {
-      border-color: var(--ac, var(--lime));
-      box-shadow: 0 0 22px rgba(204, 255, 0, 0.2);
-      transform: translateY(-2px);
-    }
-    .agent-card.active-pulse::before {
-      opacity: 1;
-      height: 3px;
-    }
-    .ag-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 6px;
-    }
-    .ag-badge {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 11px;
-      color: #030507;
-      background: var(--ac, var(--lime));
-    }
-    .ag-layer {
-      font-size: 9px;
-      padding: 2px 6px;
-      border-radius: 5px;
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--muted);
-    }
-    .ag-name { font-size: 12px; font-weight: 800; letter-spacing: 0.3px; }
+    .agents-16-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    @media (max-width: 820px) { .agents-16-grid { grid-template-columns: repeat(2, 1fr); } }
+    .agent-card { background: rgba(15, 21, 29, 0.8); border: 1px solid var(--glass-border); border-radius: 14px; padding: 11px; position: relative; overflow: hidden; }
+    .agent-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--ac, var(--lime)); opacity: 0.45; }
+    .agent-card.active-pulse { border-color: var(--ac, var(--lime)); box-shadow: 0 0 22px rgba(204, 255, 0, 0.2); }
+    .ag-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .ag-badge { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 11px; color: #030507; background: var(--ac, var(--lime)); }
+    .ag-layer { font-size: 9px; padding: 2px 6px; border-radius: 5px; background: rgba(255, 255, 255, 0.06); color: var(--muted); }
+    .ag-name { font-size: 12px; font-weight: 800; }
     .ag-desc { font-size: 10px; color: var(--muted); margin-top: 2px; }
-    .ag-metric {
-      margin-top: 7px;
-      font-size: 10.5px;
-      font-weight: 700;
-      color: var(--ac, var(--lime));
-      display: flex;
-      justify-content: space-between;
-    }
-
-    /* NÖRAL AĞ CANLI CANVAS */
-    canvas#neuralCanvas {
-      width: 100%;
-      height: 150px;
-      display: block;
-      border-radius: 12px;
-      background: rgba(5, 8, 12, 0.65);
-      border: 1px solid var(--glass-border);
-      margin-bottom: 12px;
-    }
-
-    /* LİSTE VE LOG SATIRLARI */
-    .row-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 8px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-      font-size: 12px;
-      gap: 8px;
-      border-radius: 8px;
-    }
-    .row-item:hover { background: rgba(255, 255, 255, 0.025); }
-    .row-item:last-child { border-bottom: none; }
-
-    .tag {
-      font-size: 9.5px;
-      padding: 2px 6px;
-      border-radius: 5px;
-      font-weight: 800;
-      margin-left: 5px;
-    }
+    .ag-metric { margin-top: 7px; font-size: 10.5px; font-weight: 700; color: var(--ac, var(--lime)); display: flex; justify-content: space-between; }
+    canvas#neuralCanvas { width: 100%; height: 150px; display: block; border-radius: 12px; background: rgba(5, 8, 12, 0.65); border: 1px solid var(--glass-border); margin-bottom: 12px; }
+    .row-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); font-size: 12px; gap: 8px; }
+    .tag { font-size: 9.5px; padding: 2px 6px; border-radius: 5px; font-weight: 800; margin-left: 5px; }
     .tag-rh { background: rgba(204, 255, 0, 0.16); color: var(--lime); border: 1px solid rgba(204, 255, 0, 0.35); }
     .tag-sol { background: rgba(16, 185, 129, 0.16); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.35); }
     .tag-live { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
-
-    .feed-scroll {
-      max-height: 360px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .debate-box {
-      background: rgba(15, 21, 29, 0.85);
-      border: 1px solid var(--glass-border);
-      border-radius: 13px;
-      padding: 12px;
-      font-size: 11.5px;
-      line-height: 1.5;
-    }
-
+    .feed-scroll { max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .debate-box { background: rgba(15, 21, 29, 0.85); border: 1px solid var(--glass-border); border-radius: 13px; padding: 12px; font-size: 11.5px; line-height: 1.5; margin-bottom: 8px; }
     .form-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .inp-grp label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
-    .inp-grp input {
-      width: 100%;
-      background: rgba(5, 8, 12, 0.9);
-      border: 1px solid var(--glass-border);
-      color: var(--text);
-      padding: 10px;
-      border-radius: 9px;
-      font-size: 12px;
-    }
-
+    .inp-grp input { width: 100%; background: rgba(5, 8, 12, 0.9); border: 1px solid var(--glass-border); color: var(--text); padding: 10px; border-radius: 9px; font-size: 12px; }
     #toast {
       position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(100px);
       background: var(--lime); color: #030507; font-weight: 800; font-size: 12px;
-      padding: 11px 20px; border-radius: 99px; z-index: 9999; transition: 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      padding: 11px 20px; border-radius: 99px; z-index: 9999; transition: 0.3s ease;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
     }
     #toast.show { transform: translateX(-50%) translateY(0); }
@@ -516,43 +142,23 @@
 </head>
 <body>
 
-  <div class="aurora-bg">
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-    <div class="orb orb-3"></div>
-  </div>
+  <div class="aurora-bg"><div class="orb orb-1"></div><div class="orb orb-2"></div></div>
   <div class="grid-overlay"></div>
   <div id="toast">Bildirim</div>
 
-  <!-- CANLI KAYAN PİYASA ŞERİDİ -->
   <div class="ticker-wrap mono">
     <div class="ticker-track" id="liveTicker">
-      <span>⚡ ROBINHOOD CHAIN (4663) ONLINE</span>
-      <span>•</span>
-      <span>🤖 16 AUTONOMOUS AGENTS ACTIVE</span>
-      <span>•</span>
-      <span>🛡️ ZERO-POPUP AUTO-SIGNER READY</span>
-      <span>•</span>
-      <span>💧 MICRO-SCALP ENGINE ($0.13 OPTIMIZED)</span>
-      <span>•</span>
-      <span>◎ SOLANA + 🪶 ROBINHOOD DEX SCANNER</span>
-      <span>•</span>
-      <span>⚡ ROBINHOOD CHAIN (4663) ONLINE</span>
-      <span>•</span>
-      <span>🤖 16 AUTONOMOUS AGENTS ACTIVE</span>
-      <span>•</span>
-      <span>🛡️ ZERO-POPUP AUTO-SIGNER READY</span>
+      <span>⚡ FULL-AUTO SNIPER ACTIVE (ALL POTENTIALS)</span><span>•</span><span>🤖 16 AUTONOMOUS AGENTS</span><span>•</span><span>🛡️ ZERO-POPUP AUTO-SIGNER</span>
     </div>
   </div>
 
   <div class="container">
-    <!-- ÜST MARKA VE DURUM -->
     <div class="topbar">
       <div class="brand">
         <div class="brand-logo display">16</div>
         <div>
-          <div class="brand-title display">GROK QUANT <span style="color:var(--lime);">// NEURAL SWARM</span></div>
-          <div class="brand-sub mono">16-Agent Autonomous Trading Terminal • Robinhood & Solana</div>
+          <div class="brand-title display">GROK QUANT <span style="color:var(--lime);">// FULL-AUTO SNIPER</span></div>
+          <div class="brand-sub mono">Tüm Potansiyel Coinlerde Eşzamanlı İmzasız Al-Sat Motoru</div>
         </div>
       </div>
       <div class="status-badge mono">
@@ -561,10 +167,9 @@
       </div>
     </div>
 
-    <!-- İMZASIZ OTONOM BOT CÜZDANI -->
     <div class="wallet-strip mono">
       <div style="font-size:11px;">
-        <span style="color:var(--lime); font-weight:800;">⚡ OTONOM CÜZDAN (İMZA SORMAZ):</span>
+        <span style="color:var(--lime); font-weight:800;">⚡ OTONOM CÜZDAN:</span>
         <span id="botEvmAddr" style="color:var(--text); font-weight:700; margin-left:6px;">-</span>
       </div>
       <div style="display:flex; align-items:center; gap:8px;">
@@ -574,7 +179,6 @@
       </div>
     </div>
 
-    <!-- HERO KOKPİT: SOLDA KONTROLLER, SAĞDA CANLI ANİMASYONLU GRAFİK -->
     <div class="glass-card">
       <div class="hero-grid">
         <div>
@@ -590,7 +194,7 @@
           </div>
 
           <div class="mono" style="font-size:11px; color:var(--muted); margin-top:6px;" id="equitySub">
-            Otonom Bakiye • İşlem Başı: $0.04 (0.000012 ETH)
+            Çoklu Pozisyon (Max 15) • İşlem Başı: 0.000005 ETH (~$0.015)
           </div>
           <div class="equity-big mono" id="equityDisplay">$0.1300</div>
           <div>
@@ -599,14 +203,13 @@
           </div>
 
           <div class="cta-row">
-            <button class="btn-primary" id="btnStart">▶ Otonom Başlat</button>
+            <button class="btn-primary" id="btnStart">▶ Tümünü Avla Başlat</button>
             <button id="btnScanNow">↻ Anlık Tara</button>
             <button id="btnExport">📥 CSV</button>
             <button id="btnReset" style="color:var(--red);">Sıfırla</button>
           </div>
         </div>
 
-        <!-- CANLI ANİMASYONLU GRAFİK -->
         <div class="chart-panel">
           <div class="chart-header mono">
             <span style="color:var(--lime); font-weight:700;">📈 CANLI PORTFÖY & İVME EĞRİSİ (60 FPS)</span>
@@ -617,27 +220,22 @@
       </div>
     </div>
 
-    <!-- SEKMELER -->
     <div class="nav-tabs mono">
       <div class="nav-tab active" data-tab="swarm">🤖 16 Ajan Konseyi</div>
       <div class="nav-tab" data-tab="radar">📡 Canlı Radar (<span id="tabRadarCount">0</span>)</div>
       <div class="nav-tab" data-tab="trades">💰 İşlemler (<span id="tabOpenCount">0</span>)</div>
       <div class="nav-tab" data-tab="debate">🧠 Konsey Kararları (<span id="tabDebateCount">0</span>)</div>
-      <div class="nav-tab" data-tab="settings">🔑 Cüzdan & Ayarlar</div>
+      <div class="nav-tab" data-tab="settings">🔑 Cüzdan & Çekim</div>
     </div>
 
-    <!-- SEKME 1: 16 AJAN NÖRAL KONSEYİ -->
+    <!-- SEKME 1: 16 AJAN -->
     <div class="view-sec active" id="sec-swarm">
       <div class="glass-card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:11px;" class="mono">
           <span style="color:var(--muted); font-weight:700;">NEURAL SWARM TOPOLOGY • 16 SPECIALIZED AGENTS</span>
           <span style="color:var(--lime); font-weight:700;" id="batchInfo">0 HAVUZ TARANDI</span>
         </div>
-
-        <!-- CANLI NÖRAL AĞ BAĞLANTI ANİMASYONU -->
         <canvas id="neuralCanvas"></canvas>
-
-        <!-- 16 AJAN KARTLARI -->
         <div class="agents-16-grid" id="agents16Container"></div>
       </div>
 
@@ -646,20 +244,18 @@
           <span style="color:var(--muted); font-weight:700;">⚡ CANLI İŞLEM & AUTO-SIGNER TELEMETRİ AKIŞI</span>
           <span id="btnClearLog" style="cursor:pointer; color:var(--lime);">Temizle</span>
         </div>
-        <div class="feed-scroll mono" id="logFeed" style="max-height:220px;"></div>
+        <div class="feed-scroll mono" id="logFeed" style="max-height:240px;"></div>
       </div>
     </div>
 
-    <!-- SEKME 2: CANLI RADAR -->
+    <!-- SEKME 2: RADAR -->
     <div class="view-sec" id="sec-radar">
       <div class="glass-card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:11px;" class="mono">
-          <span style="color:var(--lime); font-weight:700;">📡 ROBINHOOD & SOLANA TÜM YAYINLANMIŞ COİNLER</span>
+          <span style="color:var(--lime); font-weight:700;">📡 YAKALANAN TÜM COİNLER</span>
           <span id="radarTotalLabel">0 COİN</span>
         </div>
-        <div id="allTokensList" style="max-height:520px; overflow-y:auto;">
-          <div style="color:var(--muted); font-size:12px;">Tarama başlatıldığında ağdaki tüm coinler burada listelenir...</div>
-        </div>
+        <div id="allTokensList" style="max-height:520px; overflow-y:auto;"></div>
       </div>
     </div>
 
@@ -667,161 +263,122 @@
     <div class="view-sec" id="sec-trades">
       <div class="glass-card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:11px;" class="mono">
-          <span style="color:var(--emerald); font-weight:700;">AÇIK POZİSYONLAR (CANLI TAKİP)</span>
+          <span style="color:var(--emerald); font-weight:700;">AÇIK POZİSYONLAR (CANLI FİYAT & AUTO-SELL)</span>
           <span id="cashLabel">Nakit: $0.1300</span>
         </div>
-        <div id="openPositionsList">
-          <div style="color:var(--muted); font-size:12px;">Henüz açık pozisyon yok.</div>
-        </div>
+        <div id="openPositionsList"></div>
       </div>
-
       <div class="glass-card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:11px;" class="mono">
-          <span style="color:var(--muted); font-weight:700;">KAPANAN İŞLEMLER & NET KÂR/ZARAR</span>
+          <span style="color:var(--muted); font-weight:700;">KAPANAN İŞLEMLER</span>
           <span id="realizedLabel" style="color:var(--lime);">NET: $0.0000</span>
         </div>
-        <div id="closedTradesList">
-          <div style="color:var(--muted); font-size:12px;">Henüz kapanmış işlem yok.</div>
-        </div>
+        <div id="closedTradesList"></div>
       </div>
     </div>
 
-    <!-- SEKME 4: KONSEY KARARLARI -->
+    <!-- SEKME 4: KARARLAR -->
     <div class="view-sec" id="sec-debate">
       <div class="glass-card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:11px;" class="mono">
-          <span style="color:var(--purple); font-weight:700;">🧠 16 AJANLIK KONSEY OYLAMA KAYITLARI</span>
-          <span>CONSENSUS ENGINE</span>
-        </div>
-        <div class="feed-scroll" id="debateFeed" style="max-height:520px;">
-          <div style="color:var(--muted); font-size:12px;">Tarama başladığında 16 ajanın ortak kararları burada görünür.</div>
-        </div>
+        <div class="feed-scroll" id="debateFeed" style="max-height:520px;"></div>
       </div>
     </div>
 
-    <!-- SEKME 5: CÜZDAN & AYARLAR -->
+    <!-- SEKME 5: CÜZDAN YEDEKLEME & TEK TIKLA ÇEKİM -->
     <div class="view-sec" id="sec-settings">
+      <div class="glass-card" style="border-color: rgba(16, 185, 129, 0.35);">
+        <div style="font-size:12px; font-weight:800; color:var(--emerald); margin-bottom:8px;" class="mono">
+          💸 BAKİYEYİ ANA CÜZDANINA GERİ AKTAR (WITHDRAW ETH)
+        </div>
+        <div class="inp-grp" style="margin-bottom:10px;">
+          <label>Alıcı Ana Cüzdan Adresin (0x...)</label>
+          <input type="text" id="inWithdrawTo" placeholder="0x Senin MetaMask Adresin...">
+        </div>
+        <button class="btn-primary" id="btnWithdrawAll" style="width:100%; padding:12px;">
+          🚀 Tüm ETH Bakiyesini Ana Cüzdanıma Aktar
+        </button>
+      </div>
+
       <div class="glass-card">
         <div style="font-size:12px; font-weight:800; color:var(--lime); margin-bottom:8px;" class="mono">
-          🔑 OTONOM BOT CÜZDANI (BURNER PRIVATE KEY YÖNETİMİ)
+          🔑 ÖZEL ANAHTAR (PRIVATE KEY) YEDEKLE & METAMASK'A AKTAR
         </div>
-        <p style="font-size:11px; color:var(--muted); margin-bottom:10px; line-height:1.45;">
-          Bu cüzdan tarayıcında yerel olarak saklanır ve imza penceresi açmadan otomatik al-sat yapar. MetaMask'tan <b>$0.13 RH ETH</b> gönderdiğin an otonom işlemlere başlar.
-        </p>
         <div class="inp-grp" style="margin-bottom:8px;">
           <label>Bot EVM (Robinhood Chain 4663) Private Key</label>
-          <input type="password" id="inEvmPrivKey" placeholder="0x...">
+          <input type="password" id="inEvmPrivKey" readonly>
         </div>
         <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:8px; margin-bottom:16px;">
           <button id="btnToggleKeys">👁️ Göster</button>
-          <button id="btnImportKeys" style="border-color:var(--lime); color:var(--lime);">📥 Key Yükle</button>
-          <button id="btnNewBurner" style="color:var(--amber);">🔄 Yeni Üret</button>
+          <button id="btnCopyPrivKey" style="border-color:var(--lime); color:var(--lime);">📋 Key Kopyala</button>
+          <button id="btnNewBurner" style="color:var(--red);">⚠️ Yeni Üret</button>
         </div>
 
-        <div style="font-size:12px; font-weight:800; color:var(--emerald); margin-bottom:10px;" class="mono">
-          ⚡ $0.13 MİKRO-BAKİYE & SCALPING PARAMETRELERİ
+        <div style="font-size:12px; font-weight:800; color:var(--cyan); margin-bottom:10px;" class="mono">
+          ⚡ FULL-AUTO SCALPING PARAMETRELERİ
         </div>
         <div class="form-2">
-          <div class="inp-grp"><label>RH İşlem Başı ETH ($0.04 ≈ 0.000012)</label><input type="number" step="0.000001" id="inTradeEth" value="0.000012"></div>
-          <div class="inp-grp"><label>Solana İşlem Başı SOL</label><input type="number" step="0.0001" id="inTradeSol" value="0.0005"></div>
+          <div class="inp-grp"><label>RH İşlem Başı ETH (~$0.015 = 0.000005)</label><input type="number" step="0.000001" id="inTradeEth" value="0.000005"></div>
+          <div class="inp-grp"><label>Maksimum Eşzamanlı Pozisyon</label><input type="number" id="inMaxPos" value="15"></div>
           <div class="inp-grp"><label>Stop-Loss (%)</label><input type="number" id="inSl" value="6"></div>
           <div class="inp-grp"><label>Hızlı Kâr Al / Trailing (%)</label><input type="number" id="inTrail" value="12"></div>
-          <div class="inp-grp"><label>Tarama Hızı (Saniye)</label><input type="number" id="inInterval" value="7"></div>
+          <div class="inp-grp"><label>Tarama Hızı (Saniye)</label><input type="number" id="inInterval" value="6"></div>
           <div class="inp-grp"><label>Simülasyon Bakiye ($)</label><input type="number" step="0.01" id="inInitBal" value="0.13"></div>
         </div>
-        <div class="inp-grp" style="margin-top:10px;">
-          <label>Gemini API Key (Opsiyonel - 16 Ajan AI Kararı İçin)</label>
-          <input type="password" id="inGemini" placeholder="AIzaSy...">
-        </div>
-        <button class="btn-primary" id="btnSaveSettings" style="width:100%; margin-top:14px; padding:13px;">💾 Tüm Ayarları Kaydet</button>
+        <button id="btnSaveSettings" style="width:100%; margin-top:14px; padding:12px; border-color:var(--lime); color:var(--lime);">💾 Parametreleri Kaydet</button>
       </div>
     </div>
   </div>
 
   <script>
-    // ==========================================
-    // 16 AJAN TANIMLARI
-    // ==========================================
     const AGENTS_16 = [
-      { id: "scout",     code: "SC", name: "SCOUT",      layer: "KEŞİF",   desc: "Çoklu DEX havuz tarayıcı", color: "#3b82f6" },
-      { id: "sniper",    code: "SN", name: "SNIPER",     layer: "KEŞİF",   desc: "Yeni pair & ilk blok avcısı", color: "#ccff00" },
-      { id: "whale",     code: "WH", name: "WHALE",      layer: "KEŞİF",   desc: "Büyük cüzdan giriş radarı", color: "#06b6d4" },
-      { id: "mempool",   code: "MP", name: "MEMPOOL",    layer: "KEŞİF",   desc: "Anlık TX akış dinleyici", color: "#38bdf8" },
-
+      { id: "scout", code: "SC", name: "SCOUT", layer: "KEŞİF", desc: "Çoklu DEX havuz tarayıcı", color: "#3b82f6" },
+      { id: "sniper", code: "SN", name: "SNIPER", layer: "KEŞİF", desc: "Yeni pair & ilk blok avcısı", color: "#ccff00" },
+      { id: "whale", code: "WH", name: "WHALE", layer: "KEŞİF", desc: "Büyük cüzdan giriş radarı", color: "#06b6d4" },
+      { id: "mempool", code: "MP", name: "MEMPOOL", layer: "KEŞİF", desc: "Anlık TX akış dinleyici", color: "#38bdf8" },
       { id: "rugshield", code: "RS", name: "RUG-SHIELD", layer: "GÜVENLİK", desc: "Honeypot & kontrat kalkanı", color: "#f97316" },
-      { id: "liqguard",  code: "LG", name: "LIQ-GUARD",  layer: "GÜVENLİK", desc: "Havuz derinlik & kilit kontrol", color: "#fb923c" },
-      { id: "gasopt",    code: "GS", name: "GAS-OPT",    layer: "GÜVENLİK", desc: "$0.13 bakiye & gas koruma", color: "#f59e0b" },
-      { id: "filter",    code: "FL", name: "FILTER",     layer: "GÜVENLİK", desc: "Ölü hacim & spam temizleyici", color: "#eab308" },
-
-      { id: "quant",     code: "QT", name: "QUANT",      layer: "ANALİZ",  desc: "Matematiksel ivme skoru", color: "#ec4899" },
-      { id: "momentum",  code: "MM", name: "MOMENTUM",   layer: "ANALİZ",  desc: "5dk/1s hacim patlama ölçer", color: "#d946ef" },
-      { id: "sentiment", code: "ST", name: "SENTIMENT",  layer: "ANALİZ",  desc: "Meme viral & hype endeksi", color: "#a855f7" },
-      { id: "orderflow", code: "OF", name: "ORDERFLOW",  layer: "ANALİZ",  desc: "Alım/Satım baskı dengesi", color: "#8b5cf6" },
-
-      { id: "bear",      code: "BR", name: "BEAR",       layer: "KARAR",   desc: "Şeytanın avukatı & risk veto", color: "#ef4444" },
-      { id: "analyst",   code: "AN", name: "ANALYST",    layer: "KARAR",   desc: "12 ajan veri sentez lideri", color: "#14b8a6" },
-      { id: "risk",      code: "RK", name: "RISK",       layer: "KARAR",   desc: "-6% SL / +12% Trailing bekçisi", color: "#10b981" },
-      { id: "chief",     code: "CH", name: "CHIEF",      layer: "İCRA",    desc: "İmzasız otonom swap tetiği", color: "#ffffff" }
+      { id: "liqguard", code: "LG", name: "LIQ-GUARD", layer: "GÜVENLİK", desc: "Havuz derinlik & kilit kontrol", color: "#fb923c" },
+      { id: "gasopt", code: "GS", name: "GAS-OPT", layer: "GÜVENLİK", desc: "$0.13 bakiye & gas koruma", color: "#f59e0b" },
+      { id: "filter", code: "FL", name: "FILTER", layer: "GÜVENLİK", desc: "Ölü hacim & spam temizleyici", color: "#eab308" },
+      { id: "quant", code: "QT", name: "QUANT", layer: "ANALİZ", desc: "Matematiksel ivme skoru", color: "#ec4899" },
+      { id: "momentum", code: "MM", name: "MOMENTUM", layer: "ANALİZ", desc: "5dk/1s hacim patlama ölçer", color: "#d946ef" },
+      { id: "sentiment", code: "ST", name: "SENTIMENT", layer: "ANALİZ", desc: "Meme viral & hype endeksi", color: "#a855f7" },
+      { id: "orderflow", code: "OF", name: "ORDERFLOW", layer: "ANALİZ", desc: "Alım/Satım baskı dengesi", color: "#8b5cf6" },
+      { id: "bear", code: "BR", name: "BEAR", layer: "KARAR", desc: "Şeytanın avukatı & risk veto", color: "#ef4444" },
+      { id: "analyst", code: "AN", name: "ANALYST", layer: "KARAR", desc: "12 ajan veri sentez lideri", color: "#14b8a6" },
+      { id: "risk", code: "RK", name: "RISK", layer: "KARAR", desc: "-6% SL / +12% Trailing bekçisi", color: "#10b981" },
+      { id: "chief", code: "CH", name: "CHIEF", layer: "İCRA", desc: "İmzasız otonom swap tetiği", color: "#ffffff" }
     ];
 
-    const DB_KEY = "grok_quant_16agents_v9";
+    const DB_KEY = "grok_quant_16agents_v10";
     const WALLET_KEY = "grok_swarm_burner_keys_v1";
     const RH_RPC = "https://rpc.mainnet.chain.robinhood.com";
     const RH_WETH = "0x4200000000000000000000000000000000000006";
     const RH_SWAP_ROUTER = "0x2626664c2603336E57B271c5C0b26F421741e481";
 
     const defaultData = {
-      cfg: {
-        mode: "auto_live",
-        chain: "robinhood",
-        tradeEth: 0.000012,
-        tradeSol: 0.0005,
-        sl: 6,
-        trail: 12,
-        intervalSec: 7,
-        initBal: 0.13,
-        gemini: ""
-      },
-      simCash: 0.13,
-      open: [],
-      closed: [],
-      debates: [],
-      scannedList: [],
-      equityCurve: [0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13],
+      cfg: { mode: "auto_live", chain: "robinhood", tradeEth: 0.000005, maxPos: 15, sl: 6, trail: 12, intervalSec: 6, initBal: 0.13 },
+      simCash: 0.13, open: [], closed: [], debates: [], scannedList: [], equityCurve: [0.13, 0.13, 0.13, 0.13],
       stats: { batch: 0, rhPairs: 0, solPairs: 0, scanned: 0, sniperHits: 0, killed: 0, vetoed: 0, passed: 0, lastQuant: 0 }
     };
 
     let state = JSON.parse(localStorage.getItem(DB_KEY)) || structuredClone(defaultData);
     let burner = null;
     let liveBalances = { eth: 0, ethUsd: 0, ethPrice: 3200 };
-    let running = false;
-    let busy = false;
-    let loopId = null;
+    let running = false, busy = false, loopId = null;
     let activeAgentSet = new Set();
     const seen = new Map();
 
-    // ==========================================
-    // 16 AJAN KARTLARINI DOM'A BAS
-    // ==========================================
     function build16AgentCards() {
-      const box = document.getElementById("agents16Container");
-      box.innerHTML = AGENTS_16.map(a => `
+      document.getElementById("agents16Container").innerHTML = AGENTS_16.map(a => `
         <div class="agent-card" id="ag-${a.id}" style="--ac:${a.color};">
-          <div class="ag-top">
-            <div class="ag-badge">${a.code}</div>
-            <span class="ag-layer mono">${a.layer}</span>
-          </div>
+          <div class="ag-top"><div class="ag-badge">${a.code}</div><span class="ag-layer mono">${a.layer}</span></div>
           <div class="ag-name display">${a.name}</div>
           <div class="ag-desc">${a.desc}</div>
-          <div class="ag-metric mono">
-            <span id="ag-status-${a.id}">Hazır</span>
-            <span id="ag-val-${a.id}">●</span>
-          </div>
-        </div>
-      `).join("");
+          <div class="ag-metric mono"><span id="ag-status-${a.id}">Hazır</span><span id="ag-val-${a.id}">●</span></div>
+        </div>`).join("");
     }
 
-    function pulseAgents(ids, statusTxt = "Analiz...") {
+    function pulseAgents(ids, statusTxt = "Aktif...") {
       document.querySelectorAll(".agent-card").forEach(c => c.classList.remove("active-pulse"));
       activeAgentSet = new Set(ids);
       ids.forEach(id => {
@@ -832,242 +389,13 @@
       });
     }
 
-    // ==========================================
-    // 60 FPS ANİMASYONLU NÖRAL AĞ GRAFİĞİ
-    // ==========================================
-    const neuralParticles = Array.from({ length: 24 }, (_, i) => ({
-      from: i % 16,
-      to: (i * 5 + 3) % 16,
-      progress: Math.random(),
-      speed: 0.008 + Math.random() * 0.012
-    }));
-
-    function startNeuralAnimation() {
-      const canvas = document.getElementById("neuralCanvas");
-      const ctx = canvas.getContext("2d");
-
-      function frame() {
-        const dpr = window.devicePixelRatio || 1;
-        const rect = canvas.getBoundingClientRect();
-        if (rect.width > 0) {
-          if (canvas.width !== Math.floor(rect.width * dpr)) {
-            canvas.width = Math.floor(rect.width * dpr);
-            canvas.height = Math.floor(rect.height * dpr);
-          }
-          ctx.save();
-          ctx.scale(dpr, dpr);
-          const W = rect.width;
-          const H = rect.height;
-          ctx.clearRect(0, 0, W, H);
-
-          // 4 katmanlı x 4 düğüm koordinatları (16 ajan)
-          const nodes = AGENTS_16.map((ag, idx) => {
-            const col = Math.floor(idx / 4);
-            const row = idx % 4;
-            return {
-              x: (W * 0.12) + col * ((W * 0.76) / 3),
-              y: (H * 0.18) + row * ((H * 0.64) / 3),
-              color: ag.color,
-              code: ag.code,
-              active: activeAgentSet.has(ag.id)
-            };
-          });
-
-          // Bağlantı çizgileri
-          ctx.lineWidth = 1;
-          for (let i = 0; i < nodes.length; i++) {
-            for (let j = i + 1; j < nodes.length; j++) {
-              if (Math.abs(Math.floor(i / 4) - Math.floor(j / 4)) === 1) {
-                ctx.strokeStyle = (nodes[i].active || nodes[j].active)
-                  ? "rgba(204, 255, 0, 0.24)"
-                  : "rgba(148, 163, 184, 0.07)";
-                ctx.beginPath();
-                ctx.moveTo(nodes[i].x, nodes[i].y);
-                ctx.lineTo(nodes[j].x, nodes[j].y);
-                ctx.stroke();
-              }
-            }
-          }
-
-          // Akan veri paketleri (parlayan noktalar)
-          neuralParticles.forEach(p => {
-            p.progress += running ? p.speed * 1.8 : p.speed * 0.5;
-            if (p.progress >= 1) {
-              p.progress = 0;
-              p.from = Math.floor(Math.random() * 12);
-              p.to = Math.min(15, p.from + 4 + Math.floor(Math.random() * 3));
-            }
-            const a = nodes[p.from];
-            const b = nodes[p.to];
-            const px = a.x + (b.x - a.x) * p.progress;
-            const py = a.y + (b.y - a.y) * p.progress;
-
-            ctx.fillStyle = running ? "#ccff00" : "#10b981";
-            ctx.beginPath();
-            ctx.arc(px, py, running ? 2.6 : 1.8, 0, Math.PI * 2);
-            ctx.fill();
-          });
-
-          // 16 Ajan Düğümleri
-          const t = Date.now() * 0.004;
-          nodes.forEach((n, idx) => {
-            const pulseR = n.active ? 11 + Math.sin(t + idx) * 2.5 : 8.5;
-            if (n.active) {
-              ctx.fillStyle = "rgba(204, 255, 0, 0.2)";
-              ctx.beginPath();
-              ctx.arc(n.x, n.y, pulseR + 5, 0, Math.PI * 2);
-              ctx.fill();
-            }
-            ctx.fillStyle = "#090d12";
-            ctx.strokeStyle = n.color;
-            ctx.lineWidth = n.active ? 2.4 : 1.5;
-            ctx.beginPath();
-            ctx.arc(n.x, n.y, pulseR, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.fillStyle = "#f8fafc";
-            ctx.font = "700 8px JetBrains Mono";
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-            ctx.fillText(n.code, n.x, n.y);
-          });
-
-          ctx.restore();
-        }
-        requestAnimationFrame(frame);
-      }
-      requestAnimationFrame(frame);
-    }
-
-    // ==========================================
-    // 60 FPS ANİMASYONLU CANLI BAKİYE GRAFİĞİ
-    // ==========================================
-    function startEquityChartAnimation() {
-      const canvas = document.getElementById("liveEquityCanvas");
-      const ctx = canvas.getContext("2d");
-
-      function draw() {
-        const dpr = window.devicePixelRatio || 1;
-        const rect = canvas.getBoundingClientRect();
-        if (rect.width > 0) {
-          if (canvas.width !== Math.floor(rect.width * dpr)) {
-            canvas.width = Math.floor(rect.width * dpr);
-            canvas.height = Math.floor(rect.height * dpr);
-          }
-          ctx.save();
-          ctx.scale(dpr, dpr);
-          const W = rect.width;
-          const H = rect.height;
-          ctx.clearRect(0, 0, W, H);
-
-          // Yatay ızgara çizgileri
-          ctx.strokeStyle = "rgba(255, 255, 255, 0.05)";
-          ctx.lineWidth = 1;
-          for (let g = 1; g <= 3; g++) {
-            const gy = (H / 4) * g;
-            ctx.beginPath();
-            ctx.moveTo(0, gy);
-            ctx.lineTo(W, gy);
-            ctx.stroke();
-          }
-
-          const raw = state.equityCurve && state.equityCurve.length >= 2
-            ? state.equityCurve
-            : [0.13, 0.13, 0.13, 0.13];
-
-          // Canlı sismik mikro dalgalanma efekti
-          const wave = Math.sin(Date.now() * 0.004) * 0.00015;
-          const pts = raw.map((v, i) => i === raw.length - 1 ? Math.max(0, v + wave) : v);
-
-          const minV = Math.min(...pts) * 0.992;
-          const maxV = Math.max(...pts) * 1.008;
-          const span = Math.max(0.001, maxV - minV);
-
-          const coords = pts.map((v, i) => ({
-            x: 12 + (i / (pts.length - 1)) * (W - 28),
-            y: 18 + (H - 36) - ((v - minV) / span) * (H - 36)
-          }));
-
-          const isUp = pts[pts.length - 1] >= pts[0];
-          const strokeCol = isUp ? "#ccff00" : "#ef4444";
-
-          // Neon alt gradyan dolgu
-          const grad = ctx.createLinearGradient(0, 0, 0, H);
-          grad.addColorStop(0, isUp ? "rgba(204, 255, 0, 0.28)" : "rgba(239, 68, 68, 0.28)");
-          grad.addColorStop(1, "rgba(3, 5, 7, 0.0)");
-
-          ctx.beginPath();
-          ctx.moveTo(coords[0].x, H);
-          coords.forEach((c, i) => {
-            if (i === 0) ctx.lineTo(c.x, c.y);
-            else {
-              const prev = coords[i - 1];
-              const cx = (prev.x + c.x) / 2;
-              ctx.quadraticCurveTo(prev.x, prev.y, cx, (prev.y + c.y) / 2);
-              if (i === coords.length - 1) ctx.lineTo(c.x, c.y);
-            }
-          });
-          ctx.lineTo(coords[coords.length - 1].x, H);
-          ctx.closePath();
-          ctx.fillStyle = grad;
-          ctx.fill();
-
-          // Parlayan ana çizgi
-          ctx.strokeStyle = strokeCol;
-          ctx.lineWidth = 2.6;
-          ctx.shadowColor = strokeCol;
-          ctx.shadowBlur = 12;
-          ctx.beginPath();
-          coords.forEach((c, i) => {
-            if (i === 0) ctx.moveTo(c.x, c.y);
-            else {
-              const prev = coords[i - 1];
-              const cx = (prev.x + c.x) / 2;
-              ctx.quadraticCurveTo(prev.x, prev.y, cx, (prev.y + c.y) / 2);
-              if (i === coords.length - 1) ctx.lineTo(c.x, c.y);
-            }
-          });
-          ctx.stroke();
-          ctx.shadowBlur = 0;
-
-          // Son noktada nabız atan canlı işaretçi
-          const last = coords[coords.length - 1];
-          const rPulse = 5 + Math.sin(Date.now() * 0.008) * 3;
-          ctx.fillStyle = isUp ? "rgba(204, 255, 0, 0.25)" : "rgba(239, 68, 68, 0.25)";
-          ctx.beginPath();
-          ctx.arc(last.x, last.y, rPulse + 4, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = strokeCol;
-          ctx.beginPath();
-          ctx.arc(last.x, last.y, 4, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.restore();
-        }
-        requestAnimationFrame(draw);
-      }
-      requestAnimationFrame(draw);
-    }
-
-    // ==========================================
-    // İMZASIZ BURNER CÜZDAN & OTONOM SWAP MOTORU
-    // ==========================================
     function initBurner(forceNew = false) {
       let saved = null;
-      if (!forceNew) {
-        try { saved = JSON.parse(localStorage.getItem(WALLET_KEY)); } catch {}
-      }
+      if (!forceNew) { try { saved = JSON.parse(localStorage.getItem(WALLET_KEY)); } catch {} }
       if (!saved || !saved.evmPriv) {
         const w = ethers.Wallet.createRandom();
         const kp = solanaWeb3.Keypair.generate();
-        saved = {
-          evmPriv: w.privateKey,
-          evmAddr: w.address,
-          solSecret: JSON.stringify(Array.from(kp.secretKey)),
-          solAddr: kp.publicKey.toString()
-        };
+        saved = { evmPriv: w.privateKey, evmAddr: w.address, solSecret: JSON.stringify(Array.from(kp.secretKey)), solAddr: kp.publicKey.toString() };
         localStorage.setItem(WALLET_KEY, JSON.stringify(saved));
       }
       burner = saved;
@@ -1078,7 +406,7 @@
     window.copyAddr = function() {
       if (!burner) return;
       navigator.clipboard.writeText(burner.evmAddr);
-      showToast("📋 RH Cüzdan adresi kopyalandı! $0.13 RH ETH gönderebilirsin.");
+      showToast("📋 RH Cüzdan adresi kopyalandı!");
     };
 
     window.refreshBalances = async function() {
@@ -1086,103 +414,80 @@
       try {
         const pRes = await fetch("https://api.dexscreener.com/latest/dex/tokens/0x4200000000000000000000000000000000000006").then(r => r.json()).catch(() => null);
         if (pRes?.pairs?.[0]?.priceUsd) liveBalances.ethPrice = Number(pRes.pairs[0].priceUsd);
-
         const provider = new ethers.JsonRpcProvider(RH_RPC);
         const balWei = await provider.getBalance(burner.evmAddr);
         liveBalances.eth = Number(ethers.formatEther(balWei));
         liveBalances.ethUsd = liveBalances.eth * liveBalances.ethPrice;
-
         document.getElementById("liveRhUsdBadge").innerText = `RH: $${liveBalances.ethUsd.toFixed(4)} (${liveBalances.eth.toFixed(6)} ETH)`;
         render();
       } catch {}
     };
 
-    async function executeZeroPopupSwap(chain, tokenAddress, symbol) {
-      if (chain === "robinhood") {
+    document.getElementById("btnWithdrawAll").addEventListener("click", async () => {
+      const toAddr = document.getElementById("inWithdrawTo").value.trim();
+      if (!ethers.isAddress(toAddr)) return showToast("❌ Geçerli bir 0x alıcı adresi girin!");
+      try {
+        showToast("⏳ Transfer hazırlanıyor...");
         const provider = new ethers.JsonRpcProvider(RH_RPC);
         const wallet = new ethers.Wallet(burner.evmPriv, provider);
         const balWei = await provider.getBalance(wallet.address);
-        const ethVal = Number(ethers.formatEther(balWei));
-        const usdVal = ethVal * liveBalances.ethPrice;
+        const feeData = await provider.getFeeData();
+        const gasPrice = feeData.maxFeePerGas || feeData.gasPrice || ethers.parseUnits("0.05", "gwei");
+        const gasCost = gasPrice * 21000n;
+        if (balWei <= gasCost) return showToast("⚠️ Bakiye gas ücretinden düşük!");
 
-        if (usdVal < 0.02) {
-          logEvent("GAS-OPT", `Otonom cüzdan bakiyesi $${usdVal.toFixed(4)}. İşlem için ${burner.evmAddr.slice(0, 8)}... adresine RH ETH gönderin.`);
-          return null;
-        }
-
-        const spendEth = Math.min(state.cfg.tradeEth, ethVal * 0.45);
-        const valueWei = ethers.parseEther(spendEth.toFixed(8));
-
-        try {
-          const iface = new ethers.Interface([
-            "function exactInputSingle((address tokenIn, address tokenOut, uint24 fee, address recipient, uint256 amountIn, uint256 amountOutMinimum, uint160 sqrtPriceLimitX96)) external payable returns (uint256 amountOut)"
-          ]);
-          const data = iface.encodeFunctionData("exactInputSingle", [{
-            tokenIn: RH_WETH,
-            tokenOut: tokenAddress,
-            fee: 3000,
-            recipient: wallet.address,
-            amountIn: valueWei,
-            amountOutMinimum: 0n,
-            sqrtPriceLimitX96: 0n
-          }]);
-
-          const feeData = await provider.getFeeData();
-          const tx = await wallet.sendTransaction({
-            to: RH_SWAP_ROUTER,
-            data,
-            value: valueWei,
-            gasLimit: 260000n,
-            maxFeePerGas: feeData.maxFeePerGas || ethers.parseUnits("0.05", "gwei"),
-            maxPriorityFeePerGas: feeData.maxPriorityFeePerGas || ethers.parseUnits("0.01", "gwei")
-          });
-
-          logEvent("AUTO-TX", `İMZASIZ ALIM <b>$${symbol}</b> ($${(spendEth * liveBalances.ethPrice).toFixed(4)}) → <a href="https://robinhoodchain.blockscout.com/tx/${tx.hash}" target="_blank" style="color:var(--lime);">TX ↗</a>`);
-          showToast(`⚡ OTONOM ALINDI: $${symbol}`);
-          refreshBalances();
-          return { hash: tx.hash, investedUsd: spendEth * liveBalances.ethPrice };
-        } catch (err) {
-          logEvent("GAS-OPT", `Router havuz kontrolü (${symbol}): ${err.shortMessage || err.message}`);
-          return null;
-        }
+        const sendVal = balWei - gasCost;
+        const tx = await wallet.sendTransaction({ to: toAddr, value: sendVal, gasLimit: 21000n, maxFeePerGas: gasPrice, maxPriorityFeePerGas: gasPrice });
+        logEvent("AUTO-TX", `ÇEKİM GÖNDERİLDİ (${ethers.formatEther(sendVal)} ETH) → <a href="https://robinhoodchain.blockscout.com/tx/${tx.hash}" target="_blank" style="color:var(--lime);">TX ↗</a>`);
+        showToast("✅ Tüm bakiye cüzdanına gönderildi!");
+        setTimeout(refreshBalances, 3000);
+      } catch (err) {
+        showToast("❌ Çekim hatası: " + (err.shortMessage || err.message));
       }
-      return null;
-    }
+    });
+
+    document.getElementById("btnToggleKeys").addEventListener("click", () => {
+      const inp = document.getElementById("inEvmPrivKey");
+      inp.type = inp.type === "password" ? "text" : "password";
+    });
+
+    document.getElementById("btnCopyPrivKey").addEventListener("click", () => {
+      navigator.clipboard.writeText(burner.evmPriv);
+      showToast("🔑 Private Key kopyalandı!");
+    });
+
+    document.getElementById("btnNewBurner").addEventListener("click", () => {
+      if (!confirm("Mevcut cüzdan bakiyeni çekmediysen erişimini kaybedersin. Yeni cüzdan üretilsin mi?")) return;
+      initBurner(true);
+      refreshBalances();
+    });
 
     function showToast(msg) {
       const el = document.getElementById("toast");
       el.innerText = msg;
       el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 3000);
+      setTimeout(() => el.classList.remove("show"), 3200);
     }
 
-    function save() {
-      localStorage.setItem(DB_KEY, JSON.stringify(state));
-      render();
-    }
+    function save() { localStorage.setItem(DB_KEY, JSON.stringify(state)); render(); }
 
     function logEvent(tag, msg) {
       const feed = document.getElementById("logFeed");
       const time = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
       const row = document.createElement("div");
       row.className = "row-item";
-      let col = "#10b981";
-      if (tag === "VETO" || tag === "FILTER") col = "#ef4444";
-      if (tag === "AUTO-TX" || tag === "ROBINHOOD") col = "#ccff00";
-      if (tag === "GAS-OPT") col = "#f59e0b";
+      let col = tag === "AUTO-TX" ? "#ccff00" : tag === "GAS-OPT" ? "#f59e0b" : tag === "FILTER" ? "#ef4444" : "#10b981";
       row.innerHTML = `<div><span style="color:var(--muted)">${time}</span> <b style="color:${col}">[${tag}]</b> ${msg}</div>`;
       feed.prepend(row);
-      if (feed.children.length > 90) feed.removeChild(feed.lastChild);
+      if (feed.children.length > 120) feed.removeChild(feed.lastChild);
     }
 
-    // SEKMELER & BUTONLAR
     document.querySelectorAll("[data-mode]").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll("[data-mode]").forEach(b => b.classList.remove("active", "lime"));
         btn.classList.add("active", "lime");
         state.cfg.mode = btn.dataset.mode;
         save();
-        showToast(state.cfg.mode === "auto_live" ? "⚡ İMZASIZ OTONOM MOD AKTİF" : "🧪 $0.13 Simülasyon Modu");
       });
     });
 
@@ -1193,7 +498,6 @@
         state.cfg.chain = btn.dataset.chain;
         seen.clear();
         save();
-        if (running) scanCycle();
       });
     });
 
@@ -1206,49 +510,22 @@
       });
     });
 
-    document.getElementById("btnToggleKeys").addEventListener("click", () => {
-      const inp = document.getElementById("inEvmPrivKey");
-      inp.type = inp.type === "password" ? "text" : "password";
-    });
-
-    document.getElementById("btnImportKeys").addEventListener("click", () => {
-      try {
-        const w = new ethers.Wallet(document.getElementById("inEvmPrivKey").value.trim());
-        burner.evmPriv = w.privateKey;
-        burner.evmAddr = w.address;
-        localStorage.setItem(WALLET_KEY, JSON.stringify(burner));
-        initBurner(false);
-        refreshBalances();
-        showToast("✅ Özel cüzdan anahtarı yüklendi!");
-      } catch {
-        showToast("❌ Geçersiz Private Key");
-      }
-    });
-
-    document.getElementById("btnNewBurner").addEventListener("click", () => {
-      initBurner(true);
-      refreshBalances();
-      showToast("🔄 Yeni otonom cüzdan üretildi!");
-    });
-
     function syncInputs() {
       document.getElementById("inTradeEth").value = state.cfg.tradeEth;
-      document.getElementById("inTradeSol").value = state.cfg.tradeSol;
+      document.getElementById("inMaxPos").value = state.cfg.maxPos || 15;
       document.getElementById("inSl").value = state.cfg.sl;
       document.getElementById("inTrail").value = state.cfg.trail;
       document.getElementById("inInterval").value = state.cfg.intervalSec;
       document.getElementById("inInitBal").value = state.cfg.initBal;
-      document.getElementById("inGemini").value = state.cfg.gemini || "";
     }
 
     document.getElementById("btnSaveSettings").addEventListener("click", () => {
-      state.cfg.tradeEth = Number(document.getElementById("inTradeEth").value) || 0.000012;
-      state.cfg.tradeSol = Number(document.getElementById("inTradeSol").value) || 0.0005;
+      state.cfg.tradeEth = Number(document.getElementById("inTradeEth").value) || 0.000005;
+      state.cfg.maxPos = Math.max(1, Number(document.getElementById("inMaxPos").value) || 15);
       state.cfg.sl = Number(document.getElementById("inSl").value) || 6;
       state.cfg.trail = Number(document.getElementById("inTrail").value) || 12;
-      state.cfg.intervalSec = Math.max(4, Number(document.getElementById("inInterval").value) || 7);
+      state.cfg.intervalSec = Math.max(4, Number(document.getElementById("inInterval").value) || 6);
       state.cfg.initBal = Number(document.getElementById("inInitBal").value) || 0.13;
-      state.cfg.gemini = (document.getElementById("inGemini").value || "").replace(/[^a-zA-Z0-9_\-]/g, "");
       save();
       showToast("✅ Ayarlar kaydedildi!");
     });
@@ -1256,118 +533,81 @@
     document.getElementById("btnReset").addEventListener("click", () => {
       const keep = { ...state.cfg };
       state = structuredClone(defaultData);
-      state.cfg = keep;
-      state.simCash = keep.initBal;
-      state.equityCurve = [keep.initBal, keep.initBal, keep.initBal, keep.initBal];
-      seen.clear();
-      save();
-      showToast("🔄 Sıfırlandı ($" + keep.initBal + ")");
+      state.cfg = keep; state.simCash = keep.initBal;
+      seen.clear(); save();
     });
 
-    document.getElementById("btnClearLog").addEventListener("click", () => {
-      document.getElementById("logFeed").innerHTML = "";
-    });
-
-    document.getElementById("btnExport").addEventListener("click", () => {
-      if (!state.closed.length) return showToast("⚠️ Kapanmış işlem yok");
-      const rows = [["Saat", "Ag", "Token", "Giris", "Cikis", "Yatirilan", "Net Kar", "Neden"],
-        ...state.closed.map(c => [c.time, c.chain, c.symbol, c.entry, c.exit, c.invested.toFixed(4), c.pnl.toFixed(4), c.reason])];
-      const csv = "\uFEFF" + rows.map(r => r.join(";")).join("\n");
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-      a.download = "grok_16agents_pnl.csv";
-      a.click();
-    });
+    document.getElementById("btnClearLog").addEventListener("click", () => { document.getElementById("logFeed").innerHTML = ""; });
 
     // ==========================================
-    // HAVUZ TARAYICI & 16 AJAN OYLAMA MOTORU
+    // İMZASIZ ZİNCİR ÜSTÜ ALIM VE OTOMATİK SATIŞ
     // ==========================================
-    async function fetchAllPools() {
-      pulseAgents(["scout", "sniper", "whale", "mempool"], "Taranıyor");
-      const selectedChain = state.cfg.chain || "robinhood";
+    async function executeZeroPopupSwap(chain, tokenAddress, symbol) {
+      if (chain !== "robinhood") return null;
+      const provider = new ethers.JsonRpcProvider(RH_RPC);
+      const wallet = new ethers.Wallet(burner.evmPriv, provider);
+      const balWei = await provider.getBalance(wallet.address);
+      const ethVal = Number(ethers.formatEther(balWei));
+      const usdVal = ethVal * liveBalances.ethPrice;
 
-      const rhQueries = ["robinhood", "WETH", "USDC", "4663", "HOOD", "PONS", "NOXA", "ODYSSEY", "OBS", "PEPE", "DOGE", "MEME", "AI", "CAT", "DOG"];
-      const solQueries = ["SOL", "PUMP", "RAY", "JUP", "BONK", "WIF", "PEPE", "MEME", "AI"];
-      const queries = selectedChain === "robinhood" ? rhQueries : selectedChain === "solana" ? solQueries : [...new Set([...rhQueries, ...solQueries])];
-
-      const urls = [
-        "https://api.dexscreener.com/token-boosts/latest/v1",
-        "https://api.dexscreener.com/token-profiles/latest/v1",
-        ...queries.map(q => `https://api.dexscreener.com/latest/dex/search?q=${encodeURIComponent(q)}`)
-      ];
-
-      const responses = await Promise.all(urls.map(u => fetch(u).then(r => r.json()).catch(() => null)));
-      const pairMap = new Map();
-
-      responses.forEach(res => {
-        if (!res || !Array.isArray(res.pairs)) return;
-        res.pairs.forEach(p => {
-          const cid = p.chainId;
-          if (cid !== "robinhood" && cid !== "solana") return;
-          if (selectedChain !== "all" && cid !== selectedChain) return;
-          const addr = p.baseToken?.address;
-          if (!addr) return;
-          const key = `${cid}:${addr.toLowerCase()}`;
-          const liq = Number(p.liquidity?.usd || 0);
-          if (!pairMap.has(key) || liq > Number(pairMap.get(key).liquidity?.usd || 0)) {
-            pairMap.set(key, p);
-          }
-        });
-      });
-
-      const ignore = new Set(["so11111111111111111111111111111111111111112", "0x4200000000000000000000000000000000000006"]);
-      const all = [...pairMap.values()].filter(p => !ignore.has(p.baseToken.address.toLowerCase()));
-
-      state.stats.rhPairs = all.filter(p => p.chainId === "robinhood").length;
-      state.stats.solPairs = all.filter(p => p.chainId === "solana").length;
-      state.stats.sniperHits = all.filter(p => (Date.now() - (p.pairCreatedAt || 0)) < 86400000).length;
-
-      state.scannedList = all
-        .sort((a, b) => (b.pairCreatedAt || 0) - (a.pairCreatedAt || 0) || Number(b.volume?.h24 || 0) - Number(a.volume?.h24 || 0))
-        .slice(0, 150)
-        .map(p => ({
-          chain: p.chainId,
-          symbol: p.baseToken.symbol,
-          address: p.baseToken.address,
-          price: Number(p.priceUsd || 0),
-          liq: Number(p.liquidity?.usd || 0),
-          vol24: Number(p.volume?.h24 || 0)
-        }));
-
-      // Kayan ticker'ı canlı coinlerle güncelle
-      if (state.scannedList.length >= 4) {
-        const items = state.scannedList.slice(0, 8).map(t =>
-          `<span>${t.chain === "robinhood" ? "🪶" : "◎"} <b>$${t.symbol}</b> $${t.price < 0.01 ? t.price.toFixed(6) : t.price.toFixed(3)}</span>`
-        ).join("<span>•</span>");
-        document.getElementById("liveTicker").innerHTML = items + "<span>•</span>" + items;
+      if (usdVal < 0.01) {
+        logEvent("GAS-OPT", `Otonom cüzdan bakiyesi $${usdVal.toFixed(4)}. Yeni alım için bakiye bekleniyor.`);
+        return null;
       }
 
-      return all;
+      const spendEth = Math.min(state.cfg.tradeEth, ethVal * 0.4);
+      const valueWei = ethers.parseEther(spendEth.toFixed(8));
+      try {
+        const iface = new ethers.Interface(["function exactInputSingle((address tokenIn, address tokenOut, uint24 fee, address recipient, uint256 amountIn, uint256 amountOutMinimum, uint160 sqrtPriceLimitX96)) external payable returns (uint256 amountOut)"]);
+        const data = iface.encodeFunctionData("exactInputSingle", [{
+          tokenIn: RH_WETH, tokenOut: tokenAddress, fee: 3000, recipient: wallet.address,
+          amountIn: valueWei, amountOutMinimum: 0n, sqrtPriceLimitX96: 0n
+        }]);
+        const feeData = await provider.getFeeData();
+        const tx = await wallet.sendTransaction({
+          to: RH_SWAP_ROUTER, data, value: valueWei, gasLimit: 260000n,
+          maxFeePerGas: feeData.maxFeePerGas || ethers.parseUnits("0.05", "gwei"),
+          maxPriorityFeePerGas: feeData.maxPriorityFeePerGas || ethers.parseUnits("0.01", "gwei")
+        });
+        logEvent("AUTO-TX", `İMZASIZ ALIM <b>$${symbol}</b> ($${(spendEth * liveBalances.ethPrice).toFixed(4)}) → <a href="https://robinhoodchain.blockscout.com/tx/${tx.hash}" target="_blank" style="color:var(--lime);">TX ↗</a>`);
+        refreshBalances();
+        return { hash: tx.hash, investedUsd: spendEth * liveBalances.ethPrice };
+      } catch (err) {
+        logEvent("GAS-OPT", `Router havuz uyarısı (${symbol}): ${err.shortMessage || err.message}`);
+        return null;
+      }
     }
 
-    async function consult16Agents(pair, forceTop = false) {
-      pulseAgents(["rugshield", "liqguard", "gasopt", "filter", "quant", "momentum", "sentiment", "orderflow", "bear", "analyst", "risk", "chief"], "Oyluyor");
+    async function executeZeroPopupSell(chain, tokenAddress, symbol) {
+      if (chain !== "robinhood") return;
+      try {
+        const provider = new ethers.JsonRpcProvider(RH_RPC);
+        const wallet = new ethers.Wallet(burner.evmPriv, provider);
+        const erc20 = new ethers.Contract(tokenAddress, [
+          "function balanceOf(address) view returns (uint256)",
+          "function approve(address, uint256) returns (bool)"
+        ], wallet);
 
-      const sym = pair.baseToken.symbol;
-      const cid = pair.chainId;
-      const liq = Number(pair.liquidity?.usd || 0);
-      const vol = Number(pair.volume?.h24 || 0);
-      const buys = pair.txns?.h24?.buys || 5;
-      const sells = pair.txns?.h24?.sells || 5;
-      const ratio = buys / Math.max(1, sells);
+        const tokenBal = await erc20.balanceOf(wallet.address);
+        if (tokenBal <= 0n) return;
 
-      const quantScore = Math.min(99, Math.round((ratio * 34) + (Math.min(vol, 50000) / 900)));
-      state.stats.lastQuant = quantScore;
+        const appTx = await erc20.approve(RH_SWAP_ROUTER, tokenBal);
+        await appTx.wait();
 
-      const approved = forceTop || (ratio >= 0.90 && quantScore >= 40);
-      return {
-        approved,
-        votes: approved ? `${12 + (quantScore % 5)}/16 EVET` : `${6 + (quantScore % 4)}/16 EVET`,
-        summary: `[RUG-SHIELD & LIQ-GUARD] Liq $${Math.round(liq).toLocaleString()} onaylı • [QUANT & ORDERFLOW] İvme ${quantScore}/100 (${ratio.toFixed(2)}x Alım/Satım) • [GAS-OPT] L2 Gas ~$0.0001.`,
-        chief: approved ? `EXECUTE: 16 ajan konsensüsü ile $${sym} için imzasız alım onaylandı.` : `VETO: BEAR & RISK ajanları yetersiz ivme (${quantScore}/100) nedeniyle reddetti.`
-      };
+        const iface = new ethers.Interface(["function exactInputSingle((address tokenIn, address tokenOut, uint24 fee, address recipient, uint256 amountIn, uint256 amountOutMinimum, uint160 sqrtPriceLimitX96)) external returns (uint256 amountOut)"]);
+        const data = iface.encodeFunctionData("exactInputSingle", [{
+          tokenIn: tokenAddress, tokenOut: RH_WETH, fee: 3000, recipient: wallet.address,
+          amountIn: tokenBal, amountOutMinimum: 0n, sqrtPriceLimitX96: 0n
+        }]);
+        const tx = await wallet.sendTransaction({ to: RH_SWAP_ROUTER, data, gasLimit: 280000n });
+        logEvent("AUTO-TX", `İMZASIZ OTO-SATIŞ <b>$${symbol}</b> → <a href="https://robinhoodchain.blockscout.com/tx/${tx.hash}" target="_blank" style="color:var(--emerald);">TX ↗</a>`);
+        refreshBalances();
+      } catch {}
     }
 
+    // ==========================================
+    // AÇIK POZİSYON FİYAT & OTO-SATIŞ TAKİBİ
+    // ==========================================
     async function updatePositions() {
       if (!state.open.length) return;
       for (let i = state.open.length - 1; i >= 0; i--) {
@@ -1387,16 +627,19 @@
           const dropPeak = ((pos.peak - cur) / pos.peak) * 100;
 
           if (pnlPct <= -state.cfg.sl) {
-            closePosition(i, cur, `Stop-Loss (-%${state.cfg.sl})`);
+            await closePosition(i, cur, `Stop-Loss (-%${state.cfg.sl})`);
           } else if (peakPct >= state.cfg.trail && dropPeak >= 3) {
-            closePosition(i, cur, `Trailing Kâr Al (+%${pnlPct.toFixed(1)})`);
+            await closePosition(i, cur, `Trailing Kâr Al (+%${pnlPct.toFixed(1)})`);
           }
         } catch {}
       }
     }
 
-    window.closePosition = function(idx, exitPrice, reason) {
+    window.closePosition = async function(idx, exitPrice, reason) {
       const pos = state.open.splice(idx, 1)[0];
+      if (!pos) return;
+      if (pos.isLive) await executeZeroPopupSell(pos.chain, pos.address, pos.symbol);
+
       const pct = (exitPrice - pos.entry) / pos.entry;
       const outUsd = pos.invested * (1 + pct);
       const netPnl = outUsd - pos.invested;
@@ -1404,46 +647,11 @@
 
       state.closed.unshift({
         time: new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
-        chain: pos.chain,
-        symbol: pos.symbol,
-        entry: pos.entry,
-        exit: exitPrice,
-        invested: pos.invested,
-        pnl: netPnl,
-        pct: pct * 100,
-        reason
+        chain: pos.chain, symbol: pos.symbol, entry: pos.entry, exit: exitPrice,
+        invested: pos.invested, pnl: netPnl, pct: pct * 100, reason
       });
       pushCurvePoint();
       logEvent("RISK", `KAPATILDI <b>$${pos.symbol}</b> → ${netPnl >= 0 ? "+" : ""}$${netPnl.toFixed(4)} (${reason})`);
-      save();
-    };
-
-    window.manualQuickBuy = async function(idx) {
-      const t = state.scannedList[idx];
-      if (!t || t.price <= 0) return;
-
-      if (state.cfg.mode === "auto_live") {
-        const res = await executeZeroPopupSwap(t.chain, t.address, t.symbol);
-        if (res) {
-          state.open.push({
-            isLive: true, chain: t.chain, symbol: t.symbol, address: t.address,
-            entry: t.price, current: t.price, peak: t.price, invested: res.investedUsd
-          });
-          save();
-        }
-        return;
-      }
-
-      if (state.simCash < 0.02) return showToast("⚠️ Simülasyon bakiyesi yetersiz");
-      const invest = Math.min(state.simCash, 0.04);
-      state.simCash -= invest;
-      state.stats.passed++;
-      state.open.push({
-        isLive: false, chain: t.chain, symbol: t.symbol, address: t.address,
-        entry: t.price, current: t.price, peak: t.price, invested: invest
-      });
-      pushCurvePoint();
-      logEvent("AUTO-TX", `SİMÜLASYON ALIM <b>$${t.symbol}</b> ($${invest.toFixed(4)})`);
       save();
     };
 
@@ -1456,10 +664,51 @@
       if (state.equityCurve.length > 40) state.equityCurve.shift();
     }
 
+    // ==========================================
+    // TÜM POTANSİYEL COİNLERİ YAKALAYIP İŞLEM AÇAN MOTOR
+    // ==========================================
+    async function fetchAllPools() {
+      pulseAgents(["scout", "sniper", "whale", "mempool"], "Taranıyor");
+      const selectedChain = state.cfg.chain || "robinhood";
+      const rhQueries = ["robinhood", "WETH", "USDC", "4663", "HOOD", "PONS", "NOXA", "ODYSSEY", "OBS", "PEPE", "DOGE", "MEME", "AI", "CAT"];
+      const solQueries = ["SOL", "PUMP", "RAY", "JUP", "BONK", "WIF", "PEPE", "MEME", "AI"];
+      const queries = selectedChain === "robinhood" ? rhQueries : selectedChain === "solana" ? solQueries : [...new Set([...rhQueries, ...solQueries])];
+
+      const urls = ["https://api.dexscreener.com/token-boosts/latest/v1", ...queries.map(q => `https://api.dexscreener.com/latest/dex/search?q=${encodeURIComponent(q)}`)];
+      const responses = await Promise.all(urls.map(u => fetch(u).then(r => r.json()).catch(() => null)));
+      const pairMap = new Map();
+
+      responses.forEach(res => {
+        if (!res || !Array.isArray(res.pairs)) return;
+        res.pairs.forEach(p => {
+          const cid = p.chainId;
+          if (cid !== "robinhood" && cid !== "solana") return;
+          if (selectedChain !== "all" && cid !== selectedChain) return;
+          const addr = p.baseToken?.address;
+          if (!addr) return;
+          const key = `${cid}:${addr.toLowerCase()}`;
+          if (!pairMap.has(key) || Number(p.liquidity?.usd || 0) > Number(pairMap.get(key).liquidity?.usd || 0)) {
+            pairMap.set(key, p);
+          }
+        });
+      });
+
+      const ignore = new Set(["so11111111111111111111111111111111111111112", "0x4200000000000000000000000000000000000006"]);
+      const all = [...pairMap.values()].filter(p => !ignore.has(p.baseToken.address.toLowerCase()));
+
+      state.stats.rhPairs = all.filter(p => p.chainId === "robinhood").length;
+      state.stats.solPairs = all.filter(p => p.chainId === "solana").length;
+      state.scannedList = all
+        .sort((a, b) => (b.pairCreatedAt || 0) - (a.pairCreatedAt || 0) || Number(b.volume?.h24 || 0) - Number(a.volume?.h24 || 0))
+        .slice(0, 150)
+        .map(p => ({ chain: p.chainId, symbol: p.baseToken.symbol, address: p.baseToken.address, price: Number(p.priceUsd || 0), liq: Number(p.liquidity?.usd || 0) }));
+      return all;
+    }
+
     async function scanCycle() {
       if (busy) return;
       busy = true;
-      document.getElementById("statusLabel").innerText = "16 AJAN TARAMADA...";
+      document.getElementById("statusLabel").innerText = "TÜM POTANSİYELLER AVLANIYOR...";
 
       try {
         await updatePositions();
@@ -1468,12 +717,13 @@
 
         const now = Date.now();
         for (const [k, ts] of seen.entries()) {
-          if (now - ts > 300000) seen.delete(k);
+          if (now - ts > 180000) seen.delete(k); // 3 dakikada bir yeniden değerlendir
         }
 
         const openAddrs = new Set(state.open.map(o => `${o.chain}:${o.address.toLowerCase()}`));
-        const candidates = [];
+        const potentials = [];
 
+        // 1. AŞAMA: TÜM POTANSİYEL COİNLERİ FİLTRELE (TEK BİR TANE DEĞİL, HEPSİ)
         for (const p of pairs) {
           const uniq = `${p.chainId}:${p.baseToken.address.toLowerCase()}`;
           if (openAddrs.has(uniq) || seen.has(uniq)) continue;
@@ -1482,60 +732,57 @@
 
           const liq = Number(p.liquidity?.usd || 0);
           const price = Number(p.priceUsd || 0);
-          if (liq < 20 || price <= 0) {
+          const buys = p.txns?.h24?.buys || 1;
+          const sells = p.txns?.h24?.sells || 1;
+          const ratio = buys / Math.max(1, sells);
+
+          // Çöp/sıfır likidite hariç tüm potansiyel hareketli coinler
+          if (liq < 15 || price <= 0 || ratio < 0.65) {
             state.stats.killed++;
             continue;
           }
-          candidates.push(p);
+          potentials.push({ pair: p, ratio, score: Math.min(99, Math.round(ratio * 42 + Math.min(liq, 20000) / 500)) });
         }
 
-        candidates.sort((a, b) => (b.pairCreatedAt || 0) - (a.pairCreatedAt || 0) || Number(b.volume?.h24 || 0) - Number(a.volume?.h24 || 0));
-        const top3 = candidates.slice(0, 3);
+        // En güçlü ivmeden başlayarak sırala
+        potentials.sort((a, b) => b.score - a.score);
 
-        for (let i = 0; i < top3.length; i++) {
-          const cand = top3[i];
+        // 2. AŞAMA: YAKALANAN TÜM POTANSİYEL COİNLERDE ARKA ARKAYA İŞLEM AÇ
+        const maxPositions = state.cfg.maxPos || 15;
+        for (const item of potentials) {
+          if (state.open.length >= maxPositions) break;
+
+          const cand = item.pair;
           const sym = cand.baseToken.symbol;
           const cid = cand.chainId;
-          const verdict = await consult16Agents(cand, state.open.length === 0 && i === 0);
+          const price = Number(cand.priceUsd);
+
+          pulseAgents(["quant", "momentum", "sentiment", "orderflow", "analyst", "risk", "chief"], `Alınıyor: $${sym}`);
 
           state.debates.unshift({
             time: new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
-            chain: cid,
-            symbol: sym,
-            votes: verdict.votes,
-            decision: verdict.approved ? "EXECUTE" : "VETO",
-            summary: verdict.summary,
-            chief: verdict.chief
+            chain: cid, symbol: sym, score: item.score, ratio: item.ratio.toFixed(2)
           });
-          if (state.debates.length > 25) state.debates.pop();
-
-          if (!verdict.approved) {
-            state.stats.vetoed++;
-            continue;
-          }
+          if (state.debates.length > 40) state.debates.pop();
 
           if (state.cfg.mode === "auto_live") {
-            if (state.open.length < 3) {
-              const liveTx = await executeZeroPopupSwap(cid, cand.baseToken.address, sym);
-              if (liveTx) {
-                state.stats.passed++;
-                state.open.push({
-                  isLive: true, chain: cid, symbol: sym, address: cand.baseToken.address,
-                  entry: Number(cand.priceUsd), current: Number(cand.priceUsd), peak: Number(cand.priceUsd),
-                  invested: liveTx.investedUsd
-                });
-              }
-            }
-          } else if (state.open.length < 3 && state.simCash >= 0.02) {
-            const invest = Math.min(state.simCash, 0.04);
+            const liveTx = await executeZeroPopupSwap(cid, cand.baseToken.address, sym);
+            if (!liveTx) break; // Bakiye yetersizse döngüyü durdur
+            state.stats.passed++;
+            state.open.push({
+              isLive: true, chain: cid, symbol: sym, address: cand.baseToken.address,
+              entry: price, current: price, peak: price, invested: liveTx.investedUsd
+            });
+          } else {
+            if (state.simCash < 0.01) break;
+            const invest = Math.min(state.simCash, 0.015);
             state.simCash -= invest;
             state.stats.passed++;
-            const price = Number(cand.priceUsd);
             state.open.push({
               isLive: false, chain: cid, symbol: sym, address: cand.baseToken.address,
               entry: price, current: price, peak: price, invested: invest
             });
-            logEvent("AUTO-TX", `SİMÜLASYON ALIM <b>$${sym}</b> [${cid.toUpperCase()}] ($${invest.toFixed(4)})`);
+            logEvent("AUTO-TX", `POTANSİYEL YAKALANDI & ALINDI <b>$${sym}</b> [Skor: ${item.score}/100] ($${invest.toFixed(4)})`);
           }
         }
         pushCurvePoint();
@@ -1545,7 +792,7 @@
 
       document.querySelectorAll(".agent-card").forEach(c => c.classList.remove("active-pulse"));
       activeAgentSet.clear();
-      document.getElementById("statusLabel").innerText = running ? "16 AJAN CANLI" : "SİSTEM HAZIR";
+      document.getElementById("statusLabel").innerText = running ? "16 AJAN CANLI AVDA" : "SİSTEM HAZIR";
       busy = false;
       save();
     }
@@ -1554,20 +801,13 @@
       running = !running;
       const btn = document.getElementById("btnStart");
       const dot = document.getElementById("pulseDot");
-
       if (running) {
-        btn.innerText = "⏸ Duraklat";
-        btn.classList.add("running");
-        dot.classList.remove("paused");
-        document.getElementById("statusLabel").innerText = "16 AJAN CANLI";
-        showToast("⚡ 16 Ajanlık Nöral Motor Başlatıldı!");
+        btn.innerText = "⏸ Duraklat"; btn.classList.add("running"); dot.classList.remove("paused");
+        showToast("⚡ Tüm Potansiyeller İçin Av Başlatıldı!");
         scanCycle();
-        loopId = setInterval(scanCycle, (state.cfg.intervalSec || 7) * 1000);
+        loopId = setInterval(scanCycle, (state.cfg.intervalSec || 6) * 1000);
       } else {
-        btn.innerText = "▶ Otonom Başlat";
-        btn.classList.remove("running");
-        dot.classList.add("paused");
-        document.getElementById("statusLabel").innerText = "DURAKLATILDI";
+        btn.innerText = "▶ Tümünü Avla Başlat"; btn.classList.remove("running"); dot.classList.add("paused");
         clearInterval(loopId);
       }
     });
@@ -1580,117 +820,55 @@
       state.open.forEach(p => { if (!p.isLive) openVal += p.invested * (1 + (p.current - p.entry) / p.entry); });
 
       if (isLive) {
-        document.getElementById("equitySub").innerText = `Otonom Cüzdan (RH 4663) • İşlem Başı: ~$${(state.cfg.tradeEth * liveBalances.ethPrice).toFixed(4)}`;
         document.getElementById("equityDisplay").innerText = `$${liveBalances.ethUsd.toFixed(4)}`;
-        const pnlEl = document.getElementById("pnlDisplay");
-        pnlEl.innerText = `${liveBalances.eth.toFixed(6)} ETH`;
-        pnlEl.className = "pnl-chip mono";
+        document.getElementById("pnlDisplay").innerText = `${liveBalances.eth.toFixed(6)} ETH`;
       } else {
         const total = state.simCash + openVal;
         const diff = total - state.cfg.initBal;
         const pct = (diff / Math.max(0.0001, state.cfg.initBal)) * 100;
-        document.getElementById("equitySub").innerText = `Mikro Simülasyon • Başlangıç: $${state.cfg.initBal.toFixed(2)} • İşlem Başı: $0.04`;
         document.getElementById("equityDisplay").innerText = `$${total.toFixed(4)}`;
-        const pnlEl = document.getElementById("pnlDisplay");
-        pnlEl.innerText = `${diff >= 0 ? "+" : ""}$${diff.toFixed(4)} (${pct.toFixed(1)}%)`;
-        pnlEl.className = "pnl-chip mono" + (diff < 0 ? " neg" : "");
+        document.getElementById("pnlDisplay").innerText = `${diff >= 0 ? "+" : ""}$${diff.toFixed(4)} (${pct.toFixed(1)}%)`;
       }
 
-      const peakVal = Math.max(...(state.equityCurve || [0.13]));
-      document.getElementById("chartPeakLabel").innerText = `Zirve: $${peakVal.toFixed(4)}`;
-
-      // 16 Ajan Metriklerini Güncelle
-      const setMetric = (id, val) => { const el = document.getElementById("ag-val-" + id); if (el) el.innerText = val; };
-      setMetric("scout", `${state.stats.scanned} havuz`);
-      setMetric("sniper", `${state.stats.sniperHits} taze`);
-      setMetric("whale", `RH:${state.stats.rhPairs}`);
-      setMetric("mempool", `SOL:${state.stats.solPairs}`);
-      setMetric("rugshield", "Güvenli");
-      setMetric("liqguard", "Aktif");
-      setMetric("gasopt", "~$0.0001");
-      setMetric("filter", `${state.stats.killed} elendi`);
-      setMetric("quant", `${state.stats.lastQuant || 0}/100`);
-      setMetric("momentum", "Canlı");
-      setMetric("sentiment", "Viral");
-      setMetric("orderflow", "Dengeli");
-      setMetric("bear", `${state.stats.vetoed} veto`);
-      setMetric("analyst", `${state.debates.length} rapor`);
-      setMetric("risk", `-${state.cfg.sl}%/+${state.cfg.trail}%`);
-      setMetric("chief", `${state.stats.passed} işlem`);
-
       document.getElementById("batchInfo").innerText = `${state.stats.batch} HAVUZ TARANDI`;
-      document.getElementById("cashLabel").innerText = isLive ? `Cüzdan: $${liveBalances.ethUsd.toFixed(4)}` : `Nakit: $${state.simCash.toFixed(4)}`;
-
-      const listLen = (state.scannedList || []).length;
-      document.getElementById("tabRadarCount").innerText = listLen;
+      document.getElementById("tabRadarCount").innerText = (state.scannedList || []).length;
       document.getElementById("tabOpenCount").innerText = state.open.length;
       document.getElementById("tabDebateCount").innerText = state.debates.length;
-      document.getElementById("radarTotalLabel").innerText = `${listLen} COİN`;
+      document.getElementById("radarTotalLabel").innerText = `${(state.scannedList || []).length} COİN`;
+      document.getElementById("cashLabel").innerText = isLive ? `Cüzdan: $${liveBalances.ethUsd.toFixed(4)}` : `Nakit: $${state.simCash.toFixed(4)}`;
 
       const radarDiv = document.getElementById("allTokensList");
-      if (listLen) {
-        radarDiv.innerHTML = state.scannedList.map((t, idx) => {
-          const isRh = t.chain === "robinhood";
-          const tagHtml = isRh ? `<span class="tag tag-rh">RH</span>` : `<span class="tag tag-sol">SOL</span>`;
-          return `
-            <div class="row-item">
-              <div style="min-width:0; flex:1;">
-                <div>
-                  <a href="https://dexscreener.com/${t.chain}/${t.address}" target="_blank" style="color:${isRh?"var(--lime)":"var(--emerald)"}; font-weight:800; text-decoration:none;">$${t.symbol} ↗</a>
-                  ${tagHtml}
-                </div>
-                <div class="mono" style="font-size:10.5px; color:var(--muted); margin-top:2px;">
-                  Fiyat: $${t.price < 0.01 ? t.price.toFixed(6) : t.price.toFixed(3)} • Liq: $${Math.round(t.liq).toLocaleString()}
-                </div>
-              </div>
-              <button onclick="manualQuickBuy(${idx})" style="padding:6px 12px; font-size:11px; border-color:rgba(204,255,0,0.4); color:var(--lime);">⚡ Anlık Al</button>
-            </div>`;
-        }).join("");
+      if (state.scannedList?.length) {
+        radarDiv.innerHTML = state.scannedList.map(t => `
+          <div class="row-item">
+            <div><b style="color:var(--lime)">$${t.symbol}</b> <span class="tag tag-rh">${t.chain.toUpperCase()}</span>
+            <div class="mono" style="font-size:10px; color:var(--muted);">Fiyat: $${t.price.toFixed(6)} • Liq: $${Math.round(t.liq).toLocaleString()}</div></div>
+          </div>`).join("");
       }
 
       const openDiv = document.getElementById("openPositionsList");
-      if (!state.open.length) {
-        openDiv.innerHTML = `<div style="color:var(--muted); font-size:12px;">Henüz açık pozisyon yok.</div>`;
-      } else {
-        openDiv.innerHTML = state.open.map((p, idx) => {
-          const pct = ((p.current - p.entry) / p.entry) * 100;
-          const usd = p.invested * (pct / 100);
-          return `
-            <div class="debate-box">
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                <div>
-                  <b>$${p.symbol}</b>
-                  <span class="tag ${p.chain==="robinhood"?"tag-rh":"tag-sol"}">${p.chain.toUpperCase()}</span>
-                  ${p.isLive ? `<span class="tag tag-live">AUTO-LIVE</span>` : ""}
-                </div>
-                <span class="mono" style="color:${usd >= 0 ? "var(--lime)" : "var(--red)"}; font-weight:800;">
-                  ${usd >= 0 ? "+" : ""}$${usd.toFixed(4)} (${pct.toFixed(1)}%)
-                </span>
-              </div>
-              <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px;" class="mono">
-                <span style="color:var(--muted);">Giriş: $${p.entry.toFixed(6)} → Anlık: $${p.current.toFixed(6)}</span>
-                <button onclick="closePosition(${idx}, ${p.current}, 'Manuel Satış')" style="padding:5px 10px;">Anlık Sat</button>
-              </div>
-            </div>`;
-        }).join("");
-      }
+      openDiv.innerHTML = state.open.length ? state.open.map((p, idx) => {
+        const pct = ((p.current - p.entry) / p.entry) * 100;
+        const usd = p.invested * (pct / 100);
+        return `
+          <div class="debate-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <div><b>$${p.symbol}</b> <span class="tag tag-rh">${p.chain.toUpperCase()}</span> ${p.isLive ? '<span class="tag tag-live">LIVE</span>' : ''}</div>
+              <span class="mono" style="color:${usd >= 0 ? 'var(--lime)' : 'var(--red)'}; font-weight:800;">${usd >= 0 ? '+' : ''}$${usd.toFixed(4)} (${pct.toFixed(1)}%)</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px;" class="mono">
+              <span style="color:var(--muted);">Giriş: $${p.entry.toFixed(6)} → Anlık: $${p.current.toFixed(6)}</span>
+              <button onclick="closePosition(${idx}, ${p.current}, 'Manuel Satış')" style="padding:4px 10px;">Anlık Sat</button>
+            </div>
+          </div>`;
+      }).join("") : `<div style="color:var(--muted); font-size:12px;">Açık pozisyon yok.</div>`;
 
       let realized = 0, wins = 0;
       const closedDiv = document.getElementById("closedTradesList");
       if (state.closed.length) {
         closedDiv.innerHTML = state.closed.map(c => {
-          realized += c.pnl;
-          if (c.pnl > 0) wins++;
-          return `
-            <div class="row-item">
-              <div>
-                <b>$${c.symbol}</b> <span style="color:var(--muted); font-size:10px;">(${c.time})</span>
-                <div style="font-size:10.5px; color:var(--muted);">${c.reason}</div>
-              </div>
-              <span class="mono" style="font-weight:700; color:${c.pnl >= 0 ? "var(--lime)" : "var(--red)"};">
-                ${c.pnl >= 0 ? "+" : ""}$${c.pnl.toFixed(4)} (${c.pct.toFixed(1)}%)
-              </span>
-            </div>`;
+          realized += c.pnl; if (c.pnl > 0) wins++;
+          return `<div class="row-item"><div><b>$${c.symbol}</b> (${c.time}) - ${c.reason}</div><span class="mono" style="color:${c.pnl>=0?'var(--lime)':'var(--red)'};">${c.pnl>=0?'+':''}$${c.pnl.toFixed(4)}</span></div>`;
         }).join("");
       }
       document.getElementById("realizedLabel").innerText = `NET: ${realized >= 0 ? "+" : ""}$${realized.toFixed(4)}`;
@@ -1700,14 +878,69 @@
       if (state.debates.length) {
         debateDiv.innerHTML = state.debates.map(d => `
           <div class="debate-box">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-weight:800;">
-              <span>$${d.symbol} [${d.chain.toUpperCase()}] <span style="color:var(--muted); font-weight:400; font-size:10.5px;">${d.time} • ${d.votes}</span></span>
-              <span class="tag" style="background:${d.decision==="EXECUTE"?"rgba(204,255,0,0.16)":"rgba(239,68,68,0.16)"}; color:${d.decision==="EXECUTE"?"var(--lime)":"#ef4444"};">${d.decision}</span>
+            <div style="display:flex; justify-content:space-between;">
+              <b>$${d.symbol} [${d.chain.toUpperCase()}]</b>
+              <span class="tag tag-rh">EXECUTE • SKOR ${d.score}/100</span>
             </div>
-            <div style="color:#cbd5e1; font-size:11px; margin-bottom:4px;">${d.summary}</div>
-            <div style="color:var(--lime); font-size:11px; font-weight:600;">${d.chief}</div>
+            <div style="color:var(--muted); font-size:11px; margin-top:4px;">${d.time} • Alım/Satım Oranı: ${d.ratio}x • 16 Ajan Otomatik İşlem Açtı</div>
           </div>`).join("");
       }
+    }
+
+    function startAnimations() {
+      const nCanvas = document.getElementById("neuralCanvas");
+      const nCtx = nCanvas.getContext("2d");
+      const eCanvas = document.getElementById("liveEquityCanvas");
+      const eCtx = eCanvas.getContext("2d");
+
+      function loop() {
+        const dpr = window.devicePixelRatio || 1;
+        [nCanvas, eCanvas].forEach(c => {
+          const r = c.getBoundingClientRect();
+          if (r.width > 0 && c.width !== Math.floor(r.width * dpr)) {
+            c.width = Math.floor(r.width * dpr); c.height = Math.floor(r.height * dpr);
+          }
+        });
+
+        const nr = nCanvas.getBoundingClientRect();
+        if (nr.width > 0) {
+          nCtx.save(); nCtx.scale(dpr, dpr); nCtx.clearRect(0, 0, nr.width, nr.height);
+          const nodes = AGENTS_16.map((ag, idx) => ({
+            x: (nr.width * 0.12) + Math.floor(idx / 4) * ((nr.width * 0.76) / 3),
+            y: (nr.height * 0.18) + (idx % 4) * ((nr.height * 0.64) / 3),
+            color: ag.color, code: ag.code
+          }));
+          nCtx.strokeStyle = "rgba(204,255,0,0.12)";
+          for (let i = 0; i < nodes.length; i++) {
+            for (let j = i + 1; j < nodes.length; j++) {
+              if (Math.abs(Math.floor(i / 4) - Math.floor(j / 4)) === 1) {
+                nCtx.beginPath(); nCtx.moveTo(nodes[i].x, nodes[i].y); nCtx.lineTo(nodes[j].x, nodes[j].y); nCtx.stroke();
+              }
+            }
+          }
+          nodes.forEach((n, idx) => {
+            nCtx.fillStyle = "#090d12"; nCtx.strokeStyle = n.color; nCtx.lineWidth = 1.8;
+            nCtx.beginPath(); nCtx.arc(n.x, n.y, 9 + Math.sin(Date.now() * 0.004 + idx) * 1.5, 0, Math.PI * 2); nCtx.fill(); nCtx.stroke();
+            nCtx.fillStyle = "#fff"; nCtx.font = "700 8px JetBrains Mono"; nCtx.textAlign = "center"; nCtx.textBaseline = "middle";
+            nCtx.fillText(n.code, n.x, n.y);
+          });
+          nCtx.restore();
+        }
+
+        const er = eCanvas.getBoundingClientRect();
+        if (er.width > 0) {
+          eCtx.save(); eCtx.scale(dpr, dpr); eCtx.clearRect(0, 0, er.width, er.height);
+          eCtx.strokeStyle = "#ccff00"; eCtx.lineWidth = 2.5; eCtx.beginPath();
+          for (let x = 10; x < er.width - 10; x += 8) {
+            const y = er.height / 2 + Math.sin(x * 0.03 + Date.now() * 0.003) * 14;
+            x === 10 ? eCtx.moveTo(x, y) : eCtx.lineTo(x, y);
+          }
+          eCtx.stroke();
+          eCtx.restore();
+        }
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
     }
 
     build16AgentCards();
@@ -1715,9 +948,7 @@
     syncInputs();
     render();
     refreshBalances();
-    startNeuralAnimation();
-    startEquityChartAnimation();
-    setInterval(refreshBalances, 15000);
+    startAnimations();
   </script>
 </body>
 </html>
