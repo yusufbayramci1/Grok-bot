@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SWARM DESK // 6-Agent AI Council & PnL Command</title>
+  <title>SWARM DESK // 6-Agent AI Council & Live Charts</title>
   <style>
     :root {
       --bg: #080b0a; --panel: #0e1311; --border: #1c2622;
@@ -48,8 +48,9 @@
     .rules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
     .input-group label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
     .input-group input, .input-group select { width: 100%; }
+    canvas { width: 100%; height: 220px; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; display: block; }
     .debate-box, .log-box {
-      height: 330px; overflow-y: auto; background: var(--bg); border: 1px solid var(--border);
+      height: 310px; overflow-y: auto; background: var(--bg); border: 1px solid var(--border);
       border-radius: 6px; padding: 12px; display: flex; flex-direction: column; gap: 10px;
     }
     .debate-card {
@@ -84,6 +85,7 @@
   </div>
 
   <div class="grid">
+    <!-- Bakiye Özeti -->
     <div class="card col-4">
       <div class="card-title"><span>TOPLAM BAKİYE</span><span id="winRateBadge">WIN RATE: %0</span></div>
       <div class="stat-big" id="totalEquity">$280.00</div>
@@ -91,6 +93,7 @@
       <div id="scanStats" style="font-size:11px; color:var(--muted)">Son Havuz: 0 | Taranan: 0 | Elenen: 0</div>
     </div>
 
+    <!-- Ayarlar -->
     <div class="card col-8">
       <div class="card-title">
         <span>YAPAY ZEKA KONSEYİ & RİSK AYARLARI</span>
@@ -102,13 +105,25 @@
         <div class="input-group"><label>Varsayılan SL %</label><input type="number" id="cfgSl" value="8" /></div>
         <div class="input-group"><label>Trailing %</label><input type="number" id="cfgTrail" value="15" /></div>
         <div class="input-group"><label>Min Likidite ($)</label><input type="number" id="cfgLiq" value="25000" /></div>
-        <div class="input-group"><label>Gemini API Key (Zorunlu AI)</label><input type="password" id="cfgGemini" placeholder="AIza..." /></div>
+        <div class="input-group"><label>Gemini API Key</label><input type="password" id="cfgGemini" placeholder="AIza..." /></div>
         <div class="input-group"><label>Telegram Bot Token</label><input type="password" id="cfgTgToken" placeholder="123456:ABC..." /></div>
         <div class="input-group"><label>Telegram Chat ID</label><input type="text" id="cfgTgChat" placeholder="987654321" /></div>
       </div>
     </div>
 
-    <!-- 4 AJAN TARTIŞMA ODASI (BEAR -> ANALYST -> RISK -> CHIEF) -->
+    <!-- CANLI GRAFİK 1: BAKİYE GELİŞİM EĞRİSİ -->
+    <div class="card col-7">
+      <div class="card-title"><span>📈 BAKİYE GELİŞİM GRAFİĞİ (EQUITY CURVE)</span><span id="eqRangeLabel">BAŞLANGIÇ: $280.00</span></div>
+      <canvas id="equityChart"></canvas>
+    </div>
+
+    <!-- CANLI GRAFİK 2: COİN BAZLI KÂR/ZARAR DAĞILIMI -->
+    <div class="card col-5">
+      <div class="card-title"><span>📊 COİN BAZLI NET KÂR / ZARAR ($)</span><span id="barChartLabel">TOP PERFORMERS</span></div>
+      <canvas id="coinBarChart"></canvas>
+    </div>
+
+    <!-- 4 AJAN TARTIŞMA ODASI -->
     <div class="card col-6">
       <div class="card-title"><span>🧠 4 AI AJAN TARTIŞMA ODASI (BEAR • ANALYST • RISK • CHIEF)</span><span id="debateCount">0 KARAR</span></div>
       <div class="debate-box" id="debateBox">
@@ -190,7 +205,7 @@
       await fetch(`${getBaseUrl()}/api/config`, {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
       });
-      alert("Ayarlar ve Gemini API Key kaydedildi!");
+      alert("Ayarlar kaydedildi!");
       fetchState();
     }
 
@@ -228,11 +243,157 @@
       a.click();
     }
 
+    // --- GRAFİK 1: BAKİYE GELİŞİM EĞRİSİ ÇİZİMİ ---
+    function drawEquityChart(history, initialBal) {
+      const canvas = document.getElementById("equityChart");
+      const ctx = canvas.getContext("2d");
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
+
+      const W = rect.width, H = rect.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const points = (history && history.length) ? history : [{ time: "Başlangıç", equity: initialBal }];
+      const values = points.map(p => p.equity);
+      const minVal = Math.min(...values, initialBal) * 0.995;
+      const maxVal = Math.max(...values, initialBal) * 1.005;
+      const range = Math.max(1, maxVal - minVal);
+
+      const padL = 52, padR = 16, padT = 18, padB = 26;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      // Yatay Izgara Çizgileri & Değerler
+      ctx.strokeStyle = "#17201c";
+      ctx.fillStyle = "#6b7280";
+      ctx.font = "10px monospace";
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + (plotH / 4) * i;
+        const val = maxVal - (range / 4) * i;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(W - padR, y);
+        ctx.stroke();
+        ctx.fillText("$" + val.toFixed(1), 6, y + 3);
+      }
+
+      // Başlangıç Bakiyesi Referans Çizgisi
+      const baseY = padT + plotH - ((initialBal - minVal) / range) * plotH;
+      ctx.strokeStyle = "rgba(245, 158, 11, 0.35)";
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(padL, baseY);
+      ctx.lineTo(W - padR, baseY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Eğri Koordinatları
+      const coords = points.map((p, idx) => {
+        const x = padL + (points.length === 1 ? plotW / 2 : (idx / (points.length - 1)) * plotW);
+        const y = padT + plotH - ((p.equity - minVal) / range) * plotH;
+        return { x, y, time: p.time, equity: p.equity };
+      });
+
+      const lastEq = values[values.length - 1];
+      const lineColor = lastEq >= initialBal ? "#10b981" : "#ef4444";
+
+      // Alan Dolgusu
+      if (coords.length > 1) {
+        const grad = ctx.createLinearGradient(0, padT, 0, H - padB);
+        grad.addColorStop(0, lastEq >= initialBal ? "rgba(16,185,129,0.25)" : "rgba(239,68,68,0.25)");
+        grad.addColorStop(1, "rgba(8,11,10,0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(coords[0].x, H - padB);
+        coords.forEach(c => ctx.lineTo(c.x, c.y));
+        ctx.lineTo(coords[coords.length - 1].x, H - padB);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Ana Çizgi
+      ctx.strokeStyle = lineColor;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      coords.forEach((c, idx) => idx === 0 ? ctx.moveTo(c.x, c.y) : ctx.lineTo(c.x, c.y));
+      ctx.stroke();
+
+      // Noktalar ve Zaman Etiketleri
+      coords.forEach((c, idx) => {
+        ctx.fillStyle = lineColor;
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, 3, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (idx === 0 || idx === coords.length - 1 || idx % Math.ceil(coords.length / 5) === 0) {
+          ctx.fillStyle = "#6b7280";
+          ctx.fillText(c.time, c.x - 14, H - 8);
+        }
+      });
+    }
+
+    // --- GRAFİK 2: COİN BAZLI KÂR/ZARAR SÜTUN GRAFİĞİ ---
+    function drawCoinBarChart(topCoins) {
+      const canvas = document.getElementById("coinBarChart");
+      const ctx = canvas.getContext("2d");
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
+
+      const W = rect.width, H = rect.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const items = topCoins.slice(0, 7);
+      if (!items.length) {
+        ctx.fillStyle = "#6b7280";
+        ctx.font = "11px monospace";
+        ctx.fillText("İşlem kapandığında coin bazlı grafik oluşur...", 20, H / 2);
+        return;
+      }
+
+      const maxAbs = Math.max(...items.map(i => Math.abs(i.pnl)), 1);
+      const midY = H / 2;
+      const padL = 16, padR = 16;
+      const slotW = (W - padL - padR) / items.length;
+      const barW = Math.min(36, slotW * 0.6);
+
+      // Sıfır Eksen Çizgisi
+      ctx.strokeStyle = "#1c2622";
+      ctx.beginPath();
+      ctx.moveTo(padL, midY);
+      ctx.lineTo(W - padR, midY);
+      ctx.stroke();
+
+      items.forEach((item, idx) => {
+        const cx = padL + slotW * idx + slotW / 2;
+        const barH = (Math.abs(item.pnl) / maxAbs) * (midY - 28);
+        const isPos = item.pnl >= 0;
+        const y = isPos ? midY - barH : midY;
+
+        ctx.fillStyle = isPos ? "#10b981" : "#ef4444";
+        ctx.fillRect(cx - barW / 2, y, barW, Math.max(3, barH));
+
+        ctx.fillStyle = "#e5e7eb";
+        ctx.font = "10px monospace";
+        ctx.textAlign = "center";
+        ctx.fillText("$" + item.symbol.slice(0, 6), cx, H - 8);
+
+        ctx.fillStyle = isPos ? "#10b981" : "#ef4444";
+        const label = (isPos ? "+" : "") + "$" + item.pnl.toFixed(1);
+        ctx.fillText(label, cx, isPos ? y - 5 : y + barH + 12);
+      });
+      ctx.textAlign = "left";
+    }
+
     function renderDashboard() {
       if (!currentState) return;
       const cfg = currentState.config;
 
-      // Tartışma Odası (4 AI Ajan)
       const debates = currentState.debates || [];
       document.getElementById("debateCount").innerText = `${debates.length} KARAR`;
       if (debates.length) {
@@ -252,7 +413,6 @@
         }).join("");
       }
 
-      // Açık İşlemler
       let openVal = 0;
       const openTbody = document.getElementById("openTable");
       if (!currentState.open_positions.length) {
@@ -317,8 +477,13 @@
       document.getElementById("logBox").innerHTML = currentState.logs.map(l =>
         `<div class="log-item"><span style="color:var(--muted)">${l.time}</span> <b>[${l.tag}]</b> ${l.msg}</div>`
       ).join("");
+
+      // Grafikleri Çiz
+      drawEquityChart(currentState.equity_history || [], cfg.initial_balance);
+      drawCoinBarChart(topCoins);
     }
 
+    window.addEventListener("resize", () => { if (currentState) renderDashboard(); });
     setInterval(fetchState, 4000);
     fetchState();
   </script>
