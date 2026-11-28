@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>GROK BOT // The Swarm 6-Agent Desk (Solana + Robinhood Chain)</title>
+  <title>GROK BOT // The Swarm 6-Agent Desk ($5,000 Paper • Solana + Robinhood)</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -42,7 +42,7 @@
     #toast.show { transform: translateX(-50%) translateY(0); }
 
     .hero-card {
-      background: radial-gradient(circle at top right, rgba(204,255,0,0.07), transparent 60%), var(--surface);
+      background: radial-gradient(circle at top right, rgba(16,185,129,0.09), transparent 60%), var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 18px;
@@ -70,19 +70,18 @@
     .pulse.off { background: var(--amber); animation: none; }
     @keyframes pulse { 0% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.3); } 100% { opacity: 1; transform: scale(1); } }
 
-    /* Ağ Seçici Hapları */
     .chain-selector {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
       background: var(--bg); border: 1px solid var(--border);
       padding: 4px; border-radius: 10px; margin-bottom: 14px;
     }
     .chain-btn {
-      text-align: center; padding: 7px 6px; border-radius: 7px; font-size: 11px; font-weight: 700;
+      text-align: center; padding: 8px 6px; border-radius: 7px; font-size: 11px; font-weight: 700;
       color: var(--muted); cursor: pointer; transition: 0.15s; border: 1px solid transparent;
     }
     .chain-btn.active[data-chain="all"] { background: var(--surface-2); color: var(--text); border-color: var(--border); }
-    .chain-btn.active[data-chain="robinhood"] { background: rgba(204,255,0,0.14); color: var(--rh-lime); border-color: rgba(204,255,0,0.4); }
     .chain-btn.active[data-chain="solana"] { background: rgba(16,185,129,0.14); color: var(--green); border-color: rgba(16,185,129,0.4); }
+    .chain-btn.active[data-chain="robinhood"] { background: rgba(204,255,0,0.14); color: var(--rh-lime); border-color: rgba(204,255,0,0.4); }
 
     .equity-label { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
     .equity-row { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
@@ -143,16 +142,16 @@
 
     .desk-row {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 0; border-bottom: 1px solid #131a17; font-size: 12px;
+      padding: 10px 0; border-bottom: 1px solid #131a17; font-size: 12px; gap: 8px;
     }
     .desk-row:last-child { border-bottom: none; }
     .desk-left { display: flex; align-items: center; gap: 10px; }
     .desk-icon {
       width: 26px; height: 26px; border-radius: 7px; display: flex; align-items: center; justify-content: center;
-      font-size: 12px; font-weight: 700;
+      font-size: 12px; font-weight: 700; flex-shrink: 0;
     }
     .desk-pill {
-      padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600;
+      padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; white-space: nowrap;
     }
     .chain-tag {
       font-size: 9.5px; padding: 2px 5px; border-radius: 4px; font-weight: 700; margin-left: 5px;
@@ -197,7 +196,7 @@
         <div class="bot-avatar">••</div>
         <div>
           <div class="bot-title">Grok Bot <span style="color:var(--muted); font-weight:400; font-size:12px;">// Swarm</span></div>
-          <div class="bot-sub mono">Robinhood Chain (4663) + Solana</div>
+          <div class="bot-sub mono">Solana + Robinhood Chain • All Memes</div>
         </div>
       </div>
       <div class="live-pill">
@@ -206,16 +205,15 @@
       </div>
     </div>
 
-    <!-- AĞ SEÇİMİ -->
     <div class="chain-selector mono">
-      <div class="chain-btn active" data-chain="all">🌐 TÜM AĞLAR</div>
-      <div class="chain-btn" data-chain="robinhood">🪶 ROBINHOOD CHAIN</div>
-      <div class="chain-btn" data-chain="solana">◎ SOLANA</div>
+      <div class="chain-btn active" data-chain="all">🌐 TÜM AĞLAR (SOL + RH)</div>
+      <div class="chain-btn" data-chain="solana">◎ SOLANA (TÜM MEMELER)</div>
+      <div class="chain-btn" data-chain="robinhood">🪶 ROBINHOOD (4663)</div>
     </div>
 
-    <div class="equity-label mono" id="equitySub">Equity • $280 başlangıç • 8% max size</div>
+    <div class="equity-label mono" id="equitySub">Equity • $5,000 deneme kredisi • 8% max size</div>
     <div class="equity-row">
-      <div class="equity-val mono" id="equityDisplay">$280.00</div>
+      <div class="equity-val mono" id="equityDisplay">$5,000.00</div>
       <div class="equity-pnl mono" id="pnlDisplay">+$0.00 (0.0%)</div>
     </div>
 
@@ -229,12 +227,14 @@
 
   <div class="tabs">
     <div class="tab active" data-tab="swarm">🤖 The Swarm</div>
+    <div class="tab" data-tab="radar">📡 Tüm Coinler (<span id="tabRadarCount">0</span>)</div>
     <div class="tab" data-tab="trades">💰 İşlemler (<span id="tabOpenCount">0</span>)</div>
     <div class="tab" data-tab="debate">🧠 Konsey (<span id="tabDebateCount">0</span>)</div>
-    <div class="tab" data-tab="charts">📈 Grafik & PnL</div>
-    <div class="tab" data-tab="settings">⚙️ Ayarlar</div>
+    <div class="tab" data-tab="charts">📈 Grafik</div>
+    <div class="tab" data-tab="settings">⚙️ Ayar</div>
   </div>
 
+  <!-- SEKME 1: THE SWARM -->
   <div class="section active" id="sec-swarm">
     <div class="card">
       <div class="card-head">
@@ -277,34 +277,34 @@
 
     <div class="card">
       <div class="card-head">
-        <span>DESK • CANLI AKIŞ ÖZETİ</span>
+        <span>DESK • ÇOKLU AĞ CANLI DURUMU</span>
         <span class="mono" id="lastCoinScanned">-</span>
       </div>
       <div class="desk-row">
         <div class="desk-left">
-          <div class="desk-icon" style="background:rgba(204,255,0,0.15); color:var(--rh-lime);">R</div>
-          <div><b>Robinhood Chain</b><div style="font-size:11px; color:var(--muted);">Chain ID 4663 • Uniswap v3/v4 & Pons</div></div>
-        </div>
-        <span class="desk-pill mono" style="background:rgba(204,255,0,0.15); color:var(--rh-lime);" id="pill-rh">0 pairs</span>
-      </div>
-      <div class="desk-row">
-        <div class="desk-left">
           <div class="desk-icon" style="background:rgba(59,130,246,0.15); color:#3b82f6;">S</div>
-          <div><b>Solana Network</b><div style="font-size:11px; color:var(--muted);">Raydium & PumpSwap pariteleri</div></div>
+          <div><b>Solana DEX & Meme Havuzları</b><div style="font-size:11px; color:var(--muted);">PumpFun, PumpSwap, Raydium & Meteora</div></div>
         </div>
-        <span class="desk-pill mono" style="background:rgba(59,130,246,0.15); color:#3b82f6;" id="pill-sol">0 pairs</span>
+        <span class="desk-pill mono" style="background:rgba(59,130,246,0.15); color:#3b82f6;" id="pill-sol">0 pools</span>
       </div>
       <div class="desk-row">
         <div class="desk-left">
-          <div class="desk-icon" style="background:rgba(239,68,68,0.15); color:#ef4444;">F</div>
-          <div><b>Filter & Risk</b><div style="font-size:11px; color:var(--muted);">Likidite, MCap & güvenlik</div></div>
+          <div class="desk-icon" style="background:rgba(204,255,0,0.15); color:var(--rh-lime);">R</div>
+          <div><b>Robinhood Chain (4663)</b><div style="font-size:11px; color:var(--muted);">Uniswap v3/v4, Pons & tüm mikro memeler</div></div>
         </div>
-        <span class="desk-pill mono" style="background:rgba(239,68,68,0.15); color:#ef4444;" id="pill-filter">0 killed</span>
+        <span class="desk-pill mono" style="background:rgba(204,255,0,0.15); color:var(--rh-lime);" id="pill-rh">0 pools</span>
+      </div>
+      <div class="desk-row">
+        <div class="desk-left">
+          <div class="desk-icon" style="background:rgba(245,158,11,0.15); color:#f59e0b;">⛓</div>
+          <div><b>Robinhood RPC Blok Akışı</b><div style="font-size:11px; color:var(--muted);">rpc.mainnet.chain.robinhood.com</div></div>
+        </div>
+        <span class="desk-pill mono" style="background:rgba(245,158,11,0.15); color:#f59e0b;" id="pill-rpc">Blok: -</span>
       </div>
       <div class="desk-row">
         <div class="desk-left">
           <div class="desk-icon" style="background:rgba(16,185,129,0.15); color:#10b981;">E</div>
-          <div><b>Executor</b><div style="font-size:11px; color:var(--muted);">Otomatik alım & trailing stop</div></div>
+          <div><b>Executor ($5,000 Paper)</b><div style="font-size:11px; color:var(--muted);">Otomatik alım & trailing stop</div></div>
         </div>
         <span class="desk-pill mono" style="background:rgba(16,185,129,0.15); color:#10b981;" id="pill-exec">0 active</span>
       </div>
@@ -319,11 +319,28 @@
     </div>
   </div>
 
+  <!-- SEKME 2: RADAR (SOLANA + ROBINHOOD TÜM YAYINLANMIŞ COİNLER) -->
+  <div class="section" id="sec-radar">
+    <div class="card">
+      <div class="card-head">
+        <span>📡 SOLANA & ROBINHOOD TÜM COİNLER</span>
+        <span class="mono" style="color:var(--green);" id="radarTotalLabel">0 COİN</span>
+      </div>
+      <div style="font-size:11px; color:var(--muted); margin-bottom:10px;">
+        Her iki ağdaki taranan tüm meme ve DEX coinleri listelenir. İstediğine basıp $5,000 deneme kredinle anında alım yapabilirsin.
+      </div>
+      <div id="allTokensList" style="max-height:520px; overflow-y:auto;">
+        <div style="color:var(--muted); font-size:12px;">Tarama başlatıldığında tüm coinler burada listelenir...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEKME 3: İŞLEMLER -->
   <div class="section" id="sec-trades">
     <div class="card">
       <div class="card-head">
         <span>AÇIK POZİSYONLAR (CANLI)</span>
-        <span class="mono" id="cashLabel">Nakit: $280.00</span>
+        <span class="mono" id="cashLabel">Nakit: $5,000.00</span>
       </div>
       <div id="openPositionsList">
         <div style="color:var(--muted); font-size:12px;">Henüz açık pozisyon yok.</div>
@@ -341,6 +358,7 @@
     </div>
   </div>
 
+  <!-- SEKME 4: KONSEY -->
   <div class="section" id="sec-debate">
     <div class="card">
       <div class="card-head">
@@ -353,6 +371,7 @@
     </div>
   </div>
 
+  <!-- SEKME 5: GRAFİK -->
   <div class="section" id="sec-charts">
     <div class="card">
       <div class="card-head">
@@ -373,19 +392,20 @@
     </div>
   </div>
 
+  <!-- SEKME 6: AYARLAR -->
   <div class="section" id="sec-settings">
     <div class="card">
       <div class="card-head">
-        <span>BOT PARAMETRELERİ & API ANAHTARLARI</span>
+        <span>BOT PARAMETRELERİ & DENEME KREDİSİ</span>
         <span class="mono" style="color:var(--green);">LOCAL STORAGE</span>
       </div>
       <div class="form-grid">
         <div class="field"><label>Pozisyon Payı (%)</label><input type="number" id="inSize" value="8"></div>
         <div class="field"><label>Stop-Loss (%)</label><input type="number" id="inSl" value="8"></div>
         <div class="field"><label>Trailing Stop (%)</label><input type="number" id="inTrail" value="15"></div>
-        <div class="field"><label>Min Likidite ($)</label><input type="number" id="inLiq" value="2000"></div>
-        <div class="field"><label>Min MarketCap ($)</label><input type="number" id="inMcap" value="10000"></div>
-        <div class="field"><label>Başlangıç Bakiye ($)</label><input type="number" id="inInitBal" value="280"></div>
+        <div class="field"><label>Min Likidite ($)</label><input type="number" id="inLiq" value="50"></div>
+        <div class="field"><label>Min MarketCap ($)</label><input type="number" id="inMcap" value="500"></div>
+        <div class="field"><label>Deneme Kredisi ($)</label><input type="number" id="inInitBal" value="5000"></div>
       </div>
       <div class="field" style="margin-top:10px;">
         <label>Gemini API Key (Opsiyonel)</label>
@@ -399,15 +419,16 @@
   </div>
 
   <script>
-    const DB_KEY = "grok_swarm_rh_sol_v4";
+    const DB_KEY = "grok_swarm_5k_all_v6";
     const defaultData = {
-      cfg: { chain: "all", size: 8, sl: 8, trail: 15, minLiq: 2000, minMcap: 10000, initBal: 280, gemini: "" },
-      cash: 280,
+      cfg: { chain: "all", size: 8, sl: 8, trail: 15, minLiq: 50, minMcap: 500, initBal: 5000, gemini: "" },
+      cash: 5000,
       open: [],
       closed: [],
       debates: [],
-      history: [{ t: "Start", v: 280 }],
-      stats: { batch: 0, rhPairs: 0, solPairs: 0, scanned: 0, killed: 0, vetoed: 0, passed: 0 }
+      scannedList: [],
+      history: [{ t: "Start", v: 5000 }],
+      stats: { batch: 0, rhPairs: 0, solPairs: 0, scanned: 0, killed: 0, vetoed: 0, passed: 0, latestBlock: "-" }
     };
 
     let state = JSON.parse(localStorage.getItem(DB_KEY)) || structuredClone(defaultData);
@@ -446,10 +467,9 @@
       if (tag === "AI") col = "#f59e0b";
       row.innerHTML = `<span style="color:var(--muted)">${time}</span> <b style="color:${col}">[${tag}]</b> ${msg}`;
       feed.prepend(row);
-      if (feed.children.length > 90) feed.removeChild(feed.lastChild);
+      if (feed.children.length > 100) feed.removeChild(feed.lastChild);
     }
 
-    // Ağ Seçimi Butonları
     document.querySelectorAll(".chain-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".chain-btn").forEach(b => b.classList.remove("active"));
@@ -457,13 +477,12 @@
         state.cfg.chain = btn.dataset.chain;
         seen.clear();
         save();
-        const label = btn.dataset.chain === "robinhood" ? "🪶 Sadece Robinhood Chain" : btn.dataset.chain === "solana" ? "◎ Sadece Solana" : "🌐 Tüm Ağlar (Robinhood + Solana)";
+        const label = btn.dataset.chain === "robinhood" ? "🪶 Sadece Robinhood Chain" : btn.dataset.chain === "solana" ? "◎ Sadece Solana" : "🌐 Tüm Ağlar (Solana + Robinhood)";
         showToast(label);
         if (running) scanCycle();
       });
     });
 
-    // Sekmeler
     document.querySelectorAll(".tab").forEach(tab => {
       tab.addEventListener("click", () => {
         document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
@@ -495,9 +514,9 @@
       state.cfg.size = Number(document.getElementById("inSize").value) || 8;
       state.cfg.sl = Number(document.getElementById("inSl").value) || 8;
       state.cfg.trail = Number(document.getElementById("inTrail").value) || 15;
-      state.cfg.minLiq = Number(document.getElementById("inLiq").value) || 2000;
-      state.cfg.minMcap = Number(document.getElementById("inMcap").value) || 10000;
-      state.cfg.initBal = Number(document.getElementById("inInitBal").value) || 280;
+      state.cfg.minLiq = Number(document.getElementById("inLiq").value) ?? 50;
+      state.cfg.minMcap = Number(document.getElementById("inMcap").value) ?? 500;
+      state.cfg.initBal = Number(document.getElementById("inInitBal").value) || 5000;
       state.cfg.gemini = cleanKey(document.getElementById("inGemini").value);
       document.getElementById("inGemini").value = state.cfg.gemini;
       save();
@@ -535,7 +554,7 @@
       state.history = [{ t: "Start", v: keepCfg.initBal }];
       seen.clear();
       save();
-      showToast("🔄 Sıfırlandı ($" + keepCfg.initBal + ")");
+      showToast("🔄 Sıfırlandı ($" + keepCfg.initBal.toLocaleString() + ")");
     });
 
     document.getElementById("btnClearLog").addEventListener("click", () => {
@@ -549,41 +568,85 @@
       const csv = "\uFEFF" + rows.map(r => r.join(";")).join("\n");
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-      a.download = "grok_swarm_robinhood_solana.csv";
+      a.download = "grok_swarm_5000_pnl.csv";
       a.click();
       showToast("📥 CSV indirildi");
     });
 
-    // ROBINHOOD CHAIN + SOLANA ÇOKLU HAVUZ TARAMASI
-    async function fetchMultiChainUniverse() {
+    // Robinhood Chain On-Chain RPC Blok ve Transfer Tarayıcısı
+    async function scanRobinhoodOnChainRPC() {
+      const rpcUrl = "https://rpc.mainnet.chain.robinhood.com";
+      try {
+        const blkRes = await fetch(rpcUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_blockNumber", params: [] })
+        }).then(r => r.json());
+
+        if (!blkRes?.result) return [];
+        const latestBlock = parseInt(blkRes.result, 16);
+        state.stats.latestBlock = latestBlock;
+        const fromBlock = "0x" + Math.max(0, latestBlock - 500).toString(16);
+
+        const logsRes = await fetch(rpcUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            jsonrpc: "2.0", id: 2, method: "eth_getLogs",
+            params: [{
+              fromBlock,
+              toBlock: "latest",
+              topics: ["0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"]
+            }]
+          })
+        }).then(r => r.json());
+
+        const contracts = new Set();
+        (logsRes?.result || []).forEach(log => {
+          if (log.address) contracts.add(log.address.toLowerCase());
+        });
+        return [...contracts].slice(0, 80);
+      } catch {
+        return [];
+      }
+    }
+
+    // SOLANA + ROBINHOOD TÜM YAYINLANMIŞ MEME & DEX COİNLERİ TARAMASI
+    async function fetchAllMemesAndPools() {
       highlightNode("scout");
       const selectedChain = state.cfg.chain || "all";
 
       const rhQueries = [
-        "robinhood", "USDC", "WETH", "ETH", "PONS", "NOXA", "ODYSSEY", "OBS",
-        "NVDA", "AAPL", "TSLA", "AMZN", "META", "AMD", "COIN", "HOOD", "MEME", "AI"
+        "robinhood", "WETH", "USDC", "ETH", "4663", "HOOD", "PONS", "NOXA", "ODYSSEY", "OBS",
+        "PEPE", "DOGE", "CAT", "DOG", "MEME", "AI", "AGENT", "FROG", "MOON", "PUMP", "INU", "COIN"
       ];
       const solQueries = [
-        "SOL", "PUMP", "RAY", "AI", "MEME", "CAT", "DOG", "PEPE", "BONK", "WIF"
+        "SOL", "PUMP", "RAY", "JUP", "BONK", "WIF", "PEPE", "DOGE", "CAT", "DOG",
+        "MEME", "AI", "AGENT", "TRUMP", "FART", "POPCAT", "BOME", "MEW", "GOAT", "PNUT",
+        "ACT", "CHILLGUY", "MOON", "ELON", "APE", "WOJAK", "GOLD", "GEMS", "A", "E", "O"
       ];
 
       let queries = [];
       if (selectedChain === "robinhood") queries = rhQueries;
       else if (selectedChain === "solana") queries = solQueries;
-      else queries = [...rhQueries, ...solQueries];
+      else queries = [...new Set([...solQueries, ...rhQueries])];
 
       const urls = [
         "https://api.dexscreener.com/token-boosts/latest/v1",
         "https://api.dexscreener.com/token-boosts/top/v1",
         "https://api.dexscreener.com/token-profiles/latest/v1",
+        "https://api.dexscreener.com/community-takeovers/latest/v1",
         ...queries.map(q => `https://api.dexscreener.com/latest/dex/search?q=${encodeURIComponent(q)}`)
       ];
 
-      const pairMap = new Map();
-      const rhExtra = new Set();
-      const solExtra = new Set();
+      const [onChainAddrs, ...responses] = await Promise.all([
+        (selectedChain === "all" || selectedChain === "robinhood") ? scanRobinhoodOnChainRPC() : Promise.resolve([]),
+        ...urls.map(u => fetch(u).then(r => r.json()).catch(() => null))
+      ]);
 
-      const responses = await Promise.all(urls.map(u => fetch(u).then(r => r.json()).catch(() => null)));
+      const pairMap = new Map();
+      const rhExtra = new Set(onChainAddrs);
+      const solExtra = new Set();
 
       responses.forEach(res => {
         if (!res) return;
@@ -595,7 +658,7 @@
 
             const addr = p.baseToken?.address;
             if (!addr) return;
-            const key = `${cid}:${addr}`;
+            const key = `${cid}:${addr.toLowerCase()}`;
             const liq = Number(p.liquidity?.usd || 0);
             if (!pairMap.has(key) || liq > Number(pairMap.get(key).liquidity?.usd || 0)) {
               pairMap.set(key, p);
@@ -605,7 +668,7 @@
           res.forEach(item => {
             if (!item.tokenAddress) return;
             if (item.chainId === "robinhood" && (selectedChain === "all" || selectedChain === "robinhood")) {
-              rhExtra.add(item.tokenAddress);
+              rhExtra.add(item.tokenAddress.toLowerCase());
             }
             if (item.chainId === "solana" && (selectedChain === "all" || selectedChain === "solana")) {
               solExtra.add(item.tokenAddress);
@@ -614,16 +677,16 @@
         }
       });
 
-      // Boost/Profile adreslerini ağ bazında çek
-      for (const [cid, setObj] of [["robinhood", rhExtra], ["solana", solExtra]]) {
-        const arr = [...setObj].slice(0, 60);
+      // Ekstra token adreslerini 30'arlı paketler halinde çek (hem Solana hem Robinhood)
+      for (const [cid, setObj] of [["solana", solExtra], ["robinhood", rhExtra]]) {
+        const arr = [...setObj].slice(0, 150);
         for (let i = 0; i < arr.length; i += 30) {
           try {
             const r = await fetch(`https://api.dexscreener.com/tokens/v1/${cid}/${arr.slice(i, i + 30).join(",")}`).then(x => x.json());
             const list = Array.isArray(r) ? r : (r.pairs || []);
             list.forEach(p => {
               if (p.baseToken?.address) {
-                pairMap.set(`${cid}:${p.baseToken.address}`, p);
+                pairMap.set(`${cid}:${p.baseToken.address.toLowerCase()}`, p);
               }
             });
           } catch {}
@@ -631,16 +694,55 @@
       }
 
       const ignore = new Set([
-        "So11111111111111111111111111111111111111112",
-        "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-        "0x4200000000000000000000000000000000000006"
+        "so11111111111111111111111111111111111111112",
+        "epjfwdd5aufqssqem2qn1xzybapc8g4weggkzwytdt1v",
+        "0x4200000000000000000000000000000000000006",
+        "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
       ]);
 
-      const all = [...pairMap.values()].filter(p => !ignore.has(p.baseToken.address));
+      const all = [...pairMap.values()].filter(p => !ignore.has(p.baseToken.address.toLowerCase()));
       state.stats.rhPairs = all.filter(p => p.chainId === "robinhood").length;
       state.stats.solPairs = all.filter(p => p.chainId === "solana").length;
+
+      // Radar sekmesi için her iki ağdaki tüm coinleri en yeni & en hacimli olarak sırala
+      state.scannedList = all
+        .sort((a, b) => (b.pairCreatedAt || 0) - (a.pairCreatedAt || 0) || Number(b.volume?.h24 || 0) - Number(a.volume?.h24 || 0))
+        .slice(0, 250)
+        .map(p => ({
+          chain: p.chainId,
+          symbol: p.baseToken.symbol,
+          address: p.baseToken.address,
+          price: Number(p.priceUsd || 0),
+          liq: Number(p.liquidity?.usd || 0),
+          vol24: Number(p.volume?.h24 || 0),
+          dex: p.dexId || "dex"
+        }));
+
       return all;
     }
+
+    // Radar listesinden tek tuşla sanal alım yapma
+    window.buyFromRadar = function(idx) {
+      const t = state.scannedList[idx];
+      if (!t || t.price <= 0) return showToast("⚠️ Fiyat verisi yok");
+      if (state.cash < 10) return showToast("⚠️ Yetersiz nakit");
+      const invest = Math.min(state.cash, state.cash * (state.cfg.size / 100));
+      state.cash -= invest;
+      state.stats.passed++;
+      state.open.push({
+        chain: t.chain,
+        symbol: t.symbol,
+        address: t.address,
+        entry: t.price,
+        current: t.price,
+        peak: t.price,
+        invested: invest
+      });
+      recordEquity();
+      logEvent(t.chain === "robinhood" ? "ROBINHOOD" : "EXECUTOR", `MANUEL ALIM <b>$${t.symbol}</b> [${t.chain.toUpperCase()}] ($${invest.toFixed(2)})`);
+      showToast(`🚀 ALINDI (${t.chain.toUpperCase()}): $${t.symbol}`);
+      save();
+    };
 
     async function consultCouncil(pair, forceTopPick = false) {
       const symbol = pair.baseToken.symbol;
@@ -648,19 +750,18 @@
       const mcap = Number(pair.marketCap || pair.fdv || 0);
       const liq = Number(pair.liquidity?.usd || 0);
       const vol = Number(pair.volume?.h24 || 0);
-      const buys = pair.txns?.h24?.buys || 10;
-      const sells = pair.txns?.h24?.sells || 10;
-      const ch1h = pair.priceChange?.h1 || 0;
+      const buys = pair.txns?.h24?.buys || 5;
+      const sells = pair.txns?.h24?.sells || 5;
 
       highlightNode("bear");
-      await new Promise(r => setTimeout(r, 150));
+      await new Promise(r => setTimeout(r, 120));
       highlightNode("analyst");
 
       const apiKey = cleanKey(state.cfg.gemini);
       if (apiKey) {
         try {
           const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 9000);
+          const timeoutId = setTimeout(() => controller.abort(), 8000);
           const prompt = `Ağ: ${chainName}, Coin: $${symbol}, MCap: $${Math.round(mcap)}, Liq: $${Math.round(liq)}, 24s Hacim: $${Math.round(vol)}, Alım/Satım: ${buys}/${sells}.
 Sadece JSON yanıt ver: {"bear":"kısa risk","analyst":"analiz","decision":"EXECUTE veya VETO","chief":"karar"}`;
 
@@ -688,15 +789,14 @@ Sadece JSON yanıt ver: {"bear":"kısa risk","analyst":"analiz","decision":"EXEC
       }
 
       const ratio = buys / Math.max(1, sells);
-      const volLiq = vol / Math.max(1, liq);
-      const approved = forceTopPick || (ratio >= 0.90 && volLiq >= 0.15);
+      const approved = forceTopPick || ratio >= 0.85;
       highlightNode("chief");
 
       return {
         approved,
-        bear: `[${chainName}] Likidite $${Math.round(liq).toLocaleString()} seviyesinde; ani kayma (slippage) riski mevcut.`,
-        analyst: `24s Alım/Satım oranı ${ratio.toFixed(2)}x ve Hacim $${Math.round(vol).toLocaleString()} ile likidite akışı güçlü.`,
-        chief: approved ? `EXECUTE: ${chainName} üzerinde alıcı momentumu (${ratio.toFixed(2)}x) onaylandı.` : `VETO: Satıcı baskısı yüksek (${ratio.toFixed(2)}x).`
+        bear: `[${chainName}] Likidite $${Math.round(liq).toLocaleString()} seviyesinde; meme coin volatilitesi yüksek.`,
+        analyst: `24s Alım/Satım oranı ${ratio.toFixed(2)}x ve Hacim $${Math.round(vol).toLocaleString()} ile havuz aktif.`,
+        chief: approved ? `EXECUTE: ${chainName} üzerinde alıcı momentumu onaylandı.` : `VETO: Satıcı baskısı yüksek (${ratio.toFixed(2)}x).`
       };
     }
 
@@ -767,13 +867,13 @@ Sadece JSON yanıt ver: {"bear":"kısa risk","analyst":"analiz","decision":"EXEC
     async function scanCycle() {
       if (busy) return;
       busy = true;
-      document.getElementById("statusLabel").innerText = "Taranıyor...";
+      document.getElementById("statusLabel").innerText = "Tam Tarama...";
 
       try {
         await updateOpenTrades();
-        const pairs = await fetchMultiChainUniverse();
+        const pairs = await fetchAllMemesAndPools();
         state.stats.batch = pairs.length;
-        logEvent("SCOUT", `Toplam ${pairs.length} havuz çekildi (Robinhood: ${state.stats.rhPairs} | Solana: ${state.stats.solPairs})`);
+        logEvent("SCOUT", `Toplam <b>${pairs.length}</b> coin tarandı (Solana: ${state.stats.solPairs} | Robinhood: ${state.stats.rhPairs})`);
 
         highlightNode("filter");
         const now = Date.now();
@@ -781,18 +881,16 @@ Sadece JSON yanıt ver: {"bear":"kısa risk","analyst":"analiz","decision":"EXEC
           if (now - ts > 600000) seen.delete(k);
         }
 
-        const openAddrs = new Set(state.open.map(o => `${o.chain}:${o.address}`));
+        const openAddrs = new Set(state.open.map(o => `${o.chain}:${o.address.toLowerCase()}`));
         const candidates = [];
 
-        // Robinhood Chain seçiliyse ve likidite düşükse eşiği otomatik esnet
-        const isRhMode = state.cfg.chain === "robinhood";
-        const effectiveMinLiq = isRhMode ? Math.min(state.cfg.minLiq, 500) : state.cfg.minLiq;
-        const effectiveMinMcap = isRhMode ? Math.min(state.cfg.minMcap, 2000) : state.cfg.minMcap;
+        const minLiq = state.cfg.minLiq;
+        const minMcap = state.cfg.minMcap;
 
         for (const p of pairs) {
-          const uniq = `${p.chainId}:${p.baseToken.address}`;
+          const uniq = `${p.chainId}:${p.baseToken.address.toLowerCase()}`;
           if (openAddrs.has(uniq)) continue;
-          if (seen.has(uniq) && pairs.length > 25) continue;
+          if (seen.has(uniq) && pairs.length > 30) continue;
           seen.set(uniq, now);
           state.stats.scanned++;
           document.getElementById("lastCoinScanned").innerText = `$${p.baseToken.symbol} (${p.chainId === "robinhood" ? "RH" : "SOL"})`;
@@ -801,21 +899,22 @@ Sadece JSON yanıt ver: {"bear":"kısa risk","analyst":"analiz","decision":"EXEC
           const liq = Number(p.liquidity?.usd || 0);
           const price = Number(p.priceUsd || 0);
 
-          if ((mcap > 0 && mcap < effectiveMinMcap) || liq < effectiveMinLiq || price <= 0) {
+          if ((mcap > 0 && mcap < minMcap) || liq < minLiq || price <= 0) {
             state.stats.killed++;
             continue;
           }
           candidates.push(p);
         }
 
-        candidates.sort((a, b) => Number(b.volume?.h24 || 0) - Number(a.volume?.h24 || 0));
-        const topCandidates = candidates.slice(0, 5);
+        // En yeni yayınlanan veya en yüksek hacimli ilk 6 adayı konseye sok
+        candidates.sort((a, b) => (b.pairCreatedAt || 0) - (a.pairCreatedAt || 0) || Number(b.volume?.h24 || 0) - Number(a.volume?.h24 || 0));
+        const topCandidates = candidates.slice(0, 6);
 
         for (let idx = 0; idx < topCandidates.length; idx++) {
           const cand = topCandidates[idx];
           const sym = cand.baseToken.symbol;
           const cid = cand.chainId;
-          const forcePick = (state.open.length < 2 && idx === 0);
+          const forcePick = (state.open.length < 3 && idx < 2);
           const verdict = await consultCouncil(cand, forcePick);
 
           state.debates.unshift({
@@ -827,7 +926,7 @@ Sadece JSON yanıt ver: {"bear":"kısa risk","analyst":"analiz","decision":"EXEC
             analyst: verdict.analyst,
             chief: verdict.chief
           });
-          if (state.debates.length > 25) state.debates.pop();
+          if (state.debates.length > 30) state.debates.pop();
 
           if (!verdict.approved) {
             state.stats.vetoed++;
@@ -835,7 +934,7 @@ Sadece JSON yanıt ver: {"bear":"kısa risk","analyst":"analiz","decision":"EXEC
             continue;
           }
 
-          if (state.open.length < 5 && state.cash >= 10) {
+          if (state.open.length < 6 && state.cash >= 20) {
             const invest = state.cash * (state.cfg.size / 100);
             state.cash -= invest;
             state.stats.passed++;
@@ -875,7 +974,7 @@ Sadece JSON yanıt ver: {"bear":"kısa risk","analyst":"analiz","decision":"EXEC
         btn.classList.add("active");
         dot.classList.remove("off");
         document.getElementById("statusLabel").innerText = "Canlı İzliyor";
-        showToast("🚀 Swarm 6-Agent Başlatıldı!");
+        showToast("🚀 Tam Ağ Taraması Başlatıldı!");
         scanCycle();
         loopId = setInterval(scanCycle, 20000);
       } else {
@@ -889,7 +988,7 @@ Sadece JSON yanıt ver: {"bear":"kısa risk","analyst":"analiz","decision":"EXEC
     });
 
     document.getElementById("btnScanNow").addEventListener("click", () => {
-      showToast("↻ Robinhood & Solana Taranıyor...");
+      showToast("↻ Solana & Robinhood Tüm Memeler Taranıyor...");
       scanCycle();
     });
 
@@ -932,12 +1031,12 @@ Sadece JSON yanıt ver: {"bear":"kısa risk","analyst":"analiz","decision":"EXEC
       const diff = totalEq - state.cfg.initBal;
       const diffPct = (diff / state.cfg.initBal) * 100;
 
-      document.getElementById("equityDisplay").innerText = `$${totalEq.toFixed(2)}`;
+      document.getElementById("equityDisplay").innerText = `$${totalEq.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
       const pnlEl = document.getElementById("pnlDisplay");
       pnlEl.innerText = `${diff >= 0 ? "+" : ""}$${diff.toFixed(2)} (${diffPct.toFixed(2)}%)`;
       pnlEl.className = "equity-pnl mono" + (diff < 0 ? " neg" : "");
-      document.getElementById("equitySub").innerText = `Equity • $${state.cfg.initBal} başlangıç • ${state.cfg.size}% max size`;
-      document.getElementById("cashLabel").innerText = `Nakit: $${state.cash.toFixed(2)}`;
+      document.getElementById("equitySub").innerText = `Equity • $${state.cfg.initBal.toLocaleString()} deneme kredisi • ${state.cfg.size}% max size`;
+      document.getElementById("cashLabel").innerText = `Nakit: $${state.cash.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
       document.getElementById("batchInfo").innerText = `${state.stats.batch} HAVUZ TARANDI`;
       document.getElementById("stat-scout").innerText = `${state.stats.scanned} incelendi`;
@@ -947,14 +1046,42 @@ Sadece JSON yanıt ver: {"bear":"kısa risk","analyst":"analiz","decision":"EXEC
       document.getElementById("stat-risk").innerText = `-${state.cfg.sl}% / +${state.cfg.trail}%`;
       document.getElementById("stat-chief").innerText = `${state.stats.passed} işlem`;
 
-      document.getElementById("pill-rh").innerText = `${state.stats.rhPairs || 0} pairs`;
-      document.getElementById("pill-sol").innerText = `${state.stats.solPairs || 0} pairs`;
-      document.getElementById("pill-filter").innerText = `${state.stats.killed} killed`;
+      document.getElementById("pill-sol").innerText = `${state.stats.solPairs || 0} pools`;
+      document.getElementById("pill-rh").innerText = `${state.stats.rhPairs || 0} pools`;
+      document.getElementById("pill-rpc").innerText = `Blok: #${state.stats.latestBlock || "-"}`;
       document.getElementById("pill-exec").innerText = `${state.open.length} active`;
 
+      const listLen = (state.scannedList || []).length;
+      document.getElementById("tabRadarCount").innerText = listLen;
       document.getElementById("tabOpenCount").innerText = state.open.length;
       document.getElementById("tabDebateCount").innerText = state.debates.length;
+      document.getElementById("radarTotalLabel").innerText = `${listLen} COİN BULUNDU`;
 
+      // Radar Listesi (Solana + Robinhood Tüm Yayınlanmış Coinler)
+      const radarDiv = document.getElementById("allTokensList");
+      if (listLen) {
+        radarDiv.innerHTML = state.scannedList.map((t, idx) => {
+          const isRh = t.chain === "robinhood";
+          const linkCol = isRh ? "var(--rh-lime)" : "var(--green)";
+          const tagHtml = isRh ? `<span class="chain-tag tag-rh">RH</span>` : `<span class="chain-tag tag-sol">SOL</span>`;
+          return `
+            <div class="desk-row">
+              <div style="min-width:0; flex:1;">
+                <div>
+                  <a href="https://dexscreener.com/${t.chain}/${t.address}" target="_blank" style="color:${linkCol}; font-weight:700; text-decoration:none;">$${t.symbol} ↗</a>
+                  ${tagHtml}
+                </div>
+                <div class="mono" style="font-size:10.5px; color:var(--muted); margin-top:2px;">
+                  Fiyat: $${t.price < 0.01 ? t.price.toFixed(6) : t.price.toFixed(3)} • Liq: $${Math.round(t.liq).toLocaleString()} • 24s: $${Math.round(t.vol24).toLocaleString()}
+                </div>
+              </div>
+              <button onclick="buyFromRadar(${idx})" style="padding:6px 10px; font-size:11px; border-color:rgba(16,185,129,0.35); color:var(--green);">+ Al</button>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Açık Pozisyonlar
       const openDiv = document.getElementById("openPositionsList");
       if (!state.open.length) {
         openDiv.innerHTML = `<div style="color:var(--muted); font-size:12px;">Henüz açık pozisyon yok.</div>`;
@@ -984,6 +1111,7 @@ Sadece JSON yanıt ver: {"bear":"kısa risk","analyst":"analiz","decision":"EXEC
         }).join("");
       }
 
+      // Kapanan İşlemler
       let realized = 0, wins = 0;
       const coinTotals = {};
       const closedDiv = document.getElementById("closedTradesList");
@@ -1022,6 +1150,7 @@ Sadece JSON yanıt ver: {"bear":"kısa risk","analyst":"analiz","decision":"EXEC
           </div>`).join("");
       }
 
+      // Konsey Tartışmaları
       const debateDiv = document.getElementById("debateFeed");
       if (state.debates.length) {
         debateDiv.innerHTML = state.debates.map(d => {
