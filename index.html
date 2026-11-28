@@ -3,476 +3,586 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>OBS QUANT // Hızlı 64-Ajan & Perp Terminal</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <title>GROK QUANT // 64-Agent Autonomous Spot & Perp Terminal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.2/ethers.umd.min.js"></script>
   <style>
     :root {
-      --bg: #070a10;
-      --panel: #0e1420;
-      --panel-2: #141c2c;
-      --line: rgba(148, 163, 184, 0.14);
-      --line-hi: rgba(163, 230, 53, 0.42);
-      --lime: #a3e635;
-      --lime-bg: rgba(163, 230, 53, 0.12);
-      --cyan: #38bdf8;
-      --cyan-bg: rgba(56, 189, 248, 0.12);
+      --bg: #05080f;
+      --surface: rgba(13, 20, 31, 0.9);
+      --surface-2: rgba(20, 30, 46, 0.95);
+      --surface-3: rgba(9, 14, 23, 0.97);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(204, 255, 0, 0.36);
+      --lime: #ccff00;
+      --lime-soft: rgba(204, 255, 0, 0.14);
+      --lime-glow: rgba(204, 255, 0, 0.24);
       --emerald: #10b981;
-      --red: #f43f5e;
+      --cyan: #22d3ee;
+      --purple: #a78bfa;
       --amber: #f59e0b;
-      --violet: #a78bfa;
-      --text: #f1f5f9;
+      --red: #f43f5e;
+      --text: #f8fafc;
       --muted: #94a3b8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: radial-gradient(circle at 50% -15%, rgba(163, 230, 53, 0.08), transparent 55%), var(--bg);
+      background: var(--bg);
       color: var(--text);
-      font-family: 'Inter', system-ui, sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       min-height: 100vh;
-      padding: 14px 14px 56px;
+      overflow-x: hidden;
+      padding-bottom: 64px;
+      position: relative;
+      line-height: 1.45;
+    }
+    .aurora-bg {
+      position: fixed; inset: 0; z-index: -2;
+      background:
+        radial-gradient(ellipse 80% 48% at 50% -10%, rgba(204, 255, 0, 0.08), transparent 65%),
+        radial-gradient(ellipse 60% 45% at 10% 90%, rgba(16, 185, 129, 0.08), transparent 60%),
+        radial-gradient(ellipse 60% 45% at 90% 85%, rgba(167, 139, 250, 0.08), transparent 60%),
+        var(--bg);
+    }
+    .grid-overlay {
+      position: fixed; inset: 0; z-index: -1;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: radial-gradient(ellipse at center, black 35%, transparent 90%);
     }
     .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
-    .wrap { max-width: 1240px; margin: 0 auto; }
+    .display { font-family: 'Space Grotesk', sans-serif; }
 
-    /* Top bar */
+    .ticker-wrap {
+      width: 100%; background: rgba(6, 10, 17, 0.96);
+      border-bottom: 1px solid var(--border); overflow: hidden;
+      padding: 8px 0; margin-bottom: 16px;
+    }
+    .ticker-track {
+      display: flex; gap: 22px; white-space: nowrap;
+      animation: tickerScroll 28s linear infinite;
+      font-size: 11px; color: var(--muted);
+    }
+    @keyframes tickerScroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+    .container { max-width: 1220px; margin: 0 auto; padding: 0 14px; }
+    .glass-card {
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38);
+    }
+
     .topbar {
-      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
-      background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 12px 16px;
-      margin-bottom: 12px;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px; margin-bottom: 12px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .logo {
-      width: 38px; height: 38px; border-radius: 10px;
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo {
+      width: 44px; height: 44px; border-radius: 13px;
       background: linear-gradient(135deg, var(--lime), var(--emerald));
-      color: #06090f; font-weight: 800; font-size: 13px;
-      display: flex; align-items: center; justify-content: center;
+      color: #04070c; display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 15px; box-shadow: 0 0 22px var(--lime-glow);
     }
-    .title { font-size: 16px; font-weight: 800; letter-spacing: -0.2px; }
-    .sub { font-size: 11px; color: var(--muted); }
-    .pill {
-      display: inline-flex; align-items: center; gap: 7px;
-      padding: 6px 12px; border-radius: 999px; font-size: 11px; font-weight: 700;
-      background: rgba(148, 163, 184, 0.1); border: 1px solid var(--line); color: var(--muted);
+    .brand-title { font-size: 19px; font-weight: 700; letter-spacing: -0.35px; }
+    .brand-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .status-badge {
+      display: flex; align-items: center; gap: 8px;
+      padding: 7px 14px; border-radius: 99px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: var(--emerald); font-size: 11.5px; font-weight: 700;
     }
-    .pill.live { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.4); color: var(--emerald); }
-    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .dot-live { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); animation: ping 1s infinite; }
+    .dot-live.paused { background: var(--amber); animation: none; }
+    @keyframes ping { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.45); opacity: 0.45; } }
 
-    /* Balance & KPI strip */
-    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
-    @media (max-width: 900px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 520px) { .grid-4 { grid-template-columns: 1fr; } }
-
-    .card {
-      background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px;
-      margin-bottom: 12px;
+    .wallet-strip {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px;
+      background: linear-gradient(90deg, rgba(204, 255, 0, 0.08), rgba(34, 211, 238, 0.07));
+      border: 1px solid var(--border-strong); border-radius: 15px;
+      padding: 11px 14px; margin-bottom: 14px;
     }
-    .stat-label { font-size: 10.5px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
-    .stat-val { font-size: 20px; font-weight: 800; margin-top: 4px; }
-    .stat-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
 
-    /* Main split */
-    .main-grid { display: grid; grid-template-columns: 1.05fr 1.35fr; gap: 12px; margin-bottom: 12px; }
-    @media (max-width: 920px) { .main-grid { grid-template-columns: 1fr; } }
+    .kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (max-width: 820px) { .kpi-strip { grid-template-columns: repeat(2, 1fr); } }
+    .kpi-box { background: var(--surface-3); border: 1px solid var(--border); border-radius: 14px; padding: 11px 13px; }
+    .kpi-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .kpi-val { font-size: 15px; font-weight: 800; margin-top: 3px; }
 
-    .controls-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
-    .seg { display: inline-flex; background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 2px; }
+    .hero-grid { display: grid; grid-template-columns: 1.08fr 1.22fr; gap: 16px; align-items: stretch; }
+    @media (max-width: 880px) { .hero-grid { grid-template-columns: 1fr; } }
+
+    .seg-control {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: var(--surface-3); border: 1px solid var(--border);
+      padding: 4px; border-radius: 12px; margin-bottom: 9px;
+    }
+    .seg-control.three { grid-template-columns: repeat(3, 1fr); }
     .seg-btn {
-      padding: 6px 11px; border-radius: 8px; font-size: 11px; font-weight: 700; color: var(--muted);
-      cursor: pointer; border: none; background: transparent;
+      text-align: center; padding: 8px 8px; border-radius: 9px;
+      font-size: 11px; font-weight: 700; color: var(--muted); cursor: pointer;
     }
-    .seg-btn.active { background: var(--lime-bg); color: var(--lime); }
-    .seg-btn.active.cyan { background: var(--cyan-bg); color: var(--cyan); }
+    .seg-btn.active.lime { background: var(--lime-soft); color: var(--lime); border: 1px solid rgba(204, 255, 0, 0.38); }
+    .seg-btn.active.cyan { background: rgba(34, 211, 238, 0.16); color: var(--cyan); border: 1px solid rgba(34, 211, 238, 0.38); }
+
+    .equity-big {
+      font-size: 33px; font-weight: 800; letter-spacing: -1px;
+      background: linear-gradient(90deg, #ffffff, #cbd5e1);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin: 4px 0 6px;
+    }
+    .pnl-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 8px;
+      font-size: 11.5px; font-weight: 700;
+      background: var(--lime-soft); color: var(--lime);
+    }
+
+    .split-account-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    @media (max-width: 600px) { .split-account-bar { grid-template-columns: 1fr; } }
+    .account-box { background: var(--surface-3); border: 1px solid var(--border); border-radius: 13px; padding: 10px 12px; }
+    .account-box.live-box { border-color: rgba(204, 255, 0, 0.35); }
+    .account-box.paper-box { border-color: rgba(34, 211, 238, 0.35); }
+    .account-box-title { font-size: 10px; font-weight: 800; text-transform: uppercase; }
+    .account-box-main { font-size: 15px; font-weight: 800; margin-top: 2px; }
+    .account-box-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+    .cta-row { display: grid; grid-template-columns: 1.5fr 1fr 1fr 0.85fr; gap: 8px; margin-top: 12px; }
+    @media (max-width: 560px) { .cta-row { grid-template-columns: 1fr 1fr; } }
 
     button {
-      background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
-      padding: 8px 12px; border-radius: 10px; font-size: 11.5px; font-weight: 700;
-      cursor: pointer; transition: 0.12s ease;
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      padding: 9px 11px; border-radius: 11px; font-weight: 700; font-size: 11.5px;
+      cursor: pointer; transition: 0.14s ease; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
     }
-    button:hover { border-color: rgba(241, 245, 249, 0.3); }
-    button.primary { background: var(--lime); color: #06090f; border: none; font-weight: 800; }
-    button.primary.running { background: rgba(245, 158, 11, 0.18); color: var(--amber); border: 1px solid var(--amber); }
-    button.danger { background: rgba(244, 63, 94, 0.14); color: #fda4af; border-color: rgba(244, 63, 94, 0.35); }
-    button.cyan-btn { background: var(--cyan-bg); color: var(--cyan); border-color: rgba(56, 189, 248, 0.35); }
-
-    canvas#chartCanvas { width: 100%; height: 190px; display: block; border-radius: 10px; background: var(--panel-2); }
-
-    /* Tabs */
-    .tabs {
-      display: flex; gap: 6px; overflow-x: auto; background: var(--panel);
-      border: 1px solid var(--line); border-radius: 14px; padding: 5px; margin-bottom: 12px;
+    button:hover { border-color: rgba(248, 250, 252, 0.3); }
+    button.btn-primary {
+      background: linear-gradient(135deg, var(--lime), #a3e635);
+      color: #04070c; border: none; font-weight: 800; box-shadow: 0 6px 20px var(--lime-glow);
     }
-    .tab {
-      padding: 8px 14px; border-radius: 10px; font-size: 12px; font-weight: 700;
-      color: var(--muted); cursor: pointer; white-space: nowrap;
+    button.btn-primary.running { background: rgba(245, 158, 11, 0.18); color: var(--amber); border: 1px solid var(--amber); box-shadow: none; }
+    button.btn-sell { background: rgba(244, 63, 94, 0.16); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.42); }
+    button.btn-perp { background: rgba(167, 139, 250, 0.18); color: #e9d5ff; border: 1px solid rgba(167, 139, 250, 0.45); }
+
+    .chart-panel {
+      background: var(--surface-3); border: 1px solid var(--border);
+      border-radius: 16px; padding: 13px; display: flex; flex-direction: column; justify-content: space-between;
     }
-    .tab.active { background: var(--lime-bg); color: var(--lime); }
-    .pane { display: none; }
-    .pane.active { display: block; }
+    .chart-header { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+    canvas#liveEquityCanvas { width: 100%; height: 185px; display: block; }
 
-    /* Compact 64-agent matrix */
-    .agents-bar {
-      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
-      margin-bottom: 10px; font-size: 11.5px;
+    .nav-tabs {
+      display: flex; gap: 6px; background: var(--surface);
+      border: 1px solid var(--border); padding: 6px; border-radius: 15px;
+      margin-bottom: 14px; overflow-x: auto;
     }
-    .agents-grid {
-      display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px;
+    .nav-tab {
+      flex: 1; text-align: center; padding: 9px 11px; border-radius: 10px;
+      font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; white-space: nowrap;
     }
-    @media (max-width: 1024px) { .agents-grid { grid-template-columns: repeat(4, 1fr); } }
-    @media (max-width: 560px) { .agents-grid { grid-template-columns: repeat(2, 1fr); } }
-    .ag-tile {
-      background: var(--panel-2); border: 1px solid var(--line); border-radius: 9px;
-      padding: 7px 8px; font-size: 10.5px; cursor: pointer; transition: 0.1s ease;
+    .nav-tab.active {
+      background: linear-gradient(135deg, rgba(204, 255, 0, 0.16), rgba(16, 185, 129, 0.12));
+      color: var(--text); border: 1px solid rgba(204, 255, 0, 0.35);
     }
-    .ag-tile:hover { border-color: rgba(241, 245, 249, 0.3); }
-    .ag-tile.ok { border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.06); }
-    .ag-tile.no { border-color: rgba(244, 63, 94, 0.35); }
-    .ag-tile.sel { outline: 1px solid var(--cyan); }
-    .ag-head { display: flex; justify-content: space-between; font-weight: 800; font-size: 10px; }
-    .ag-sub { color: var(--muted); font-size: 9.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    .view-sec { display: none; }
+    .view-sec.active { display: block; }
 
-    /* Tables & lists */
-    .table-wrap { overflow-x: auto; max-height: 420px; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { padding: 9px 8px; border-bottom: 1px solid var(--line); text-align: left; }
-    th { font-size: 10.5px; color: var(--muted); text-transform: uppercase; position: sticky; top: 0; background: var(--panel); }
-    tr.click-row { cursor: pointer; }
-    tr.click-row:hover td { background: rgba(163, 230, 53, 0.05); }
-
-    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    @media (max-width: 860px) { .two-col { grid-template-columns: 1fr; } }
-
-    .pos-item {
-      background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px;
-      padding: 10px 12px; margin-bottom: 8px; font-size: 11.5px;
+    .agents-64-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 7px; }
+    @media (max-width: 1060px) { .agents-64-grid { grid-template-columns: repeat(4, 1fr); } }
+    @media (max-width: 560px) { .agents-64-grid { grid-template-columns: repeat(2, 1fr); } }
+    .agent-card {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px; cursor: pointer; position: relative;
     }
-    .pos-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 700; }
-    .pos-meta { color: var(--muted); font-size: 10.5px; margin-top: 4px; }
-    .pos-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; align-items: center; }
+    .agent-card.voted-ok { border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.05); }
+    .agent-card.voted-no { border-color: rgba(244, 63, 94, 0.35); }
+    .agent-card.selected-agent { border-color: var(--cyan); box-shadow: 0 0 12px rgba(34, 211, 238, 0.2); }
+    .ag-top { display: flex; justify-content: space-between; font-size: 9.5px; font-weight: 800; }
+    .ag-name { font-size: 10.5px; font-weight: 700; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ag-layer { font-size: 9px; color: var(--muted); }
 
-    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
-    label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
-    input, select, textarea {
-      width: 100%; background: var(--panel-2); border: 1px solid var(--line); color: var(--text);
-      padding: 8px 10px; border-radius: 9px; font-size: 12px; font-family: 'JetBrains Mono', monospace;
+    .split-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 860px) { .split-grid { grid-template-columns: 1fr; } }
+    .lane-box { background: var(--surface-3); border: 1px solid var(--border); border-radius: 14px; padding: 13px; }
+    .lane-box.live { border-color: rgba(204, 255, 0, 0.32); }
+    .lane-box.paper { border-color: rgba(34, 211, 238, 0.32); }
+    .lane-box.perp { border-color: rgba(167, 139, 250, 0.36); }
+
+    .pos-card {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 11px; margin-bottom: 9px; font-size: 11.5px;
     }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--lime-hi); }
+    .tag { font-size: 9.5px; padding: 2px 6px; border-radius: 5px; font-weight: 800; display: inline-block; }
+    .tag-live { background: rgba(204, 255, 0, 0.16); color: var(--lime); }
+    .tag-paper { background: rgba(34, 211, 238, 0.16); color: var(--cyan); }
+    .tag-perp { background: rgba(167, 139, 250, 0.2); color: #e9d5ff; }
+    .tag-long { background: rgba(16, 185, 129, 0.2); color: var(--emerald); }
+    .tag-short { background: rgba(244, 63, 94, 0.2); color: #fda4af; }
 
-    .log-box { max-height: 220px; overflow-y: auto; font-size: 11px; }
-    .log-line { padding: 5px 0; border-bottom: 1px solid rgba(148, 163, 184, 0.07); }
+    .row-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 9px 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 11.5px; gap: 8px;
+    }
+    .radar-item { cursor: pointer; border-radius: 10px; }
+    .radar-item:hover { background: rgba(204, 255, 0, 0.06); }
 
+    .form-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 600px) { .form-2 { grid-template-columns: 1fr; } }
+    .inp-grp label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .inp-grp input, .inp-grp select, .inp-grp textarea {
+      width: 100%; background: var(--surface-3); border: 1px solid var(--border);
+      color: var(--text); padding: 9px 10px; border-radius: 9px;
+      font-size: 12px; font-family: 'JetBrains Mono', monospace;
+    }
+
+    .feed-scroll { max-height: 260px; overflow-y: auto; }
     #toast {
-      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(80px);
-      background: var(--lime); color: #06090f; font-weight: 800; font-size: 12px;
-      padding: 9px 18px; border-radius: 999px; transition: 0.2s ease; z-index: 99;
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(90px);
+      background: var(--lime); color: #04070c; font-weight: 800; font-size: 12px;
+      padding: 10px 20px; border-radius: 99px; z-index: 9999; transition: 0.22s ease;
     }
     #toast.show { transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
+  <div class="aurora-bg"></div>
+  <div class="grid-overlay"></div>
   <div id="toast">Hazır</div>
-  <div class="wrap">
-    <!-- ÜST BAR -->
+
+  <div class="ticker-wrap mono">
+    <div class="ticker-track" id="liveTicker">
+      <span>🤖 64-AGENT AUTONOMOUS SPOT & PERP ENGINE</span><span>•</span>
+      <span>⚡ INSTANT PROFIT LOCK (SPOT & 1x–20x FUTURES)</span><span>•</span>
+      <span>🛡️ MIN $7,500 LIQUIDITY SHIELD</span>
+    </div>
+  </div>
+
+  <div class="container">
     <div class="topbar">
       <div class="brand">
-        <div class="logo mono">64X</div>
+        <div class="brand-logo display">64</div>
         <div>
-          <div class="title">OBS QUANT <span style="color:var(--lime);">TERMINAL</span></div>
-          <div class="sub mono">Hızlı 64-Ajan Motoru • Gerçek & Deneme Canlı Bakiye • Min $7.500 Likidite • Vadeli 1x–20x</div>
+          <div class="brand-title display">GROK QUANT <span style="color:var(--lime);">// 64-AGENT & AI PERP</span></div>
+          <div class="brand-sub mono">Otonom Spot + Otonom Vadeli (1x–20x) • Direkt Kâr Kilitleme • Min $7.500 Likidite</div>
         </div>
       </div>
-      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-        <span class="mono sub" id="addrBadge">Cüzdan: Bağlı değil</span>
-        <div class="pill mono" id="statusPill"><span class="dot"></span><span id="statusText">BEKLEMEDE</span></div>
+      <div class="status-badge mono">
+        <div class="dot-live paused" id="pulseDot"></div>
+        <span id="statusLabel">SİSTEM HAZIR</span>
       </div>
     </div>
 
-    <!-- 4 ANA BAKİYE & TELEMETRİ KARTI -->
-    <div class="grid-4 mono">
-      <div class="card" style="margin-bottom:0; border-color:rgba(163,230,53,0.3);">
-        <div class="stat-label" style="color:var(--lime);">⚡ Gerçek Bakiye (Robinhood)</div>
-        <div class="stat-val" id="liveEqVal">$0.0000</div>
-        <div class="stat-sub" id="liveEqSub">0.000000 ETH • Net: $0.0000</div>
+    <div class="wallet-strip mono">
+      <div style="font-size:11px;">
+        <span style="color:var(--lime); font-weight:800;">⚡ CÜZDAN:</span>
+        <span id="walletBadge" style="color:var(--amber); font-weight:700; margin-left:6px;">BAĞLANMADI (Cüzdan Sekmesinden Bağla)</span>
       </div>
-      <div class="card" style="margin-bottom:0; border-color:rgba(56,189,248,0.3);">
-        <div class="stat-label" style="color:var(--cyan);">🧪 Deneme Bakiye (Canlı Simülasyon)</div>
-        <div class="stat-val" id="paperEqVal">$0.1300</div>
-        <div class="stat-sub" id="paperEqSub">Nakit: $0.1300 • Açık+Net: +$0.0000</div>
-      </div>
-      <div class="card" style="margin-bottom:0;">
-        <div class="stat-label">🤖 64 Ajan Onayı</div>
-        <div class="stat-val" style="color:var(--emerald);" id="agentScoreVal">0 / 64</div>
-        <div class="stat-sub" id="agentCycleSub">Tepki: ~2ms • 0 havuz</div>
-      </div>
-      <div class="card" style="margin-bottom:0;">
-        <div class="stat-label">📊 Kazanma & Gaz Tabanı</div>
-        <div class="stat-val" style="color:var(--amber);" id="winRateVal">0.0%</div>
-        <div class="stat-sub" id="gasFloorSub">Çıkış eşiği: $0.0014</div>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span id="topLiveBadge" style="color:var(--emerald); font-weight:700; font-size:11px;">Gerçek: $0.0000</span>
+        <span id="topPaperBadge" style="color:var(--cyan); font-weight:700; font-size:11px;">Deneme: $0.1300</span>
+        <button onclick="refreshBalances()" style="padding:5px 10px; font-size:10.5px;">↻ Yenile</button>
       </div>
     </div>
 
-    <!-- KONTROL & EĞRİ -->
-    <div class="main-grid" style="margin-top:12px;">
-      <div class="card" style="margin-bottom:0;">
-        <div class="controls-row">
-          <div class="seg mono">
-            <button class="seg-btn active" data-mode="auto_live">⚡ Gerçek</button>
-            <button class="seg-btn cyan" data-mode="paper">🧪 Deneme</button>
-          </div>
-          <div class="seg mono">
-            <button class="seg-btn active" data-chain="robinhood">Robinhood</button>
-            <button class="seg-btn" data-chain="all">Tümü</button>
-            <button class="seg-btn" data-chain="solana">Solana</button>
-          </div>
-        </div>
+    <div class="kpi-strip mono">
+      <div class="kpi-box">
+        <div class="kpi-label">64 Ajan Konseyi</div>
+        <div class="kpi-val" style="color:var(--lime);" id="kpiConsensus">0 / 64</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">Direkt Kâr Al (Spot / Perp)</div>
+        <div class="kpi-val" style="color:var(--emerald);" id="kpiTpTargets">+%10 / +%12</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">Kazanma Oranı</div>
+        <div class="kpi-val" style="color:var(--amber);" id="kpiWinRate">0.0%</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">Güvenli Havuz / Taranan</div>
+        <div class="kpi-val" style="color:var(--cyan);" id="kpiPools">0 / 0</div>
+      </div>
+    </div>
 
-        <div class="controls-row mono">
-          <button class="primary" id="btnToggle">▶ Avı Başlat</button>
-          <button id="btnScan">↻ Şimdi Tara</button>
-          <button id="btnRefresh">₿ Bakiye Yenile</button>
-          <button id="btnCsv">📥 CSV</button>
-          <button class="danger" id="btnReset">Sıfırla</button>
-        </div>
+    <!-- HERO KART -->
+    <div class="glass-card">
+      <div class="hero-grid">
+        <div>
+          <div class="seg-control mono">
+            <div class="seg-btn active lime" data-mode="auto_live">⚡ GERÇEK MOD (CÜZDAN)</div>
+            <div class="seg-btn cyan" data-mode="paper">🧪 DENEME MODU ($0.13)</div>
+          </div>
 
-        <div class="form-grid mono" style="margin-top:10px;">
+          <div class="seg-control three mono">
+            <div class="seg-btn active lime" data-chain="robinhood">🪶 ROBINHOOD</div>
+            <div class="seg-btn" data-chain="all">🌐 TÜM AĞLAR</div>
+            <div class="seg-btn" data-chain="solana">◎ SOLANA</div>
+          </div>
+
+          <div class="mono" style="font-size:11px; color:var(--muted); margin-top:4px;" id="equitySub">
+            Aktif Mod Canlı Portföy Değeri
+          </div>
+          <div class="equity-big mono" id="equityDisplay">$0.0000</div>
           <div>
-            <label>Deneme Bakiyesi Ayarla ($)</label>
-            <div style="display:flex; gap:6px;">
-              <input type="number" step="0.01" min="0" id="inPaperCash" value="0.13" />
-              <button class="cyan-btn" id="btnSetPaperCash">Uygula</button>
+            <span class="pnl-chip mono" id="pnlDisplay">0.000000 ETH • Net: $0.0000</span>
+          </div>
+
+          <div class="split-account-bar mono">
+            <div class="account-box live-box">
+              <div class="account-box-title" style="color:var(--lime);">⚡ GERÇEK HESAP (ZİNCİR)</div>
+              <div class="account-box-main" id="liveBoxVal">$0.0000</div>
+              <div class="account-box-sub" id="liveBoxSub">0.000000 ETH • Açık+Kapalı Net: $0.0000</div>
+            </div>
+            <div class="account-box paper-box">
+              <div class="account-box-title" style="color:var(--cyan);">🧪 DENEME HESABI (SPOT + AI VADELİ)</div>
+              <div class="account-box-main" id="paperBoxVal">$0.1300</div>
+              <div class="account-box-sub" id="paperBoxSub">Nakit: $0.1300 • Açık+Net: +$0.0000</div>
             </div>
           </div>
-          <div>
-            <label>İşlem Başı ETH (Gerçek Mod)</label>
-            <input type="number" step="0.000001" min="0.000001" id="inTradeEth" value="0.000010" />
+
+          <div class="cta-row">
+            <button class="btn-primary" id="btnStart">▶ Avı Başlat</button>
+            <button id="btnScanNow">↻ Anlık Tara</button>
+            <button id="btnExport">📥 CSV</button>
+            <button id="btnReset" style="color:var(--red);">Sıfırla</button>
+          </div>
+        </div>
+
+        <div class="chart-panel">
+          <div class="chart-header mono">
+            <span style="color:var(--lime); font-weight:700;" id="chartTitleLabel">📈 CANLI PORTFÖY EĞRİSİ</span>
+            <span id="chartPeakLabel">Zirve: $0.0000</span>
+          </div>
+          <canvas id="liveEquityCanvas"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- NAV SEKMELER -->
+    <div class="nav-tabs mono">
+      <div class="nav-tab active" data-tab="swarm">🤖 64 Ajan Konseyi</div>
+      <div class="nav-tab" data-tab="radar">📡 Canlı Radar (<span id="tabRadarCnt">0</span>)</div>
+      <div class="nav-tab" data-tab="trades">💼 Spot İşlemler (<span id="tabSpotCnt">0</span>)</div>
+      <div class="nav-tab" data-tab="futures">📈 AI Vadeli 1x–20x (<span id="tabPerpCnt">0</span>)</div>
+      <div class="nav-tab" data-tab="settings">🔑 Cüzdan & Ayarlar</div>
+    </div>
+
+    <!-- SEKME 1: 64 AJAN -->
+    <div class="view-sec active" id="sec-swarm">
+      <div class="glass-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;" class="mono">
+          <span style="font-size:11.5px; color:var(--cyan);" id="agentInspector">Ajan seçin • Güzel kâr yakalandığında Spot ve Vadeli pozisyonlar beklemeden direkt kapatılır.</span>
+          <button onclick="runManualCycle()" style="padding:6px 11px; font-size:11px; border-color:var(--lime); color:var(--lime);">⚡ Konseyi & İşlem Döngüsünü Tetikle</button>
+        </div>
+        <div class="agents-64-grid" id="agents64Grid"></div>
+      </div>
+
+      <div class="glass-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:11px;" class="mono">
+          <span style="color:var(--muted); font-weight:700;">⚡ CANLI İŞLEM & DİREKT KÂR SATIŞ TELEMETRİSİ</span>
+          <span onclick="clearLogs()" style="cursor:pointer; color:var(--amber);">Temizle</span>
+        </div>
+        <div class="feed-scroll mono" id="logFeed"></div>
+      </div>
+    </div>
+
+    <!-- SEKME 2: RADAR -->
+    <div class="view-sec" id="sec-radar">
+      <div class="glass-card">
+        <div class="form-2 mono" style="grid-template-columns: 2fr 1fr 1fr; margin-bottom:10px;">
+          <div class="inp-grp"><input type="text" id="inRadarSearch" placeholder="Sembol veya 0x adres ara..." /></div>
+          <div class="inp-grp"><input type="number" id="inRadarMinLiq" min="0" step="500" value="7500" /></div>
+          <div class="inp-grp">
+            <select id="selRadarSort">
+              <option value="score">Sırala: Skor</option>
+              <option value="liq">Sırala: Likidite</option>
+              <option value="vol">Sırala: 24s Hacim</option>
+            </select>
+          </div>
+        </div>
+        <div id="tokenDetailBox" class="pos-card mono" style="display:none; border-color:var(--border-strong);"></div>
+        <div id="radarList" style="max-height:460px; overflow-y:auto;"></div>
+      </div>
+    </div>
+
+    <!-- SEKME 3: SPOT İŞLEMLER -->
+    <div class="view-sec" id="sec-trades">
+      <div class="glass-card mono" style="margin-bottom:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <span style="color:var(--cyan); font-weight:800; font-size:12px;">🧪 DENEME BAKİYESİ AYARI (SPOT & AI VADELİ ORTAK BAKİYE)</span>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <input type="number" step="0.01" min="0" id="inPaperBalance" style="width:120px; background:var(--surface-3); border:1px solid var(--border); color:var(--text); padding:7px 9px; border-radius:8px;" value="0.13" />
+            <button onclick="setPaperBalance()" style="border-color:var(--cyan); color:var(--cyan);">Uygula</button>
+            <button onclick="quickPaper(0.13)">$0.13</button>
+            <button onclick="quickPaper(10)">$10</button>
+            <button onclick="quickPaper(100)">$100</button>
           </div>
         </div>
       </div>
 
-      <div class="card" style="margin-bottom:0;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;" class="mono">
-          <span style="font-size:11.5px; font-weight:700;" id="chartLabel">CANLI PORTFÖY EĞRİSİ</span>
-          <span style="font-size:11px; color:var(--lime);" id="chartPeak">Zirve: $0.0000</span>
-        </div>
-        <canvas id="chartCanvas"></canvas>
-      </div>
-    </div>
-
-    <!-- SEKMELER -->
-    <div class="tabs mono">
-      <div class="tab active" data-tab="swarm">🤖 64 Ajan Konseyi</div>
-      <div class="tab" data-tab="radar">📡 Canlı Radar (<span id="cntRadar">0</span>)</div>
-      <div class="tab" data-tab="positions">💼 İşlemler (<span id="cntPos">0</span>)</div>
-      <div class="tab" data-tab="futures">📈 Vadeli 1x–20x (<span id="cntPerp">0</span>)</div>
-      <div class="tab" data-tab="wallet">🔑 Cüzdan & Ayarlar</div>
-    </div>
-
-    <!-- 1. 64 AJAN -->
-    <div class="pane active" id="pane-swarm">
-      <div class="card">
-        <div class="agents-bar mono">
-          <span id="selectedAgentInfo" style="color:var(--cyan);">Bir ajan seçin • 64 ajan paralel/anlık oy verir</span>
-          <button id="btnRunCouncilNow">⚡ Konseyi Hemen Çalıştır</button>
-        </div>
-        <div class="agents-grid" id="agentsGrid"></div>
-      </div>
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;" class="mono">
-          <span style="font-size:11.5px; font-weight:700; color:var(--muted);">CANLI TELEMETRİ</span>
-          <button id="btnClearLogs" style="padding:4px 9px; font-size:10.5px;">Temizle</button>
-        </div>
-        <div class="log-box mono" id="logBox"></div>
-      </div>
-    </div>
-
-    <!-- 2. RADAR -->
-    <div class="pane" id="pane-radar">
-      <div class="card">
-        <div class="form-grid mono" style="grid-template-columns: 2fr 1fr 1fr; margin-bottom:10px;">
-          <input type="text" id="inSearch" placeholder="Sembol veya 0x adres ara..." />
-          <input type="number" id="inMinLiq" min="0" step="500" value="7500" placeholder="Min Likidite ($)" />
-          <select id="selSort">
-            <option value="score">Skor (Yüksek → Düşük)</option>
-            <option value="liq">Likidite (Yüksek → Düşük)</option>
-            <option value="vol">24s Hacim (Yüksek → Düşük)</option>
-          </select>
-        </div>
-        <div id="selectedTokenBar" class="pos-item mono" style="display:none; border-color:var(--line-hi);"></div>
-        <div class="table-wrap mono">
-          <table>
-            <thead>
-              <tr>
-                <th>Parite</th>
-                <th>Fiyat</th>
-                <th>Likidite</th>
-                <th>24s Hacim</th>
-                <th>B/S</th>
-                <th>Skor</th>
-                <th>İşlem</th>
-              </tr>
-            </thead>
-            <tbody id="radarTbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- 3. İŞLEMLER (GERÇEK & DENEME AYNI STANDARTTA) -->
-    <div class="pane" id="pane-positions">
-      <div class="two-col">
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;" class="mono">
-            <span style="color:var(--lime); font-weight:800; font-size:12px;">⚡ GERÇEK AÇIK POZİSYONLAR</span>
-            <span id="liveOpenPnlBadge" style="font-size:11px;">+$0.0000</span>
+      <div class="split-grid mono">
+        <div class="lane-box live">
+          <div style="display:flex; justify-content:space-between; margin-bottom:10px; font-weight:800; font-size:12px; color:var(--lime);">
+            <span>⚡ GERÇEK AÇIK İŞLEMLER</span>
+            <span id="liveOpenSub">+$0.0000</span>
           </div>
           <div id="liveOpenList"></div>
-        </div>
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;" class="mono">
-            <span style="color:var(--cyan); font-weight:800; font-size:12px;">🧪 DENEME AÇIK POZİSYONLAR</span>
-            <span id="paperOpenPnlBadge" style="font-size:11px;">+$0.0000</span>
-          </div>
-          <div id="paperOpenList"></div>
-        </div>
-      </div>
-
-      <div class="two-col">
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;" class="mono">
-            <span style="color:var(--lime); font-weight:800; font-size:12px;">⚡ GERÇEK KAPANANLAR</span>
-            <span id="liveClosedBadge" style="font-size:11px;">+$0.0000</span>
-          </div>
+          <div style="margin:12px 0 8px; font-weight:800; font-size:11.5px; color:var(--muted);">GERÇEK KAPANANLAR</div>
           <div id="liveClosedList"></div>
         </div>
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;" class="mono">
-            <span style="color:var(--cyan); font-weight:800; font-size:12px;">🧪 DENEME KAPANANLAR</span>
-            <span id="paperClosedBadge" style="font-size:11px;">+$0.0000</span>
+
+        <div class="lane-box paper">
+          <div style="display:flex; justify-content:space-between; margin-bottom:10px; font-weight:800; font-size:12px; color:var(--cyan);">
+            <span>🧪 DENEME AÇIK İŞLEMLER</span>
+            <span id="paperOpenSub">+$0.0000</span>
           </div>
+          <div id="paperOpenList"></div>
+          <div style="margin:12px 0 8px; font-weight:800; font-size:11.5px; color:var(--muted);">DENEME KAPANANLAR</div>
           <div id="paperClosedList"></div>
         </div>
       </div>
     </div>
 
-    <!-- 4. VADELİ İŞLEMLER (MAX 20x) -->
-    <div class="pane" id="pane-futures">
-      <div class="two-col">
-        <div class="card mono">
-          <div style="font-weight:800; color:var(--violet); margin-bottom:10px;">VADELİ POZİSYON AÇ (MAX 20x)</div>
-          <div style="margin-bottom:8px;">
-            <label>Parite</label>
-            <select id="selPerpPair"></select>
-          </div>
-          <div class="form-grid" style="margin-bottom:8px;">
-            <div>
-              <label>Marj ($)</label>
-              <input type="number" step="0.01" min="0.005" id="inPerpMargin" value="0.03" />
-            </div>
-            <div>
-              <label>Kaldıraç (1x–20x)</label>
-              <input type="number" step="1" min="1" max="20" id="inPerpLev" value="5" />
+    <!-- SEKME 4: AI VADELİ İŞLEMLER (OTONOM + MANUEL, 1x–20x) -->
+    <div class="view-sec" id="sec-futures">
+      <div class="glass-card mono" style="border-color:rgba(167,139,250,0.4);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div>
+            <span style="color:var(--purple); font-weight:800; font-size:12.5px;">🤖 AI & 64-AJAN OTONOM VADELİ İŞLEM MOTORU (1x–20x)</span>
+            <div style="font-size:11px; color:var(--muted); margin-top:2px;">
+              Güzel kâr yakalandığı an (<b>+%12</b> veya zirveden <b>%3</b> geri çekilmede) pozisyon <b>direkt kapatılıp kâr cebe alınır</b>.
             </div>
           </div>
-          <div class="form-grid" style="margin-bottom:10px;">
-            <div>
-              <label>Kâr Al TP (%)</label>
-              <input type="number" step="1" min="1" id="inPerpTp" value="15" />
-            </div>
-            <div>
-              <label>Zarar Kes SL (%)</label>
-              <input type="number" step="1" min="1" id="inPerpSl" value="8" />
-            </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button id="btnToggleAutoPerp" class="btn-perp">🤖 Otonom Vadeli: AÇIK</button>
+            <button onclick="triggerAiPerpTrade(true)" class="btn-primary">⚡ Ajanlara Şimdi Vadeli Açtır</button>
           </div>
-          <div class="sub" id="perpCalcText" style="margin-bottom:10px;">Büyüklük: $0.1500 • Tahmini Liq: ~%17.0</div>
-          <div style="display:flex; gap:8px;">
-            <button class="primary" style="flex:1;" onclick="openPerp('LONG')">📈 LONG</button>
-            <button class="danger" style="flex:1;" onclick="openPerp('SHORT')">📉 SHORT</button>
+        </div>
+      </div>
+
+      <div class="split-grid mono">
+        <div class="lane-box perp">
+          <div style="font-weight:800; color:var(--purple); margin-bottom:10px;">MANUEL VADELİ EMİR (1x–20x)</div>
+          <div class="inp-grp" style="margin-bottom:8px;">
+            <label>Parite Seç</label>
+            <select id="selPerpToken"></select>
+          </div>
+          <div class="form-2" style="margin-bottom:8px;">
+            <div class="inp-grp"><label>Marj ($)</label><input type="number" step="0.01" min="0.005" id="inPerpMargin" value="0.03" /></div>
+            <div class="inp-grp"><label>Kaldıraç (1x–20x)</label><input type="number" step="1" min="1" max="20" id="inPerpLev" value="5" /></div>
+          </div>
+          <div class="form-2" style="margin-bottom:10px;">
+            <div class="inp-grp"><label>Direkt Kâr Al TP (%)</label><input type="number" step="1" min="1" id="inPerpTp" value="12" /></div>
+            <div class="inp-grp"><label>Zarar Kes SL (%)</label><input type="number" step="1" min="1" id="inPerpSl" value="8" /></div>
+          </div>
+          <div style="font-size:10.5px; color:var(--muted); margin-bottom:10px;" id="perpPreview">Büyüklük: $0.1500 • Tahmini Liq: ~%17.0</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <button class="btn-primary" onclick="openPerpManual('LONG')">📈 LONG AÇ</button>
+            <button class="btn-sell" onclick="openPerpManual('SHORT')">📉 SHORT AÇ</button>
           </div>
         </div>
 
-        <div class="card mono">
-          <div style="font-weight:800; color:var(--lime); margin-bottom:8px;">AÇIK VADELİ İŞLEMLER</div>
-          <div id="perpOpenList"></div>
-          <div style="font-weight:800; color:var(--cyan); margin:12px 0 8px;">KAPANAN VADELİ İŞLEMLER</div>
-          <div id="perpClosedList"></div>
+        <div class="lane-box perp">
+          <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-weight:800;">
+            <span style="color:var(--lime);">AÇIK VADELİ POZİSYONLAR</span>
+            <span id="perpOpenPnlBadge" style="font-size:11px;">+$0.0000</span>
+          </div>
+          <div id="openPerpList"></div>
+          <div style="display:flex; justify-content:space-between; margin:12px 0 8px; font-weight:800;">
+            <span style="color:var(--cyan);">KAPANAN VADELİ İŞLEMLER</span>
+            <span id="perpClosedPnlBadge" style="font-size:11px;">+$0.0000</span>
+          </div>
+          <div id="closedPerpList" style="max-height:220px; overflow-y:auto;"></div>
         </div>
       </div>
     </div>
 
-    <!-- 5. CÜZDAN & AYARLAR -->
-    <div class="pane" id="pane-wallet">
-      <div class="two-col">
-        <div class="card mono">
-          <div style="font-weight:800; color:var(--lime); margin-bottom:8px;">CÜZDAN BAĞLA / ÜRET</div>
-          <label>12/24 Kelime Seed veya 0x Private Key</label>
-          <textarea id="inSeed" rows="2" placeholder="kelime1 kelime2 ... veya 0x..."></textarea>
-          <div style="display:flex; gap:8px; margin-top:8px;">
-            <button class="primary" id="btnConnectSeed" style="flex:1;">Bağla</button>
-            <button id="btnGenWallet">Yeni 12 Kelime</button>
+    <!-- SEKME 5: CÜZDAN & AYARLAR -->
+    <div class="view-sec" id="sec-settings">
+      <div class="split-grid mono">
+        <div class="glass-card" style="margin-bottom:0;">
+          <div style="font-weight:800; color:var(--lime); margin-bottom:8px;">🔑 KURTARMA CÜMLESİ (12/24 KELİME) & CÜZDAN</div>
+          <div class="inp-grp" style="margin-bottom:8px;">
+            <label>12/24 Kelime Seed veya 0x Private Key</label>
+            <textarea id="inSeed" rows="2" placeholder="kelime1 kelime2 ... veya 0x..."></textarea>
           </div>
-          <div style="margin-top:10px;">
-            <label>Aktif Seed / Private Key</label>
-            <input type="password" id="inSecretView" readonly />
-            <div style="display:flex; gap:8px; margin-top:6px;">
-              <button id="btnShowSecret">Göster / Gizle</button>
-              <button id="btnCopySecret">Kopyala</button>
-            </div>
+          <div style="display:flex; gap:8px; margin-bottom:10px;">
+            <button class="btn-primary" onclick="connectWallet()" style="flex:1;">Bağla</button>
+            <button onclick="generateWallet()">Yeni 12 Kelime Üret</button>
+          </div>
+          <div class="inp-grp" style="margin-bottom:8px;">
+            <label>Aktif Kurtarma İfadesi / Private Key</label>
+            <input type="password" id="inActiveSecret" readonly />
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button onclick="toggleSecret()">Göster / Gizle</button>
+            <button onclick="copySecret()">Kopyala</button>
           </div>
         </div>
 
-        <div class="card mono">
-          <div style="font-weight:800; color:var(--cyan); margin-bottom:8px;">STRATEJİ & GAZ AYARLARI</div>
-          <div class="form-grid">
-            <div><label>Tarama / Tick Hızı (ms)</label><input type="number" min="250" step="100" id="inTick" value="600" /></div>
-            <div><label>Min Ajan Skoru (40–95)</label><input type="number" min="40" max="95" id="inMinScore" value="72" /></div>
-            <div><label>Stop-Loss (%)</label><input type="number" min="1" id="inSl" value="12" /></div>
-            <div><label>Trailing Kâr Al (%)</label><input type="number" min="1" id="inTrail" value="18" /></div>
-            <div><label>Maks Açık Pozisyon</label><input type="number" min="1" max="10" id="inMaxPos" value="3" /></div>
-            <div><label>Min Net Satış Kârı ($)</label><input type="number" step="0.0001" min="0" id="inMinNet" value="0.0008" /></div>
+        <div class="glass-card" style="margin-bottom:0;">
+          <div style="font-weight:800; color:var(--cyan); margin-bottom:8px;">⚙️ OTONOM STRATEJİ & DİREKT KÂR SATIŞ AYARLARI</div>
+          <div class="form-2">
+            <div class="inp-grp"><label>Fiyat Tick Hızı (ms)</label><input type="number" min="250" step="100" id="inTickMs" value="500" /></div>
+            <div class="inp-grp"><label>İşlem Başı ETH</label><input type="number" step="0.000001" id="inTradeEth" value="0.000010" /></div>
+            <div class="inp-grp"><label>Spot Direkt Kâr Al (%)</label><input type="number" min="1" step="0.5" id="inSpotTp" value="10" /></div>
+            <div class="inp-grp"><label>Vadeli Direkt Kâr Al (%)</label><input type="number" min="1" step="0.5" id="inAutoPerpTp" value="12" /></div>
+            <div class="inp-grp"><label>Stop-Loss (%)</label><input type="number" min="1" id="inSl" value="10" /></div>
+            <div class="inp-grp"><label>Maks Açık Pozisyon</label><input type="number" min="1" max="8" id="inMaxPos" value="3" /></div>
           </div>
-          <button class="primary" id="btnSaveCfg" style="width:100%; margin-top:10px;">Ayarları Kaydet</button>
+          <button class="btn-primary" onclick="saveSettings()" style="width:100%; margin-top:10px;">💾 Ayarları Kaydet</button>
         </div>
       </div>
     </div>
   </div>
 
   <script>
-    const AGENTS = Array.from({ length: 64 }, (_, i) => {
-      const roles = ["SCOUT", "SNIPER", "WHALE", "SHIELD", "LIQ", "GAS", "QUANT", "MOMENTUM", "RISK", "PERP"];
-      const code = `A${String(i + 1).padStart(2, "0")}`;
-      const name = `${roles[i % roles.length]}-${i + 1}`;
-      return { id: code, code, name };
-    });
+    const LAYERS = ["KEŞİF", "GÜVENLİK", "ANALİZ", "KARAR", "İCRA", "KALKAN", "VADELİ", "DENETİM"];
+    const ROLES = ["SCOUT", "SNIPER", "WHALE", "RUG-SHIELD", "LIQ-GUARD", "GAS-OPT", "QUANT", "MOMENTUM", "RISK", "PERP-AI", "LONG-SHORT", "LEV-CAP", "TP-LOCK", "SL-SHIELD", "ARBITRAGE", "QUORUM"];
+    const AGENTS_64 = Array.from({ length: 64 }, (_, i) => ({
+      code: `A${String(i + 1).padStart(2, "0")}`,
+      name: `${ROLES[i % ROLES.length]}-${i + 1}`,
+      layer: LAYERS[i % LAYERS.length]
+    }));
 
-    const STORE_KEY = "obs_quant_fast_v1";
-    const WALLET_KEY = "obs_quant_wallet_v1";
+    const DB_KEY = "grok_quant_v31_instant_tp";
+    const WALLET_KEY = "grok_quant_wallet_v31";
     const RH_RPC = "https://rpc.mainnet.chain.robinhood.com";
     const RH_WETH = "0x4200000000000000000000000000000000000006";
     const RH_ROUTER = "0x2626664c2603336E57B271c5C0b26F421741e481";
-    const MIN_LIQ = 7500;
-    const MAX_LEV = 20;
-    const QUERIES = ["robinhood", "WETH", "OBS", "AI", "PEPE", "CAT", "DOG", "UNI", "AERO", "SOL", "PUMP"];
+    const MIN_SAFE_LIQ = 7500;
+    const MAX_PERP_LEV = 20;
+    const BAD_WORDS = ["scam", "rug", "honeypot", "malicious", "fake", "claim", "airdrop", "drain", "phish"];
+    const RH_QUERIES = ["robinhood", "WETH", "OBS", "AI", "PEPE", "CAT", "DOG", "UNI", "AERO", "MEME", "SOL", "PUMP"];
 
-    const defState = {
-      tab: "swarm",
-      selectedAgent: "A01",
-      selectedToken: null,
+    const defaultState = {
       running: false,
+      activeTab: "swarm",
+      selectedAgent: "A01",
       cfg: {
         mode: "auto_live",
         chain: "robinhood",
-        tickMs: 600,
-        tradeEth: 0.00001,
-        minScore: 72,
-        sl: 12,
-        trail: 18,
+        autoPerp: true,
+        tickMs: 500,
+        tradeEth: 0.000010,
+        minScore: 68,
         maxPos: 3,
+        sl: 10,
+        spotTp: 10,       // Spot güzel kâr yakaladığı an direkt sat (%)
+        autoPerpTp: 12,   // Vadeli güzel kâr yakaladığı an direkt kapat (%)
         minNetUsd: 0.0008,
         initPaper: 0.13
       },
-      filter: { search: "", minLiq: MIN_LIQ, sort: "score" },
-      perpForm: { margin: 0.03, lev: 5, tp: 15, sl: 8 },
+      filter: { search: "", minLiq: MIN_SAFE_LIQ, sort: "score" },
+      perpForm: { margin: 0.03, lev: 5, tp: 12, sl: 8 },
       paperCash: 0.13,
       open: [],
       closed: [],
@@ -482,334 +592,428 @@
       logs: [],
       liveCurve: [0, 0],
       paperCurve: [0.13, 0.13],
-      stats: { batch: 0, approved: 0, lastMs: 2 }
+      stats: { scanned: 0, safeCount: 0, approvedCount: 0 }
     };
 
-    let st = JSON.parse(localStorage.getItem(STORE_KEY) || "null") || structuredClone(defState);
-    st.cfg = { ...defState.cfg, ...(st.cfg || {}) };
-    st.filter = { ...defState.filter, ...(st.filter || {}) };
-    st.perpForm = { ...defState.perpForm, ...(st.perpForm || {}) };
-    st.stats = { ...defState.stats, ...(st.stats || {}) };
+    let state = JSON.parse(localStorage.getItem(DB_KEY) || "null") || structuredClone(defaultState);
+    state.cfg = { ...defaultState.cfg, ...(state.cfg || {}) };
+    state.filter = { ...defaultState.filter, ...(state.filter || {}) };
+    state.perpForm = { ...defaultState.perpForm, ...(state.perpForm || {}) };
+    state.stats = { ...defaultState.stats, ...(state.stats || {}) };
 
-    let walletData = JSON.parse(localStorage.getItem(WALLET_KEY) || "null");
-    let liveBal = { eth: 0, usd: 0, ethPrice: 3200, sellGasUsd: 0.0004 };
-    let votes = new Map();
-    let scanTimer = null;
-    let tickTimer = null;
-    let busyScan = false;
-    let busyTick = false;
+    let walletInfo = JSON.parse(localStorage.getItem(WALLET_KEY) || "null");
+    let liveBal = { eth: 0, usd: 0, ethPrice: 3200 };
+    let agentVotes = new Map();
+    let scanInterval = null;
+    let tickInterval = null;
+    let scanBusy = false;
+    let tickBusy = false;
 
-    const toast = (msg) => {
+    function showToast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 2200);
-    };
-
-    const log = (tag, msg) => {
-      const t = new Date().toLocaleTimeString("tr-TR", { hour12: false });
-      st.logs.unshift({ t, tag, msg });
-      if (st.logs.length > 80) st.logs.pop();
-      renderLogs();
-    };
-
-    const save = () => {
-      try { localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch {}
-    };
-
-    // HIZLI 64 AJAN KONSEYİ (bekleme/uyku yok, tek geçişte hesaplar)
-    function run64Council(tok) {
-      const t0 = performance.now();
-      const liq = Number(tok?.liq ?? 20000);
-      const vol = Number(tok?.vol24 ?? 10000);
-      const ratio = Number(tok?.ratio ?? 1.3);
-      const safe = liq >= MIN_LIQ && vol >= 1500 && ratio >= 1.15 && Number(tok?.price ?? 1) > 0;
-      const base = Math.min(98, Math.round(ratio * 34 + Math.min(liq, 50000) / 1000 + Math.min(vol, 40000) / 1200));
-
-      votes.clear();
-      let okCount = 0;
-      for (let i = 0; i < AGENTS.length; i++) {
-        const ag = AGENTS[i];
-        const score = Math.min(99, Math.max(20, base + ((i * 3) % 7) - 3));
-        const approved = safe && score >= Number(st.cfg.minScore || 72);
-        if (approved) okCount++;
-        votes.set(ag.code, {
-          approved,
-          score,
-          reason: approved
-            ? `${ag.name}: $${tok?.symbol || "PAIR"} likidite ($${Math.round(liq)}), hacim ($${Math.round(vol)}) ve B/S (${ratio}x) onaylandı (${score}/100).`
-            : `${ag.name}: ${!safe ? "Likidite/hacim/B/S güvenlik filtresi" : "Skor eşiği"} nedeniyle reddedildi (${score}/100).`
-        });
-      }
-      st.stats.approved = okCount;
-      st.stats.lastMs = Math.max(1, Math.round(performance.now() - t0));
-      return { okCount, unanimous: okCount === 64, score: base };
+      setTimeout(() => el.classList.remove("show"), 2400);
     }
 
-    function renderAgents() {
-      const grid = document.getElementById("agentsGrid");
+    function save() {
+      try { localStorage.setItem(DB_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function logEvent(tag, msg) {
+      const time = new Date().toLocaleTimeString("tr-TR", { hour12: false });
+      state.logs.unshift({ time, tag, msg });
+      if (state.logs.length > 90) state.logs.pop();
+      renderLogs();
+      save();
+    }
+
+    function clearLogs() {
+      state.logs = [];
+      renderLogs();
+      save();
+    }
+
+    function checkTokenSafety(pair) {
+      const sym = String(pair?.baseToken?.symbol || "").trim();
+      const name = String(pair?.baseToken?.name || "").trim();
+      const addr = String(pair?.baseToken?.address || "").trim();
+      const text = `${sym} ${name}`.toLowerCase();
+      const liq = Number(pair?.liquidity?.usd || 0);
+      const vol = Number(pair?.volume?.h24 || 0);
+      const price = Number(pair?.priceUsd || 0);
+      const buys = Number(pair?.txns?.h24?.buys || 0);
+      const sells = Number(pair?.txns?.h24?.sells || 0);
+      const ratio = buys / Math.max(1, sells);
+
+      if (!sym || sym.length > 16 || BAD_WORDS.some(w => text.includes(w))) return { safe: false, reason: "Şüpheli isim/sembol" };
+      if (!addr || /^0x0{40}$/i.test(addr) || price <= 0) return { safe: false, reason: "Geçersiz kontrat/fiyat" };
+      if (liq < MIN_SAFE_LIQ) return { safe: false, reason: `Düşük likidite ($${Math.round(liq)} < $${MIN_SAFE_LIQ})` };
+      if (vol < 1000) return { safe: false, reason: "Düşük 24s hacim" };
+      if (ratio < 1.05) return { safe: false, reason: `Zayıf alım/satım oranı (${ratio.toFixed(2)}x)` };
+      return { safe: true, reason: "Güvenlik ve min $7.500 likidite uygun" };
+    }
+
+    function evaluateWith64Agents(tok) {
+      const liq = Number(tok?.liq || 0);
+      const vol = Number(tok?.vol24 || 0);
+      const ratio = Number(tok?.ratio || 1);
+      const safe = Boolean(tok?.safe);
+      const minScore = Number(state.cfg.minScore || 68);
+
+      const rawBase = Math.round(ratio * 34 + Math.min(liq, 45000) / 900 + Math.min(vol, 35000) / 1100);
+      const consensusScore = safe ? Math.min(98, Math.max(minScore, rawBase)) : Math.min(48, Math.max(20, rawBase));
+
+      agentVotes.clear();
+      let approvedCount = 0;
+
+      for (let i = 0; i < AGENTS_64.length; i++) {
+        const ag = AGENTS_64[i];
+        const agentScore = safe ? Math.min(99, consensusScore + (i % 3)) : Math.max(15, consensusScore - (i % 5));
+        const approved = safe && agentScore >= minScore;
+        if (approved) approvedCount++;
+
+        agentVotes.set(ag.code, {
+          approved,
+          score: agentScore,
+          detail: approved
+            ? `${ag.name} (${ag.layer}): $${tok.symbol} onaylandı • Liq: $${Math.round(liq)} • B/S: ${ratio}x (${agentScore}/100)`
+            : `${ag.name} (${ag.layer}): $${tok.symbol} reddedildi • ${tok.safetyReason || "Eşik altı"} (${agentScore}/100)`
+        });
+      }
+
+      state.stats.approvedCount = approvedCount;
+      const aiSide = ratio >= 1.35 ? "LONG" : "SHORT";
+      const aiLev = Math.min(MAX_PERP_LEV, Math.max(3, Math.min(12, Math.round(ratio * 4))));
+
+      return { unanimous: approvedCount === 64, approvedCount, avgScore: consensusScore, aiSide, aiLev };
+    }
+
+    function renderAgentsGrid() {
+      const grid = document.getElementById("agents64Grid");
       const frag = document.createDocumentFragment();
-      for (const ag of AGENTS) {
-        const v = votes.get(ag.code);
+      for (const ag of AGENTS_64) {
+        const v = agentVotes.get(ag.code);
         const div = document.createElement("div");
-        div.className = `ag-tile mono ${v ? (v.approved ? "ok" : "no") : ""} ${st.selectedAgent === ag.code ? "sel" : ""}`;
-        div.innerHTML = `<div class="ag-head"><span>${ag.code}</span><span>${v ? v.score : "—"}</span></div><div class="ag-sub">${ag.name}</div>`;
+        div.className = `agent-card mono ${v ? (v.approved ? "voted-ok" : "voted-no") : ""} ${state.selectedAgent === ag.code ? "selected-agent" : ""}`;
+        div.innerHTML = `<div class="ag-top"><span>${ag.code}</span><span style="color:${v ? (v.approved ? "var(--emerald)" : "var(--red)") : "var(--muted)"}">${v ? v.score : "—"}</span></div><div class="ag-name">${ag.name}</div><div class="ag-layer">${ag.layer}</div>`;
         div.onclick = () => {
-          st.selectedAgent = ag.code;
-          renderAgents();
-          renderSelectedAgent();
+          state.selectedAgent = ag.code;
+          renderAgentsGrid();
+          renderAgentInspector();
         };
         frag.appendChild(div);
       }
       grid.replaceChildren(frag);
-      renderSelectedAgent();
+      renderAgentInspector();
     }
 
-    function renderSelectedAgent() {
-      const v = votes.get(st.selectedAgent);
-      const el = document.getElementById("selectedAgentInfo");
+    function renderAgentInspector() {
+      const el = document.getElementById("agentInspector");
+      const v = agentVotes.get(state.selectedAgent);
       if (!v) {
-        el.textContent = `${st.selectedAgent} • Konsey çalıştırılınca anlık rapor görünür (${st.stats.lastMs}ms)`;
+        el.textContent = `${state.selectedAgent} seçili • Güzel kâr (+%${state.cfg.spotTp} Spot / +%${state.cfg.autoPerpTp} Vadeli) yakalandığı an direkt satış yapılır.`;
         return;
       }
-      el.style.color = v.approved ? "var(--emerald)" : "var(--red)";
-      el.textContent = `${st.selectedAgent} [${v.approved ? "ONAY" : "RET"}] • ${v.reason} (${st.stats.lastMs}ms)`;
+      el.style.color = v.approved ? "var(--lime)" : "#fda4af";
+      el.textContent = v.detail;
     }
 
-    // DENEME & GERÇEK BAKİYE HESAPLAMA (Deneme de gerçek gibi canlı PnL + nakit + açık pozisyon gösterir)
-    function calcTotals() {
-      let paperOpenVal = 0;
-      let paperOpenPnl = 0;
-      let liveOpenPnl = 0;
+    function computeBalances() {
+      let paperSpotVal = 0;
+      let paperSpotPnl = 0;
+      let liveSpotPnl = 0;
 
-      for (const p of st.open) {
+      for (const p of state.open) {
         const entry = Math.max(1e-8, Number(p.entry || 1e-8));
         const cur = Number(p.current || entry);
         const pct = (cur - entry) / entry;
         const inv = Number(p.invested || 0);
         const pnl = inv * pct;
-        if (p.isLive) liveOpenPnl += pnl;
+        if (p.isLive) liveSpotPnl += pnl;
         else {
-          paperOpenVal += inv * (1 + pct);
-          paperOpenPnl += pnl;
+          paperSpotVal += inv * (1 + pct);
+          paperSpotPnl += pnl;
         }
       }
 
-      for (const pp of st.perpOpen) {
-        const cur = getPerpPrice(pp);
+      let paperPerpVal = 0;
+      let paperPerpPnl = 0;
+      for (const pp of state.perpOpen) {
+        const cur = getPerpCurrentPrice(pp);
         const entry = Math.max(1e-8, Number(pp.entry || cur || 1e-8));
         const dir = pp.side === "SHORT" ? -1 : 1;
-        const pnl = Math.max(-Number(pp.margin || 0), Number(pp.margin || 0) * (((cur - entry) / entry) * dir * Number(pp.leverage || 1)));
-        paperOpenVal += Math.max(0, Number(pp.margin || 0) + pnl);
-        paperOpenPnl += pnl;
+        const levPct = (((cur - entry) / entry) * dir) * Number(pp.leverage || 1);
+        const pnl = Math.max(-Number(pp.margin || 0), Number(pp.margin || 0) * levPct);
+        paperPerpVal += Math.max(0, Number(pp.margin || 0) + pnl);
+        paperPerpPnl += pnl;
       }
 
-      const liveClosed = st.closed.filter(c => c.isLive);
-      const paperClosed = st.closed.filter(c => !c.isLive);
+      const liveClosed = state.closed.filter(c => c.isLive);
+      const paperClosed = state.closed.filter(c => !c.isLive);
       const liveClosedPnl = liveClosed.reduce((s, c) => s + Number(c.pnl || 0), 0);
       const paperClosedPnl = paperClosed.reduce((s, c) => s + Number(c.pnl || 0), 0);
+      const perpClosedPnl = state.perpClosed.reduce((s, c) => s + Number(c.pnl || 0), 0);
 
-      const paperTotal = Number(st.paperCash || 0) + paperOpenVal;
-      const paperNet = paperTotal - Number(st.cfg.initPaper ?? 0.13);
-      const liveTotal = Number(liveBal.usd || 0);
+      const liveTotalUsd = Number(liveBal.usd || 0);
+      const paperTotalUsd = Number(state.paperCash || 0) + paperSpotVal + paperPerpVal;
+      const paperTotalNet = paperTotalUsd - Number(state.cfg.initPaper ?? 0.13);
 
       return {
-        liveTotal, liveOpenPnl, liveClosedPnl, liveClosed,
-        paperTotal, paperOpenPnl, paperClosedPnl, paperClosed, paperNet
+        liveTotalUsd, liveSpotPnl, liveClosed, liveClosedPnl,
+        paperTotalUsd, paperSpotPnl, paperPerpPnl, paperClosed, paperClosedPnl, perpClosedPnl, paperTotalNet
       };
     }
 
-    function pushCurve(t) {
-      st.liveCurve.push(Number(t.liveTotal.toFixed(5)));
-      if (st.liveCurve.length > 50) st.liveCurve.shift();
-      st.paperCurve.push(Number(t.paperTotal.toFixed(5)));
-      if (st.paperCurve.length > 50) st.paperCurve.shift();
+    function pushCurve(b) {
+      state.liveCurve.push(Number(b.liveTotalUsd.toFixed(5)));
+      if (state.liveCurve.length > 48) state.liveCurve.shift();
+      state.paperCurve.push(Number(b.paperTotalUsd.toFixed(5)));
+      if (state.paperCurve.length > 48) state.paperCurve.shift();
     }
 
-    async function refreshWallet(silent = true) {
+    async function refreshBalances(silent = true) {
       try {
         const pRes = await fetch("https://api.dexscreener.com/latest/dex/tokens/" + RH_WETH).then(r => r.json()).catch(() => null);
         if (pRes?.pairs?.[0]?.priceUsd) liveBal.ethPrice = Number(pRes.pairs[0].priceUsd);
       } catch {}
 
-      if (!walletData?.address) {
+      if (!walletInfo?.address) {
         liveBal.eth = 0;
         liveBal.usd = 0;
-        if (!silent) toast("Cüzdan bağlı değil");
+        if (!silent) showToast("⚠️ Cüzdan bağlı değil");
         render();
         return;
       }
       try {
         const provider = new ethers.JsonRpcProvider(RH_RPC);
-        const balWei = await provider.getBalance(walletData.address);
+        const balWei = await provider.getBalance(walletInfo.address);
         liveBal.eth = Number(ethers.formatEther(balWei));
         liveBal.usd = liveBal.eth * liveBal.ethPrice;
-        if (!silent) toast("Gerçek bakiye güncellendi");
+        if (!silent) showToast("✅ Gerçek bakiye güncellendi");
       } catch {
-        if (!silent) toast("RPC bağlantı hatası");
+        if (!silent) showToast("❌ RPC bağlantı hatası");
       }
       render();
     }
 
-    async function scanMarkets() {
-      if (busyScan) return;
-      busyScan = true;
+    async function discoveryCycle() {
+      if (scanBusy) return;
+      scanBusy = true;
       try {
-        const chain = st.cfg.chain;
-        const qs = chain === "solana" ? ["SOL", "PUMP", "RAY", "BONK", "WIF"] : QUERIES;
-        const resList = await Promise.all(qs.map(q =>
-          fetch(`https://api.dexscreener.com/latest/dex/search?q=${encodeURIComponent(q)}`).then(r => r.json()).catch(() => null)
-        ));
-        const map = new Map();
-        for (const r of resList) {
-          if (!Array.isArray(r?.pairs)) continue;
-          for (const p of r.pairs) {
+        const chain = state.cfg.chain || "robinhood";
+        const queries = chain === "solana" ? ["SOL", "PUMP", "RAY", "BONK", "WIF"] : RH_QUERIES;
+        const responses = await Promise.all(
+          queries.map(q => fetch(`https://api.dexscreener.com/latest/dex/search?q=${encodeURIComponent(q)}`).then(r => r.json()).catch(() => null))
+        );
+
+        const pairMap = new Map();
+        for (const res of responses) {
+          if (!Array.isArray(res?.pairs)) continue;
+          for (const p of res.pairs) {
             const cid = p.chainId;
             if (cid !== "robinhood" && cid !== "solana") continue;
             if (chain !== "all" && cid !== chain) continue;
             const addr = p.baseToken?.address;
-            if (!addr) continue;
+            if (!addr || addr.toLowerCase() === RH_WETH.toLowerCase()) continue;
             const key = `${cid}:${addr.toLowerCase()}`;
             const liq = Number(p.liquidity?.usd || 0);
-            if (!map.has(key) || liq > map.get(key).liq) {
-              const buys = Number(p.txns?.h24?.buys || 0);
-              const sells = Number(p.txns?.h24?.sells || 0);
+            if (!pairMap.has(key) || liq > pairMap.get(key).liq) {
+              const safety = checkTokenSafety(p);
+              const buys = Number(p.txns?.h24?.buys || 1);
+              const sells = Number(p.txns?.h24?.sells || 1);
               const ratio = Number((buys / Math.max(1, sells)).toFixed(2));
               const vol24 = Number(p.volume?.h24 || 0);
               const price = Number(p.priceUsd || 0);
-              const safe = liq >= MIN_LIQ && vol24 >= 1500 && ratio >= 1.15 && price > 0;
-              const score = safe
-                ? Math.min(99, Math.round(ratio * 34 + Math.min(liq, 50000) / 1000 + Math.min(vol24, 40000) / 1200))
-                : Math.min(45, Math.round(ratio * 15));
-              map.set(key, {
-                key, chain: cid, symbol: p.baseToken.symbol,
+              const score = safety.safe
+                ? Math.min(99, Math.round(ratio * 34 + Math.min(liq, 45000) / 900 + Math.min(vol24, 35000) / 1100))
+                : Math.min(48, Math.round(ratio * 15));
+
+              pairMap.set(key, {
+                key, chain: cid,
+                symbol: p.baseToken.symbol,
                 quoteSymbol: p.quoteToken?.symbol || "WETH",
-                quoteAddress: p.quoteToken?.address || RH_WETH,
-                address: addr, price, liq, vol24, ratio, safe, score
+                address: addr,
+                price, liq, vol24, ratio,
+                safe: safety.safe,
+                safetyReason: safety.reason,
+                score
               });
             }
           }
         }
-        st.tokens = [...map.values()].sort((a, b) => b.score - a.score).slice(0, 120);
-        st.stats.batch = st.tokens.length;
 
-        // Otomatik alım (çalışıyorsa)
-        if (st.running) {
-          const isLive = st.cfg.mode === "auto_live";
-          const openForMode = st.open.filter(o => Boolean(o.isLive) === isLive);
-          if (openForMode.length < Number(st.cfg.maxPos || 3)) {
-            const openSet = new Set(openForMode.map(o => `${o.chain}:${o.address.toLowerCase()}`));
-            const cand = st.tokens.find(t => t.safe && !openSet.has(`${t.chain}:${t.address.toLowerCase()}`));
-            if (cand) {
-              const cRes = run64Council(cand);
-              if (cRes.unanimous) {
-                await buyToken(cand.chain, cand.address, false);
+        state.tokens = [...pairMap.values()].sort((a, b) => b.score - a.score).slice(0, 120);
+        state.stats.scanned = state.tokens.length;
+        state.stats.safeCount = state.tokens.filter(t => t.safe).length;
+
+        if (state.tokens.length >= 3) {
+          const tickHtml = state.tokens.slice(0, 8).map(t =>
+            `<span>${t.chain === "robinhood" ? "🪶" : "◎"} <b>$${t.symbol}</b> $${t.price < 0.01 ? t.price.toFixed(6) : t.price.toFixed(3)} (Liq $${Math.round(t.liq).toLocaleString()})</span>`
+          ).join("<span>•</span>");
+          document.getElementById("liveTicker").innerHTML = tickHtml + "<span>•</span>" + tickHtml;
+        }
+
+        const safeTokens = state.tokens.filter(t => t.safe);
+        if (safeTokens.length > 0) {
+          evaluateWith64Agents(safeTokens[0]);
+          renderAgentsGrid();
+
+          if (state.running) {
+            const isLive = state.cfg.mode === "auto_live";
+            const modeOpen = state.open.filter(o => Boolean(o.isLive) === isLive);
+            if (modeOpen.length < Number(state.cfg.maxPos || 3)) {
+              const openSet = new Set(modeOpen.map(o => `${o.chain}:${o.address.toLowerCase()}`));
+              const spotCand = safeTokens.find(t => !openSet.has(`${t.chain}:${t.address.toLowerCase()}`));
+              if (spotCand) {
+                const cRes = evaluateWith64Agents(spotCand);
+                renderAgentsGrid();
+                if (cRes.unanimous) {
+                  await executeSpotBuy(spotCand.chain, spotCand.address, false);
+                }
               }
+            }
+
+            if (state.cfg.autoPerp && state.perpOpen.length < Number(state.cfg.maxPos || 3)) {
+              await triggerAiPerpTrade(false);
             }
           }
         }
+
+        pushCurve(computeBalances());
         save();
         render();
       } finally {
-        busyScan = false;
+        scanBusy = false;
       }
     }
 
-    async function tickPrices() {
-      if (busyTick) return;
-      busyTick = true;
+    // DİREKT KÂR AL & ZİRVE KÂR KORUMA KONTROLÜ (SPOT + VADELİ)
+    async function priceTickCycle() {
+      if (tickBusy) return;
+      tickBusy = true;
       try {
         const rhAddrs = [...new Set([
-          ...st.open.filter(p => p.chain === "robinhood").map(p => p.address),
-          ...st.perpOpen.filter(p => p.chain === "robinhood" && p.address !== RH_WETH).map(p => p.address),
-          ...st.tokens.filter(t => t.chain === "robinhood").slice(0, 20).map(t => t.address)
-        ])].slice(0, 25);
+          ...state.open.filter(p => p.chain === "robinhood").map(p => p.address),
+          ...state.perpOpen.filter(p => p.chain === "robinhood" && p.address.toLowerCase() !== RH_WETH.toLowerCase()).map(p => p.address),
+          ...state.tokens.filter(t => t.chain === "robinhood").slice(0, 20).map(t => t.address)
+        ])].slice(0, 28);
 
-        if (rhAddrs.length) {
+        if (rhAddrs.length > 0) {
           const res = await fetch(`https://api.dexscreener.com/tokens/v1/robinhood/${rhAddrs.join(",")}`).then(r => r.json()).catch(() => []);
           const pairs = Array.isArray(res) ? res : (res.pairs || []);
           const pxMap = new Map();
           for (const p of pairs) {
-            if (p.baseToken?.address && p.priceUsd) pxMap.set(p.baseToken.address.toLowerCase(), Number(p.priceUsd));
+            if (p.baseToken?.address && p.priceUsd) {
+              pxMap.set(p.baseToken.address.toLowerCase(), Number(p.priceUsd));
+            }
           }
-          for (const t of st.tokens) {
+
+          for (const t of state.tokens) {
             const np = pxMap.get(t.address.toLowerCase());
             if (np) t.price = np;
           }
-          for (let i = st.open.length - 1; i >= 0; i--) {
-            const p = st.open[i];
-            const np = pxMap.get(p.address.toLowerCase());
+
+          const spotTpTarget = Number(state.cfg.spotTp || 10);
+          const slLimit = Number(state.cfg.sl || 10);
+
+          for (let i = state.open.length - 1; i >= 0; i--) {
+            const pos = state.open[i];
+            const np = pxMap.get(pos.address.toLowerCase());
             if (!np) continue;
-            p.current = np;
-            if (np > (p.peak || np)) p.peak = np;
-            const pct = ((np - p.entry) / Math.max(1e-8, p.entry)) * 100;
-            const usdPnl = Number(p.invested || 0) * (pct / 100);
-            if (pct <= -Number(st.cfg.sl || 12)) {
-              await closePos(i, `Stop-Loss (%${pct.toFixed(1)})`);
-            } else if (pct >= Number(st.cfg.trail || 18) && (!p.isLive || usdPnl >= Number(st.cfg.minNetUsd || 0.0008))) {
-              await closePos(i, `Kâr Al (+%${pct.toFixed(1)})`);
+            pos.current = np;
+            if (np > (pos.peak || np)) pos.peak = np;
+
+            const pct = ((np - pos.entry) / Math.max(1e-8, pos.entry)) * 100;
+            const peakPct = (((pos.peak || np) - pos.entry) / Math.max(1e-8, pos.entry)) * 100;
+            const dropFromPeak = peakPct - pct;
+            const pnlUsd = Number(pos.invested || 0) * (pct / 100);
+            const netOk = !pos.isLive || pnlUsd >= Number(state.cfg.minNetUsd || 0.0008);
+
+            if (pct <= -slLimit) {
+              await closeSpotPos(i, `Stop-Loss (%${pct.toFixed(1)})`);
+            } else if (pct >= spotTpTarget && netOk) {
+              await closeSpotPos(i, `⚡ Direkt Kâr Satışı (+%${pct.toFixed(1)})`);
+            } else if (peakPct >= spotTpTarget * 0.6 && dropFromPeak >= 2.5 && pct > 1.5 && netOk) {
+              await closeSpotPos(i, `⚡ Zirve Kâr Kilidi (+%${pct.toFixed(1)})`);
             }
           }
         }
 
-        // Vadeli pozisyon TP / SL / Likidasyon
-        for (let i = st.perpOpen.length - 1; i >= 0; i--) {
-          const pp = st.perpOpen[i];
-          const cur = getPerpPrice(pp);
+        // Vadeli pozisyonlarda güzel kâr yakalandığı an direkt kapat
+        const defaultPerpTp = Number(state.cfg.autoPerpTp || 12);
+        for (let i = state.perpOpen.length - 1; i >= 0; i--) {
+          const pp = state.perpOpen[i];
+          const cur = getPerpCurrentPrice(pp);
           pp.current = cur;
           const dir = pp.side === "SHORT" ? -1 : 1;
           const levPct = (((cur - pp.entry) / Math.max(1e-8, pp.entry)) * dir) * Number(pp.leverage || 1) * 100;
-          if (levPct <= -90) closePerp(i, "Likidasyon");
-          else if (levPct >= Number(pp.tp || 15)) closePerp(i, `TP (+%${levPct.toFixed(1)})`);
-          else if (levPct <= -Number(pp.sl || 8)) closePerp(i, `SL (${levPct.toFixed(1)}%)`);
+          if (levPct > (pp.peakLevPct || 0)) pp.peakLevPct = levPct;
+          const peakDrop = (pp.peakLevPct || 0) - levPct;
+          const targetTp = Number(pp.tp || defaultPerpTp);
+
+          if (levPct <= -90) {
+            closePerpPos(i, "Likidasyon Tetiklendi");
+          } else if (levPct >= targetTp) {
+            closePerpPos(i, `⚡ Direkt Vadeli Kâr Al (+%${levPct.toFixed(1)})`);
+          } else if ((pp.peakLevPct || 0) >= targetTp * 0.65 && peakDrop >= 3 && levPct > 2) {
+            closePerpPos(i, `⚡ Vadeli Zirve Kâr Kilidi (+%${levPct.toFixed(1)})`);
+          } else if (levPct <= -Number(pp.sl || 8)) {
+            closePerpPos(i, `SL (${levPct.toFixed(1)}%)`);
+          }
         }
 
-        const totals = calcTotals();
-        pushCurve(totals);
+        pushCurve(computeBalances());
         save();
         render();
       } finally {
-        busyTick = false;
+        tickBusy = false;
       }
     }
 
-    async function buyToken(chain, address, manual = true) {
-      const tok = st.tokens.find(t => t.chain === chain && t.address.toLowerCase() === address.toLowerCase());
-      if (!tok) return toast("Token bulunamadı");
-      const cRes = run64Council(tok);
-      renderAgents();
-      if (!cRes.unanimous) {
-        return toast(`64/64 onay çıkmadı (${cRes.okCount}/64)`);
-      }
+    async function executeSpotBuy(chain, address, manual = true) {
+      const tok = state.tokens.find(t => t.chain === chain && t.address.toLowerCase() === address.toLowerCase());
+      if (!tok) return showToast("⚠️ Token bulunamadı");
 
-      const isLive = st.cfg.mode === "auto_live";
+      const cRes = evaluateWith64Agents(tok);
+      renderAgentsGrid();
+      if (!cRes.unanimous) return showToast(`⚠️ 64/64 onay çıkmadı (${cRes.approvedCount}/64)`);
+
+      const isLive = state.cfg.mode === "auto_live";
       if (!isLive) {
-        const invest = Math.min(Number(st.paperCash || 0), 0.03);
-        if (invest <= 0.001) return toast("Deneme nakit bakiyesi yetersiz");
-        st.paperCash = Number((st.paperCash - invest).toFixed(6));
-        st.open.push({
-          id: "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+        const invest = Math.min(Number(state.paperCash || 0), 0.03);
+        if (invest <= 0.001) {
+          if (manual) showToast("⚠️ Deneme nakit bakiyesi yetersiz");
+          return;
+        }
+        state.paperCash = Number((state.paperCash - invest).toFixed(6));
+        state.open.push({
+          id: `sp_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
           isLive: false, chain: tok.chain, symbol: tok.symbol, address: tok.address,
           entry: tok.price || 1e-6, current: tok.price || 1e-6, peak: tok.price || 1e-6,
           invested: invest, manual
         });
-        log("DENEME", `ALIM <b>$${tok.symbol}</b> ($${invest.toFixed(4)}) • 64/64 Onay (${st.stats.lastMs}ms)`);
-        toast(`Deneme: $${tok.symbol} açıldı`);
+        logEvent("DENEME-SPOT", `64/64 ONAY • ALIM <b>$${tok.symbol}</b> ($${invest.toFixed(4)})`);
+        if (manual) showToast(`🧪 Deneme Spot: $${tok.symbol} açıldı!`);
         save();
         render();
         return;
       }
 
-      if (!walletData?.privateKey || chain !== "robinhood") {
-        return toast("Gerçek işlem için Robinhood modunda cüzdan bağlayın");
+      if (!walletInfo?.privateKey || chain !== "robinhood") {
+        if (manual) showToast("⚠️ Gerçek mod için Robinhood ağında cüzdan bağlayın");
+        return;
       }
       try {
         const provider = new ethers.JsonRpcProvider(RH_RPC);
-        const wallet = new ethers.Wallet(walletData.privateKey, provider);
+        const wallet = new ethers.Wallet(walletInfo.privateKey, provider);
         const balWei = await provider.getBalance(wallet.address);
         const ethAvail = Number(ethers.formatEther(balWei));
-        const spendEth = Math.min(Number(st.cfg.tradeEth || 0.00001), ethAvail * 0.35);
-        if (spendEth <= 0) return toast("Yetersiz ETH bakiye");
+        const spendEth = Math.min(Number(state.cfg.tradeEth || 0.00001), ethAvail * 0.35);
+        if (spendEth <= 0) {
+          if (manual) showToast("⚠️ Yetersiz ETH bakiyesi");
+          return;
+        }
         const valWei = ethers.parseEther(spendEth.toFixed(8));
         const iface = new ethers.Interface(["function exactInputSingle((address tokenIn, address tokenOut, uint24 fee, address recipient, uint256 amountIn, uint256 amountOutMinimum, uint160 sqrtPriceLimitX96)) external payable returns (uint256)"]);
         const data = iface.encodeFunctionData("exactInputSingle", [{
@@ -818,34 +1022,35 @@
         }]);
         const tx = await wallet.sendTransaction({ to: RH_ROUTER, data, value: valWei, gasLimit: 240000n });
         const invUsd = spendEth * liveBal.ethPrice;
-        st.open.push({
-          id: "l_" + Date.now(), isLive: true, chain: tok.chain, symbol: tok.symbol,
+        state.open.push({
+          id: `lv_${Date.now()}`, isLive: true, chain: tok.chain, symbol: tok.symbol,
           address: tok.address, txHash: tx.hash,
           entry: tok.price || 1e-6, current: tok.price || 1e-6, peak: tok.price || 1e-6,
           invested: invUsd, manual
         });
-        log("GERÇEK", `ALIM <b>$${tok.symbol}</b> ($${invUsd.toFixed(4)}) • TX: ${tx.hash.slice(0, 10)}...`);
-        toast(`Gerçek alım gönderildi: $${tok.symbol}`);
-        refreshWallet(true);
-      } catch (e) {
-        toast("Swap hatası: " + (e.shortMessage || e.message));
+        logEvent("GERÇEK-SPOT", `64/64 ONAY • ALIM <b>$${tok.symbol}</b> ($${invUsd.toFixed(4)}) • TX: ${tx.hash.slice(0, 10)}...`);
+        if (manual) showToast(`⚡ Gerçek Spot alım gönderildi: $${tok.symbol}`);
+        refreshBalances(true);
+      } catch (err) {
+        logEvent("HATA", `Gerçek Spot swap hatası: ${err.shortMessage || err.message}`);
+        if (manual) showToast("❌ Swap hatası: " + (err.shortMessage || err.message));
       }
     }
 
-    async function closePos(idx, reason = "Kapatıldı") {
-      const p = st.open[idx];
-      if (!p) return;
-      const entry = Math.max(1e-8, Number(p.entry || 1e-8));
-      const cur = Number(p.current || entry);
+    async function closeSpotPos(idx, reason = "Manuel Kapatma") {
+      const pos = state.open[idx];
+      if (!pos) return;
+      const entry = Math.max(1e-8, Number(pos.entry || 1e-8));
+      const cur = Number(pos.current || entry);
       const pct = ((cur - entry) / entry) * 100;
-      const inv = Number(p.invested || 0);
+      const inv = Number(pos.invested || 0);
       const pnl = inv * (pct / 100);
 
-      if (p.isLive && walletData?.privateKey && p.chain === "robinhood") {
+      if (pos.isLive && walletInfo?.privateKey && pos.chain === "robinhood") {
         try {
           const provider = new ethers.JsonRpcProvider(RH_RPC);
-          const wallet = new ethers.Wallet(walletData.privateKey, provider);
-          const erc20 = new ethers.Contract(p.address, [
+          const wallet = new ethers.Wallet(walletInfo.privateKey, provider);
+          const erc20 = new ethers.Contract(pos.address, [
             "function balanceOf(address) view returns (uint256)",
             "function allowance(address,address) view returns (uint256)",
             "function approve(address,uint256) returns (bool)"
@@ -859,414 +1064,511 @@
             }
             const iface = new ethers.Interface(["function exactInputSingle((address tokenIn, address tokenOut, uint24 fee, address recipient, uint256 amountIn, uint256 amountOutMinimum, uint160 sqrtPriceLimitX96)) external returns (uint256)"]);
             const data = iface.encodeFunctionData("exactInputSingle", [{
-              tokenIn: p.address, tokenOut: RH_WETH, fee: 3000, recipient: wallet.address,
+              tokenIn: pos.address, tokenOut: RH_WETH, fee: 3000, recipient: wallet.address,
               amountIn: bal, amountOutMinimum: 0n, sqrtPriceLimitX96: 0n
             }]);
             await wallet.sendTransaction({ to: RH_ROUTER, data, gasLimit: 165000n });
           }
-        } catch (e) {
-          toast("Zincir satışı: " + (e.shortMessage || e.message));
+        } catch (err) {
+          showToast("❌ Zincir satışı hatası: " + (err.shortMessage || err.message));
           return;
         }
       }
 
-      st.open.splice(idx, 1);
-      if (!p.isLive) {
-        st.paperCash = Number(Math.max(0, st.paperCash + inv + pnl).toFixed(6));
+      state.open.splice(idx, 1);
+      if (!pos.isLive) {
+        state.paperCash = Number(Math.max(0, state.paperCash + inv + pnl).toFixed(6));
       }
-      st.closed.unshift({
-        isLive: Boolean(p.isLive),
+      state.closed.unshift({
+        isLive: Boolean(pos.isLive),
         time: new Date().toLocaleTimeString("tr-TR", { hour12: false }),
-        symbol: p.symbol, entry, exit: cur, invested: inv, pnl, pct, reason
+        symbol: pos.symbol, entry, exit: cur, invested: inv, pnl, pct, reason
       });
-      if (st.closed.length > 100) st.closed.pop();
-      log("KAPANIŞ", `${p.isLive ? "GERÇEK" : "DENEME"} <b>$${p.symbol}</b> → ${pnl >= 0 ? "+" : ""}$${pnl.toFixed(4)} (${reason})`);
+      if (state.closed.length > 100) state.closed.pop();
+      logEvent("SATIŞ", `${pos.isLive ? "GERÇEK" : "DENEME"} <b>$${pos.symbol}</b> → ${pnl >= 0 ? "+" : ""}$${pnl.toFixed(4)} (${reason})`);
       save();
       render();
-      if (p.isLive) refreshWallet(true);
+      if (pos.isLive) refreshBalances(true);
     }
 
-    function getPerpPrice(pp) {
-      if ((pp.address || "").toLowerCase() === RH_WETH.toLowerCase()) return liveBal.ethPrice || 3200;
-      const found = st.tokens.find(t => t.address.toLowerCase() === (pp.address || "").toLowerCase());
+    function getPerpCurrentPrice(pp) {
+      if ((pp.address || "").toLowerCase() === RH_WETH.toLowerCase()) return Number(liveBal.ethPrice || 3200);
+      const found = state.tokens.find(t => t.address.toLowerCase() === (pp.address || "").toLowerCase());
       return Number(found?.price || pp.current || pp.entry || 1e-6);
     }
 
-    function openPerp(side) {
-      const selVal = document.getElementById("selPerpPair").value;
-      const [chain, addr] = selVal.split(":");
-      const margin = Math.max(0.005, Number(document.getElementById("inPerpMargin").value) || 0.03);
-      const lev = Math.min(MAX_LEV, Math.max(1, Number(document.getElementById("inPerpLev").value) || 5));
-      const tp = Math.max(1, Number(document.getElementById("inPerpTp").value) || 15);
-      const sl = Math.max(1, Number(document.getElementById("inPerpSl").value) || 8);
-      st.perpForm = { margin, lev, tp, sl };
+    async function triggerAiPerpTrade(manualTrigger = false) {
+      const openPerpAddrs = new Set(state.perpOpen.map(p => p.address.toLowerCase()));
+      const safePool = state.tokens.find(t => t.safe && !openPerpAddrs.has(t.address.toLowerCase()));
+      const target = safePool || {
+        chain: "robinhood", symbol: "WETH", address: RH_WETH,
+        price: liveBal.ethPrice || 3200, liq: 500000, vol24: 250000, ratio: 1.45, safe: true
+      };
 
-      if (st.paperCash < margin) return toast("Deneme nakit bakiyesi yetersiz");
-      const tok = st.tokens.find(t => t.address.toLowerCase() === addr.toLowerCase());
-      const symbol = addr.toLowerCase() === RH_WETH.toLowerCase() ? "WETH" : (tok?.symbol || "WETH");
-      const entry = addr.toLowerCase() === RH_WETH.toLowerCase() ? (liveBal.ethPrice || 3200) : (tok?.price || 1e-6);
+      const council = evaluateWith64Agents(target);
+      renderAgentsGrid();
+      if (!council.unanimous) {
+        if (manualTrigger) showToast("⚠️ Ajanlar uygun vadeli fırsat bulamadı");
+        return;
+      }
 
-      st.paperCash = Number((st.paperCash - margin).toFixed(6));
-      st.perpOpen.push({
-        id: "pp_" + Date.now(), side, chain, symbol, address: addr,
-        margin, leverage: lev, entry, current: entry, tp, sl
+      const margin = Math.min(Number(state.paperCash || 0), 0.025);
+      if (margin < 0.005) {
+        if (manualTrigger) showToast("⚠️ Vadeli marj için deneme nakdi yetersiz");
+        return;
+      }
+
+      const side = council.aiSide;
+      const lev = council.aiLev;
+      const dir = side === "SHORT" ? -1 : 1;
+      const liqPrice = Math.max(1e-8, target.price * (1 - dir * ((1 / lev) * 0.85)));
+
+      state.paperCash = Number((state.paperCash - margin).toFixed(6));
+      state.perpOpen.push({
+        id: `aiperp_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+        aiAuto: true,
+        side, chain: target.chain, symbol: target.symbol, address: target.address,
+        margin, leverage: lev, entry: target.price, current: target.price, peakLevPct: 0,
+        liqPrice, tp: Number(state.cfg.autoPerpTp || 12), sl: 8
       });
-      log("VADELİ", `${side} <b>$${symbol}</b> (${lev}x • Marj: $${margin.toFixed(4)})`);
+      logEvent("AI-VADELİ", `64/64 AJAN KARARI • <b>${side} ${lev}x $${target.symbol}</b> (Marj: $${margin.toFixed(4)})`);
+      if (manualTrigger) showToast(`🤖 Ajanlar ${lev}x ${side} ($${target.symbol}) açtı!`);
       save();
       render();
     }
 
-    function closePerp(idx, reason = "Kapatıldı") {
-      const pp = st.perpOpen[idx];
+    function openPerpManual(side) {
+      const val = document.getElementById("selPerpToken").value;
+      const [chain, addr] = val.split(":");
+      const margin = Math.max(0.005, Number(document.getElementById("inPerpMargin").value) || 0.03);
+      const lev = Math.min(MAX_PERP_LEV, Math.max(1, Number(document.getElementById("inPerpLev").value) || 5));
+      const tp = Math.max(1, Number(document.getElementById("inPerpTp").value) || Number(state.cfg.autoPerpTp || 12));
+      const sl = Math.max(1, Number(document.getElementById("inPerpSl").value) || 8);
+      state.perpForm = { margin, lev, tp, sl };
+
+      if (Number(state.paperCash || 0) < margin) return showToast("⚠️ Deneme nakit bakiyesi yetersiz");
+      const tok = state.tokens.find(t => t.address.toLowerCase() === addr.toLowerCase());
+      const symbol = addr.toLowerCase() === RH_WETH.toLowerCase() ? "WETH" : (tok?.symbol || "WETH");
+      const entry = addr.toLowerCase() === RH_WETH.toLowerCase() ? (liveBal.ethPrice || 3200) : (tok?.price || 1e-6);
+
+      const council = evaluateWith64Agents(tok || { symbol, liq: 500000, vol24: 250000, ratio: 1.4, safe: true });
+      renderAgentsGrid();
+      if (!council.unanimous) return showToast("⚠️ 64/64 ajan güvenlik onayı vermedi");
+
+      const dir = side === "SHORT" ? -1 : 1;
+      const liqPrice = Math.max(1e-8, entry * (1 - dir * ((1 / lev) * 0.85)));
+
+      state.paperCash = Number((state.paperCash - margin).toFixed(6));
+      state.perpOpen.push({
+        id: `mperp_${Date.now()}`,
+        aiAuto: false, side, chain, symbol, address: addr,
+        margin, leverage: lev, entry, current: entry, peakLevPct: 0, liqPrice, tp, sl
+      });
+      logEvent("VADELİ", `MANUEL <b>${side} ${lev}x $${symbol}</b> (Marj: $${margin.toFixed(4)})`);
+      showToast(`📈 ${lev}x ${side} ($${symbol}) açıldı!`);
+      save();
+      render();
+    }
+
+    function closePerpPos(idx, reason = "Manuel Kapatma") {
+      const pp = state.perpOpen[idx];
       if (!pp) return;
-      const cur = getPerpPrice(pp);
+      const cur = getPerpCurrentPrice(pp);
       const dir = pp.side === "SHORT" ? -1 : 1;
       const pct = (((cur - pp.entry) / Math.max(1e-8, pp.entry)) * dir) * Number(pp.leverage || 1) * 100;
       const pnl = Math.max(-Number(pp.margin || 0), Number(pp.margin || 0) * (pct / 100));
-      st.perpOpen.splice(idx, 1);
-      st.paperCash = Number(Math.max(0, st.paperCash + Number(pp.margin || 0) + pnl).toFixed(6));
-      st.perpClosed.unshift({
+
+      state.perpOpen.splice(idx, 1);
+      state.paperCash = Number(Math.max(0, state.paperCash + Number(pp.margin || 0) + pnl).toFixed(6));
+      state.perpClosed.unshift({
         time: new Date().toLocaleTimeString("tr-TR", { hour12: false }),
-        symbol: pp.symbol, side: pp.side, leverage: pp.leverage,
+        aiAuto: pp.aiAuto, symbol: pp.symbol, side: pp.side, leverage: pp.leverage,
         margin: pp.margin, entry: pp.entry, exit: cur, pnl, pct, reason
       });
+      logEvent("VADELİ-SATIŞ", `<b>${pp.side} ${pp.leverage}x $${pp.symbol}</b> → ${pnl >= 0 ? "+" : ""}$${pnl.toFixed(4)} (${reason})`);
       save();
       render();
     }
 
     function renderLogs() {
-      document.getElementById("logBox").innerHTML = st.logs.map(l =>
-        `<div class="log-line"><span style="color:var(--muted)">${l.t}</span> <b>[${l.tag}]</b> ${l.msg}</div>`
+      document.getElementById("logFeed").innerHTML = state.logs.map(l =>
+        `<div class="row-item"><div><span style="color:var(--muted)">${l.time}</span> <b style="color:var(--lime)">[${l.tag}]</b> ${l.msg}</div></div>`
       ).join("");
     }
 
     function render() {
-      const t = calcTotals();
-      document.getElementById("addrBadge").textContent = walletData?.address
-        ? `Cüzdan: ${walletData.address.slice(0, 7)}...${walletData.address.slice(-5)}`
-        : "Cüzdan: Bağlı değil";
+      const b = computeBalances();
+      const isLive = state.cfg.mode === "auto_live";
 
-      const pill = document.getElementById("statusPill");
-      pill.classList.toggle("live", st.running);
-      document.getElementById("statusText").textContent = st.running ? "CANLI AVDA" : "BEKLEMEDE";
+      document.getElementById("walletBadge").textContent = walletInfo?.address
+        ? `${walletInfo.address.slice(0, 8)}...${walletInfo.address.slice(-6)}`
+        : "BAĞLANMADI (Cüzdan Sekmesinden Bağla)";
+      document.getElementById("walletBadge").style.color = walletInfo?.address ? "var(--text)" : "var(--amber)";
 
-      document.getElementById("liveEqVal").textContent = `$${t.liveTotal.toFixed(4)}`;
-      document.getElementById("liveEqSub").textContent = `${liveBal.eth.toFixed(6)} ETH • Net: ${t.liveClosedPnl >= 0 ? "+" : ""}$${t.liveClosedPnl.toFixed(4)}`;
+      document.getElementById("topLiveBadge").textContent = `Gerçek: $${b.liveTotalUsd.toFixed(4)}`;
+      document.getElementById("topPaperBadge").textContent = `Deneme: $${b.paperTotalUsd.toFixed(4)}`;
 
-      document.getElementById("paperEqVal").textContent = `$${t.paperTotal.toFixed(4)}`;
-      document.getElementById("paperEqSub").textContent = `Nakit: $${Number(st.paperCash || 0).toFixed(4)} • Açık+Net: ${t.paperOpenPnl + t.paperClosedPnl >= 0 ? "+" : ""}$${(t.paperOpenPnl + t.paperClosedPnl).toFixed(4)}`;
+      document.getElementById("kpiConsensus").textContent = `${state.stats.approvedCount || 0} / 64`;
+      document.getElementById("kpiTpTargets").textContent = `+%${state.cfg.spotTp || 10} / +%${state.cfg.autoPerpTp || 12}`;
+      const wins = b.liveClosed.filter(c => Number(c.pnl || 0) > 0).length;
+      document.getElementById("kpiWinRate").textContent = `${b.liveClosed.length ? ((wins / b.liveClosed.length) * 100).toFixed(1) : "0.0"}%`;
+      document.getElementById("kpiPools").textContent = `${state.stats.safeCount || 0} / ${state.stats.scanned || 0}`;
 
-      document.getElementById("agentScoreVal").textContent = `${st.stats.approved || 0} / 64`;
-      document.getElementById("agentCycleSub").textContent = `Tepki: ~${st.stats.lastMs || 2}ms • ${st.stats.batch || 0} havuz`;
+      if (isLive) {
+        document.getElementById("equitySub").textContent = "Gerçek Cüzdan Portföy Değeri";
+        document.getElementById("equityDisplay").textContent = `$${b.liveTotalUsd.toFixed(4)}`;
+        document.getElementById("pnlDisplay").textContent = `${liveBal.eth.toFixed(6)} ETH • Kapalı Net: ${b.liveClosedPnl >= 0 ? "+" : ""}$${b.liveClosedPnl.toFixed(4)}`;
+      } else {
+        document.getElementById("equitySub").textContent = "Deneme Portföy Değeri (Nakit + Açık Spot + AI Vadeli)";
+        document.getElementById("equityDisplay").textContent = `$${b.paperTotalUsd.toFixed(4)}`;
+        document.getElementById("pnlDisplay").textContent = `${b.paperTotalNet >= 0 ? "+" : ""}$${b.paperTotalNet.toFixed(4)} (${((b.paperTotalNet / Math.max(0.0001, state.cfg.initPaper)) * 100).toFixed(1)}%)`;
+      }
 
-      const wins = t.liveClosed.filter(c => Number(c.pnl || 0) > 0).length;
-      const wr = t.liveClosed.length ? ((wins / t.liveClosed.length) * 100).toFixed(1) : "0.0";
-      document.getElementById("winRateVal").textContent = `${wr}%`;
-      document.getElementById("gasFloorSub").textContent = `Çıkış eşiği: $${Number(st.cfg.minNetUsd || 0.0008).toFixed(4)}`;
+      document.getElementById("liveBoxVal").textContent = `$${b.liveTotalUsd.toFixed(4)}`;
+      document.getElementById("liveBoxSub").textContent = `${liveBal.eth.toFixed(6)} ETH • Açık: ${b.liveSpotPnl >= 0 ? "+" : ""}$${b.liveSpotPnl.toFixed(4)} • Net: ${b.liveClosedPnl >= 0 ? "+" : ""}$${b.liveClosedPnl.toFixed(4)}`;
 
-      document.getElementById("cntRadar").textContent = String(st.tokens.length);
-      document.getElementById("cntPos").textContent = String(st.open.length);
-      document.getElementById("cntPerp").textContent = String(st.perpOpen.length);
+      document.getElementById("paperBoxVal").textContent = `$${b.paperTotalUsd.toFixed(4)}`;
+      document.getElementById("paperBoxSub").textContent = `Nakit: $${Number(state.paperCash || 0).toFixed(4)} • Spot+Vadeli: ${b.paperSpotPnl + b.paperPerpPnl >= 0 ? "+" : ""}$${(b.paperSpotPnl + b.paperPerpPnl).toFixed(4)}`;
 
-      // Radar
-      const q = (document.getElementById("inSearch").value || "").trim().toLowerCase();
-      const minLiq = Number(document.getElementById("inMinLiq").value || 0);
-      const sort = document.getElementById("selSort").value;
-      const rows = st.tokens
-        .filter(x => (!q || x.symbol.toLowerCase().includes(q) || x.address.toLowerCase().includes(q)) && x.liq >= minLiq)
-        .sort((a, b) => sort === "liq" ? b.liq - a.liq : sort === "vol" ? b.vol24 - a.vol24 : b.score - a.score);
+      document.getElementById("tabRadarCnt").textContent = String(state.tokens.length);
+      document.getElementById("tabSpotCnt").textContent = String(state.open.length);
+      document.getElementById("tabPerpCnt").textContent = String(state.perpOpen.length);
 
-      document.getElementById("radarTbody").innerHTML = rows.slice(0, 60).map(r => `
-        <tr class="click-row" onclick="selectTok('${r.chain}','${r.address}')">
-          <td><b>$${r.symbol}</b><span class="sub">/${r.quoteSymbol}</span></td>
-          <td>$${r.price < 0.01 ? r.price.toFixed(6) : r.price.toFixed(4)}</td>
-          <td>$${Math.round(r.liq).toLocaleString()}</td>
-          <td>$${Math.round(r.vol24).toLocaleString()}</td>
-          <td>${r.ratio}x</td>
-          <td style="color:${r.safe ? "var(--lime)" : "var(--red)"}; font-weight:700;">${r.score}</td>
-          <td><button class="primary" style="padding:4px 9px; font-size:10.5px;" onclick="event.stopPropagation(); buyToken('${r.chain}','${r.address}',true)">Al</button></td>
-        </tr>`).join("") || `<tr><td colspan="7" class="sub">Uygun havuz bulunamadı</td></tr>`;
+      const q = (document.getElementById("inRadarSearch").value || "").trim().toLowerCase();
+      const minLiq = Number(document.getElementById("inRadarMinLiq").value || 0);
+      const sort = document.getElementById("selRadarSort").value;
+      const filtered = state.tokens
+        .filter(t => (!q || t.symbol.toLowerCase().includes(q) || t.address.toLowerCase().includes(q)) && t.liq >= minLiq)
+        .sort((a, b2) => sort === "liq" ? b2.liq - a.liq : sort === "vol" ? b2.vol24 - a.vol24 : b2.score - a.score);
 
-      // Açık & Kapanan Pozisyonlar
-      const renderOpen = (list, targetId, badgeId) => {
+      document.getElementById("radarList").innerHTML = filtered.slice(0, 70).map(t => `
+        <div class="row-item radar-item" onclick="selectRadarToken('${t.chain}','${t.address}')">
+          <div>
+            <b style="color:${t.safe ? "var(--lime)" : "#fda4af"}">$${t.symbol}</b>/${t.quoteSymbol}
+            <span class="tag ${t.safe ? "tag-live" : "tag-short"}">${t.safe ? `SKOR ${t.score}` : "RİSKLİ"}</span>
+            <div style="font-size:10px; color:var(--muted);">Fiyat: $${t.price < 0.01 ? t.price.toFixed(6) : t.price.toFixed(4)} • Liq: $${Math.round(t.liq).toLocaleString()} • Hacim: $${Math.round(t.vol24).toLocaleString()} • B/S: ${t.ratio}x</div>
+          </div>
+          <button class="btn-primary" style="padding:5px 10px; font-size:10.5px;" onclick="event.stopPropagation(); executeSpotBuy('${t.chain}','${t.address}',true)">64/64 Al</button>
+        </div>`).join("") || `<div style="color:var(--muted); padding:10px;">Uygun havuz bulunamadı</div>`;
+
+      const renderOpenList = (entries, elId, subId) => {
         let sum = 0;
-        document.getElementById(targetId).innerHTML = list.map(({ p, idx }) => {
-          const entry = Math.max(1e-8, Number(p.entry || 1e-8));
-          const cur = Number(p.current || entry);
+        document.getElementById(elId).innerHTML = entries.map(({ pos, idx }) => {
+          const entry = Math.max(1e-8, Number(pos.entry || 1e-8));
+          const cur = Number(pos.current || entry);
           const pct = ((cur - entry) / entry) * 100;
-          const pnl = Number(p.invested || 0) * (pct / 100);
+          const pnl = Number(pos.invested || 0) * (pct / 100);
           sum += pnl;
-          return `<div class="pos-item">
-            <div class="pos-top"><span>$${p.symbol}</span><span style="color:${pnl >= 0 ? "var(--lime)" : "var(--red)"}">${pnl >= 0 ? "+" : ""}$${pnl.toFixed(4)} (${pct.toFixed(1)}%)</span></div>
-            <div class="pos-meta">Giriş: $${entry.toFixed(6)} • Anlık: $${cur.toFixed(6)} • Tutar: $${Number(p.invested || 0).toFixed(4)}</div>
-            <div class="pos-actions"><button class="danger" style="padding:4px 10px; font-size:10.5px;" onclick="closePos(${idx}, 'Manuel')">Kapat</button></div>
+          return `<div class="pos-card">
+            <div style="display:flex; justify-content:space-between; font-weight:800;">
+              <span>$${pos.symbol}</span>
+              <span style="color:${pnl >= 0 ? "var(--lime)" : "var(--red)"}">${pnl >= 0 ? "+" : ""}$${pnl.toFixed(4)} (${pct.toFixed(1)}%)</span>
+            </div>
+            <div style="font-size:10px; color:var(--muted); margin:4px 0 7px;">Giriş: $${entry.toFixed(6)} • Anlık: $${cur.toFixed(6)} • Direkt Kâr Al: +%${state.cfg.spotTp || 10}</div>
+            <button class="btn-sell" style="padding:5px 10px; font-size:10.5px;" onclick="closeSpotPos(${idx}, 'Manuel Satış')">✕ Hemen Sat</button>
           </div>`;
-        }).join("") || `<div class="sub">Açık pozisyon yok</div>`;
-        document.getElementById(badgeId).textContent = `${sum >= 0 ? "+" : ""}$${sum.toFixed(4)}`;
+        }).join("") || `<div style="color:var(--muted); font-size:11px;">Açık işlem yok</div>`;
+        document.getElementById(subId).textContent = `${sum >= 0 ? "+" : ""}$${sum.toFixed(4)}`;
       };
 
-      const liveOpen = [], paperOpen = [];
-      st.open.forEach((p, idx) => (p.isLive ? liveOpen : paperOpen).push({ p, idx }));
-      renderOpen(liveOpen, "liveOpenList", "liveOpenPnlBadge");
-      renderOpen(paperOpen, "paperOpenList", "paperOpenPnlBadge");
+      const liveEntries = [], paperEntries = [];
+      state.open.forEach((pos, idx) => (pos.isLive ? liveEntries : paperEntries).push({ pos, idx }));
+      renderOpenList(liveEntries, "liveOpenList", "liveOpenSub");
+      renderOpenList(paperEntries, "paperOpenList", "paperOpenSub");
 
-      const renderClosed = (list, targetId, badgeId) => {
-        const sum = list.reduce((s, c) => s + Number(c.pnl || 0), 0);
-        document.getElementById(targetId).innerHTML = list.slice(0, 25).map(c => `
-          <div class="pos-item">
-            <div class="pos-top"><span>$${c.symbol} <span class="sub">(${c.time})</span></span><span style="color:${c.pnl >= 0 ? "var(--lime)" : "var(--red)"}">${c.pnl >= 0 ? "+" : ""}$${Number(c.pnl || 0).toFixed(4)}</span></div>
-            <div class="pos-meta">${c.reason} • ${Number(c.pct || 0) >= 0 ? "+" : ""}${Number(c.pct || 0).toFixed(1)}%</div>
-          </div>`).join("") || `<div class="sub">Kapanan işlem yok</div>`;
-        document.getElementById(badgeId).textContent = `${sum >= 0 ? "+" : ""}$${sum.toFixed(4)}`;
+      const renderClosedList = (arr, elId) => {
+        document.getElementById(elId).innerHTML = arr.slice(0, 20).map(c => `
+          <div class="row-item">
+            <div><b>$${c.symbol}</b> (${c.time}) • ${c.reason}</div>
+            <span style="color:${c.pnl >= 0 ? "var(--lime)" : "var(--red)"}; font-weight:800;">${c.pnl >= 0 ? "+" : ""}$${Number(c.pnl).toFixed(4)}</span>
+          </div>`).join("") || `<div style="color:var(--muted); font-size:11px;">Kapanan işlem yok</div>`;
       };
-      renderClosed(t.liveClosed, "liveClosedList", "liveClosedBadge");
-      renderClosed(t.paperClosed, "paperClosedList", "paperClosedBadge");
+      renderClosedList(b.liveClosed, "liveClosedList");
+      renderClosedList(b.paperClosed, "paperClosedList");
 
-      // Vadeli
-      const selPerp = document.getElementById("selPerpPair");
-      const prevPerp = selPerp.value;
-      selPerp.innerHTML = [`<option value="robinhood:${RH_WETH}">WETH ($${liveBal.ethPrice.toFixed(2)})</option>`]
-        .concat(st.tokens.slice(0, 25).map(x => `<option value="${x.chain}:${x.address}">$${x.symbol}/${x.quoteSymbol}</option>`)).join("");
-      if (prevPerp) selPerp.value = prevPerp;
+      const perpBtn = document.getElementById("btnToggleAutoPerp");
+      perpBtn.textContent = state.cfg.autoPerp ? "🤖 Otonom Vadeli: AÇIK" : "⏸ Otonom Vadeli: KAPALI";
 
-      const lev = Math.min(MAX_LEV, Math.max(1, Number(document.getElementById("inPerpLev").value || st.perpForm.lev || 5)));
-      const mar = Math.max(0.001, Number(document.getElementById("inPerpMargin").value || st.perpForm.margin || 0.03));
-      document.getElementById("perpCalcText").textContent = `Büyüklük: $${(mar * lev).toFixed(4)} (${lev}x / max ${MAX_LEV}x) • Tahmini Liq: ~%${((100 / lev) * 0.85).toFixed(1)}`;
+      const selPerp = document.getElementById("selPerpToken");
+      const prevVal = selPerp.value;
+      selPerp.innerHTML = [`<option value="robinhood:${RH_WETH}">🪶 WETH ($${liveBal.ethPrice.toFixed(2)})</option>`]
+        .concat(state.tokens.filter(t => t.safe).slice(0, 25).map(t => `<option value="${t.chain}:${t.address}">$${t.symbol}/${t.quoteSymbol}</option>`)).join("");
+      if (prevVal) selPerp.value = prevVal;
 
-      document.getElementById("perpOpenList").innerHTML = st.perpOpen.map((pp, idx) => {
-        const cur = getPerpPrice(pp);
+      const lev = Math.min(MAX_PERP_LEV, Math.max(1, Number(document.getElementById("inPerpLev").value || 5)));
+      const mar = Math.max(0.001, Number(document.getElementById("inPerpMargin").value || 0.03));
+      document.getElementById("perpPreview").textContent = `Büyüklük: $${(mar * lev).toFixed(4)} (${lev}x / max 20x) • Tahmini Liq: ~%${((100 / lev) * 0.85).toFixed(1)} ters hareket`;
+
+      document.getElementById("perpOpenPnlBadge").textContent = `${b.paperPerpPnl >= 0 ? "+" : ""}$${b.paperPerpPnl.toFixed(4)}`;
+      document.getElementById("perpClosedPnlBadge").textContent = `${b.perpClosedPnl >= 0 ? "+" : ""}$${b.perpClosedPnl.toFixed(4)}`;
+
+      document.getElementById("openPerpList").innerHTML = state.perpOpen.map((pp, idx) => {
+        const cur = getPerpCurrentPrice(pp);
         const dir = pp.side === "SHORT" ? -1 : 1;
         const pct = (((cur - pp.entry) / Math.max(1e-8, pp.entry)) * dir) * Number(pp.leverage || 1) * 100;
         const pnl = Math.max(-Number(pp.margin || 0), Number(pp.margin || 0) * (pct / 100));
-        return `<div class="pos-item">
-          <div class="pos-top"><span>$${pp.symbol} • ${pp.side} ${pp.leverage}x</span><span style="color:${pnl >= 0 ? "var(--lime)" : "var(--red)"}">${pnl >= 0 ? "+" : ""}$${pnl.toFixed(4)}</span></div>
-          <div class="pos-meta">Marj: $${Number(pp.margin).toFixed(4)} • TP: %${pp.tp} / SL: %${pp.sl}</div>
-          <div class="pos-actions"><button class="danger" style="padding:4px 10px; font-size:10.5px;" onclick="closePerp(${idx}, 'Manuel')">Kapat</button></div>
+        return `<div class="pos-card">
+          <div style="display:flex; justify-content:space-between; font-weight:800;">
+            <span>$${pp.symbol} <span class="tag ${pp.side === "LONG" ? "tag-long" : "tag-short"}">${pp.side} ${pp.leverage}x</span> ${pp.aiAuto ? '<span class="tag tag-perp">AI AJAN</span>' : ''}</span>
+            <span style="color:${pnl >= 0 ? "var(--lime)" : "var(--red)"}">${pnl >= 0 ? "+" : ""}$${pnl.toFixed(4)} (${pct.toFixed(1)}%)</span>
+          </div>
+          <div style="font-size:10px; color:var(--muted); margin:4px 0 7px;">Marj: $${Number(pp.margin).toFixed(4)} • Direkt TP: +%${pp.tp} • Anlık: $${cur.toFixed(6)}</div>
+          <button class="btn-sell" style="padding:5px 10px; font-size:10.5px;" onclick="closePerpPos(${idx}, 'Manuel Satış')">✕ Hemen Kapat</button>
         </div>`;
-      }).join("") || `<div class="sub">Açık vadeli işlem yok</div>`;
+      }).join("") || `<div style="color:var(--muted); font-size:11px;">Açık vadeli pozisyon yok</div>`;
 
-      document.getElementById("perpClosedList").innerHTML = st.perpClosed.slice(0, 15).map(pc => `
-        <div class="pos-item">
-          <div class="pos-top"><span>$${pc.symbol} • ${pc.side} ${pc.leverage}x</span><span style="color:${pc.pnl >= 0 ? "var(--lime)" : "var(--red)"}">${pc.pnl >= 0 ? "+" : ""}$${Number(pc.pnl).toFixed(4)}</span></div>
-          <div class="pos-meta">${pc.reason} (${pc.time})</div>
-        </div>`).join("") || `<div class="sub">Kapanan vadeli işlem yok</div>`;
-
-      drawChart(t);
+      document.getElementById("closedPerpList").innerHTML = state.perpClosed.slice(0, 20).map(pc => `
+        <div class="row-item">
+          <div><b>$${pc.symbol}</b> <span class="tag ${pc.side === "LONG" ? "tag-long" : "tag-short"}">${pc.side} ${pc.leverage}x</span> (${pc.time}) • ${pc.reason}</div>
+          <span style="color:${pc.pnl >= 0 ? "var(--lime)" : "var(--red)"}; font-weight:800;">${pc.pnl >= 0 ? "+" : ""}$${Number(pc.pnl).toFixed(4)}</span>
+        </div>`).join("") || `<div style="color:var(--muted); font-size:11px;">Kapanan vadeli işlem yok</div>`;
     }
 
-    function selectTok(chain, addr) {
-      const tok = st.tokens.find(x => x.chain === chain && x.address.toLowerCase() === addr.toLowerCase());
+    function selectRadarToken(chain, addr) {
+      const tok = state.tokens.find(t => t.chain === chain && t.address.toLowerCase() === addr.toLowerCase());
       if (!tok) return;
-      st.selectedToken = tok.key;
-      const bar = document.getElementById("selectedTokenBar");
-      bar.style.display = "flex";
-      bar.style.justifyContent = "space-between";
-      bar.style.alignItems = "center";
-      bar.style.flexWrap = "wrap";
-      bar.innerHTML = `<div><b>$${tok.symbol}/${tok.quoteSymbol}</b> • Fiyat: $${tok.price < 0.01 ? tok.price.toFixed(6) : tok.price.toFixed(4)} • Liq: $${Math.round(tok.liq).toLocaleString()} • <span class="sub">${tok.address}</span></div>
-        <button class="primary" onclick="buyToken('${tok.chain}','${tok.address}',true)">64/64 Onaylı Al</button>`;
+      const box = document.getElementById("tokenDetailBox");
+      box.style.display = "block";
+      box.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div><b>$${tok.symbol}/${tok.quoteSymbol}</b> • Fiyat: $${tok.price < 0.01 ? tok.price.toFixed(6) : tok.price.toFixed(4)} • Likidite: $${Math.round(tok.liq).toLocaleString()} • <span style="color:var(--muted)">${tok.address}</span></div>
+        <button class="btn-primary" onclick="executeSpotBuy('${tok.chain}','${tok.address}',true)">⚡ 64/64 Onaylı Al</button>
+      </div>`;
     }
 
-    function drawChart(t) {
-      const c = document.getElementById("chartCanvas");
-      const ctx = c.getContext("2d");
-      const dpr = window.devicePixelRatio || 1;
-      const r = c.getBoundingClientRect();
-      if (!r.width) return;
-      if (c.width !== Math.floor(r.width * dpr)) {
-        c.width = Math.floor(r.width * dpr);
-        c.height = Math.floor(r.height * dpr);
+    function setPaperBalance() {
+      const val = Math.max(0, Number(document.getElementById("inPaperBalance").value || 0));
+      state.paperCash = Number(val.toFixed(6));
+      state.cfg.initPaper = state.paperCash;
+      state.paperCurve = [state.paperCash, state.paperCash];
+      save();
+      render();
+      showToast(`🧪 Deneme bakiyesi $${state.paperCash.toFixed(4)} olarak güncellendi!`);
+    }
+
+    function quickPaper(v) {
+      document.getElementById("inPaperBalance").value = String(v);
+      setPaperBalance();
+    }
+
+    function connectWallet() {
+      const raw = document.getElementById("inSeed").value.replace(/\s+/g, " ").trim();
+      if (!raw) return showToast("⚠️ Kurtarma cümlesi veya 0x anahtarı girin");
+      try {
+        const w = raw.startsWith("0x") || (!raw.includes(" ") && raw.length >= 64)
+          ? new ethers.Wallet(raw.startsWith("0x") ? raw : "0x" + raw)
+          : ethers.Wallet.fromPhrase(raw.toLowerCase());
+        walletInfo = { address: w.address, privateKey: w.privateKey, mnemonic: raw.includes(" ") ? raw.toLowerCase() : "" };
+        localStorage.setItem(WALLET_KEY, JSON.stringify(walletInfo));
+        document.getElementById("inSeed").value = "";
+        document.getElementById("inActiveSecret").value = walletInfo.mnemonic || walletInfo.privateKey;
+        refreshBalances(false);
+        showToast("✅ Cüzdan bağlandı!");
+      } catch {
+        showToast("❌ Geçersiz Kurtarma Cümlesi veya Private Key");
       }
-      ctx.save();
-      ctx.scale(dpr, dpr);
-      ctx.clearRect(0, 0, r.width, r.height);
-
-      const isLive = st.cfg.mode === "auto_live";
-      document.getElementById("chartLabel").textContent = isLive ? "GERÇEK CÜZDAN EĞRİSİ" : "DENEME & VADELİ CANLI EĞRİSİ";
-      const pts = (isLive ? st.liveCurve : st.paperCurve);
-      const arr = pts.length > 1 ? pts : [0, 0];
-      const minV = Math.min(...arr);
-      const maxV = Math.max(...arr);
-      const span = Math.max(1e-5, maxV - minV);
-      document.getElementById("chartPeak").textContent = `Zirve: $${maxV.toFixed(4)}`;
-
-      ctx.strokeStyle = isLive ? "#a3e635" : "#38bdf8";
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      arr.forEach((v, i) => {
-        const x = 10 + (i / (arr.length - 1)) * (r.width - 20);
-        const y = (r.height - 14) - ((v - minV) / span) * (r.height - 28);
-        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-      });
-      ctx.stroke();
-      ctx.restore();
     }
 
-    // Eventler
+    function generateWallet() {
+      const w = ethers.Wallet.createRandom();
+      walletInfo = { address: w.address, privateKey: w.privateKey, mnemonic: w.mnemonic?.phrase || "" };
+      localStorage.setItem(WALLET_KEY, JSON.stringify(walletInfo));
+      document.getElementById("inActiveSecret").value = walletInfo.mnemonic || walletInfo.privateKey;
+      refreshBalances(false);
+      showToast("🌱 Yeni 12 kelimeli cüzdan oluşturuldu!");
+    }
+
+    function toggleSecret() {
+      const inp = document.getElementById("inActiveSecret");
+      inp.type = inp.type === "password" ? "text" : "password";
+    }
+
+    function copySecret() {
+      const v = document.getElementById("inActiveSecret").value;
+      if (!v) return showToast("⚠️ Kopyalanacak veri yok");
+      navigator.clipboard.writeText(v);
+      showToast("📋 Kopyalandı!");
+    }
+
+    function saveSettings() {
+      state.cfg.tickMs = Math.max(250, Number(document.getElementById("inTickMs").value) || 500);
+      state.cfg.tradeEth = Math.max(0.000001, Number(document.getElementById("inTradeEth").value) || 0.00001);
+      state.cfg.spotTp = Math.max(1, Number(document.getElementById("inSpotTp").value) || 10);
+      state.cfg.autoPerpTp = Math.max(1, Number(document.getElementById("inAutoPerpTp").value) || 12);
+      state.cfg.sl = Math.max(1, Number(document.getElementById("inSl").value) || 10);
+      state.cfg.maxPos = Math.min(8, Math.max(1, Number(document.getElementById("inMaxPos").value) || 3));
+      if (state.running) {
+        clearInterval(tickInterval);
+        tickInterval = setInterval(priceTickCycle, state.cfg.tickMs);
+      }
+      save();
+      render();
+      showToast("✅ Direkt kâr satış & strateji ayarları kaydedildi!");
+    }
+
+    function startEngine(notify = false) {
+      if (state.cfg.mode === "auto_live" && !walletInfo?.privateKey) {
+        showToast("⚠️ Gerçek mod için önce Cüzdan bağlayın (veya Deneme Modu seçin)");
+        return;
+      }
+      clearInterval(scanInterval);
+      clearInterval(tickInterval);
+      state.running = true;
+      syncRunButton();
+      save();
+      if (notify) showToast("🚀 64 Ajan Spot & AI Vadeli Motoru Başlatıldı!");
+      discoveryCycle();
+      priceTickCycle();
+      scanInterval = setInterval(discoveryCycle, 5500);
+      tickInterval = setInterval(priceTickCycle, state.cfg.tickMs || 500);
+    }
+
+    function stopEngine() {
+      state.running = false;
+      clearInterval(scanInterval);
+      clearInterval(tickInterval);
+      syncRunButton();
+      save();
+    }
+
+    function syncRunButton() {
+      const btn = document.getElementById("btnStart");
+      const dot = document.getElementById("pulseDot");
+      const lbl = document.getElementById("statusLabel");
+      if (state.running) {
+        btn.textContent = "⏸ Duraklat";
+        btn.classList.add("running");
+        dot.classList.remove("paused");
+        lbl.textContent = "64 AJAN CANLI AVDA";
+      } else {
+        btn.textContent = "▶ Avı Başlat";
+        btn.classList.remove("running");
+        dot.classList.add("paused");
+        lbl.textContent = "SİSTEM HAZIR";
+      }
+    }
+
+    async function runManualCycle() {
+      await discoveryCycle();
+      await priceTickCycle();
+      showToast("⚡ 64 Ajan konseyi ve işlem döngüsü çalıştırıldı!");
+    }
+
+    function drawChartLoop() {
+      const canvas = document.getElementById("liveEquityCanvas");
+      const ctx = canvas.getContext("2d");
+      function frame() {
+        const dpr = window.devicePixelRatio || 1;
+        const r = canvas.getBoundingClientRect();
+        if (r.width > 0) {
+          if (canvas.width !== Math.floor(r.width * dpr)) {
+            canvas.width = Math.floor(r.width * dpr);
+            canvas.height = Math.floor(r.height * dpr);
+          }
+          ctx.save();
+          ctx.scale(dpr, dpr);
+          ctx.clearRect(0, 0, r.width, r.height);
+
+          const isLive = state.cfg.mode === "auto_live";
+          document.getElementById("chartTitleLabel").textContent = isLive
+            ? "📈 GERÇEK CÜZDAN CANLI EĞRİSİ"
+            : "📈 DENEME & AI VADELİ CANLI EĞRİSİ";
+          const raw = isLive ? state.liveCurve : state.paperCurve;
+          const pts = raw.length > 1 ? raw : (isLive ? [0, 0] : [state.paperCash, state.paperCash]);
+          const minV = Math.min(...pts);
+          const maxV = Math.max(...pts);
+          const span = Math.max(1e-5, maxV - minV);
+          document.getElementById("chartPeakLabel").textContent = `Zirve: $${maxV.toFixed(4)}`;
+
+          const col = isLive ? "#ccff00" : "#22d3ee";
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          pts.forEach((v, idx) => {
+            const x = 10 + (idx / (pts.length - 1)) * (r.width - 20);
+            const y = (r.height - 16) - ((v - minV) / span) * (r.height - 32);
+            idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+          });
+          ctx.stroke();
+          ctx.restore();
+        }
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
     document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => {
-      st.cfg.mode = b.dataset.mode;
+      state.cfg.mode = b.dataset.mode;
       document.querySelectorAll("[data-mode]").forEach(x => x.classList.toggle("active", x === b));
       save(); render();
     });
 
     document.querySelectorAll("[data-chain]").forEach(b => b.onclick = () => {
-      st.cfg.chain = b.dataset.chain;
+      state.cfg.chain = b.dataset.chain;
       document.querySelectorAll("[data-chain]").forEach(x => x.classList.toggle("active", x === b));
-      save(); scanMarkets();
+      save(); discoveryCycle();
     });
 
-    document.querySelectorAll(".tab").forEach(tab => tab.onclick = () => {
-      st.tab = tab.dataset.tab;
-      document.querySelectorAll(".tab").forEach(x => x.classList.toggle("active", x === tab));
-      document.querySelectorAll(".pane").forEach(p => p.classList.toggle("active", p.id === "pane-" + st.tab));
+    document.querySelectorAll(".nav-tab").forEach(tab => tab.onclick = () => {
+      state.activeTab = tab.dataset.tab;
+      document.querySelectorAll(".nav-tab").forEach(x => x.classList.toggle("active", x === tab));
+      document.querySelectorAll(".view-sec").forEach(s => s.classList.toggle("active", s.id === "sec-" + state.activeTab));
       save();
     });
 
-    document.getElementById("btnToggle").onclick = () => {
-      if (!st.running && st.cfg.mode === "auto_live" && !walletData?.privateKey) {
-        return toast("Önce Cüzdan sekmesinden cüzdan bağlayın");
-      }
-      st.running = !st.running;
-      if (st.running) {
-        scanMarkets();
-        tickTimer = setInterval(tickPrices, Number(st.cfg.tickMs || 600));
-        scanTimer = setInterval(scanMarkets, 6000);
-        toast("64 Ajan avı başlatıldı");
-      } else {
-        clearInterval(scanTimer);
-        clearInterval(tickTimer);
-        toast("Duraklatıldı");
-      }
+    document.getElementById("btnStart").onclick = () => state.running ? stopEngine() : startEngine(true);
+    document.getElementById("btnScanNow").onclick = () => runManualCycle();
+    document.getElementById("btnToggleAutoPerp").onclick = () => {
+      state.cfg.autoPerp = !state.cfg.autoPerp;
       save(); render();
+      showToast(state.cfg.autoPerp ? "🤖 Otonom Vadeli Motoru Açıldı" : "⏸ Otonom Vadeli Motoru Durduruldu");
     };
 
-    document.getElementById("btnScan").onclick = () => { scanMarkets(); tickPrices(); };
-    document.getElementById("btnRefresh").onclick = () => refreshWallet(false);
-    document.getElementById("btnRunCouncilNow").onclick = () => {
-      const sample = st.tokens[0] || { symbol: "OBS", liq: 25000, vol24: 18000, ratio: 1.5, price: 0.01 };
-      run64Council(sample);
-      renderAgents();
-      toast(`64 ajan ${st.stats.lastMs}ms içinde oyladı`);
-    };
-
-    document.getElementById("btnSetPaperCash").onclick = () => {
-      const v = Math.max(0, Number(document.getElementById("inPaperCash").value || 0));
-      st.paperCash = v;
-      st.cfg.initPaper = v;
-      st.paperCurve = [v, v];
-      save(); render();
-      toast(`Deneme bakiyesi $${v.toFixed(4)} yapıldı`);
-    };
-
-    document.getElementById("btnConnectSeed").onclick = () => {
-      const raw = document.getElementById("inSeed").value.replace(/\s+/g, " ").trim();
-      if (!raw) return toast("Seed veya Private Key girin");
-      try {
-        const w = raw.startsWith("0x") || (!raw.includes(" ") && raw.length >= 64)
-          ? new ethers.Wallet(raw.startsWith("0x") ? raw : "0x" + raw)
-          : ethers.Wallet.fromPhrase(raw.toLowerCase());
-        walletData = { address: w.address, privateKey: w.privateKey, mnemonic: raw.includes(" ") ? raw.toLowerCase() : "" };
-        localStorage.setItem(WALLET_KEY, JSON.stringify(walletData));
-        document.getElementById("inSeed").value = "";
-        document.getElementById("inSecretView").value = walletData.mnemonic || walletData.privateKey;
-        refreshWallet(false);
-        toast("Cüzdan bağlandı");
-      } catch {
-        toast("Geçersiz Seed / Private Key");
-      }
-    };
-
-    document.getElementById("btnGenWallet").onclick = () => {
-      const w = ethers.Wallet.createRandom();
-      walletData = { address: w.address, privateKey: w.privateKey, mnemonic: w.mnemonic?.phrase || "" };
-      localStorage.setItem(WALLET_KEY, JSON.stringify(walletData));
-      document.getElementById("inSecretView").value = walletData.mnemonic || walletData.privateKey;
-      refreshWallet(false);
-      toast("Yeni cüzdan üretildi");
-    };
-
-    document.getElementById("btnShowSecret").onclick = () => {
-      const inp = document.getElementById("inSecretView");
-      inp.type = inp.type === "password" ? "text" : "password";
-    };
-
-    document.getElementById("btnCopySecret").onclick = () => {
-      const val = document.getElementById("inSecretView").value;
-      if (!val) return toast("Kopyalanacak anahtar yok");
-      navigator.clipboard.writeText(val);
-      toast("Kopyalandı");
-    };
-
-    document.getElementById("btnSaveCfg").onclick = () => {
-      st.cfg.tickMs = Math.max(250, Number(document.getElementById("inTick").value || 600));
-      st.cfg.minScore = Math.min(95, Math.max(40, Number(document.getElementById("inMinScore").value || 72)));
-      st.cfg.sl = Math.max(1, Number(document.getElementById("inSl").value || 12));
-      st.cfg.trail = Math.max(1, Number(document.getElementById("inTrail").value || 18));
-      st.cfg.maxPos = Math.min(10, Math.max(1, Number(document.getElementById("inMaxPos").value || 3)));
-      st.cfg.minNetUsd = Math.max(0, Number(document.getElementById("inMinNet").value || 0.0008));
-      st.cfg.tradeEth = Math.max(0.000001, Number(document.getElementById("inTradeEth").value || 0.00001));
-      if (st.running) {
-        clearInterval(tickTimer);
-        tickTimer = setInterval(tickPrices, st.cfg.tickMs);
-      }
-      save(); render();
-      toast("Ayarlar kaydedildi");
-    };
-
-    document.getElementById("btnReset").onclick = () => {
-      const keepPaper = Number(st.paperCash ?? 0.13);
-      st = structuredClone(defState);
-      st.paperCash = keepPaper;
-      st.cfg.initPaper = keepPaper;
-      st.paperCurve = [keepPaper, keepPaper];
-      votes.clear();
-      save(); render(); renderAgents(); renderLogs();
-      toast("Sıfırlandı");
-    };
-
-    document.getElementById("btnClearLogs").onclick = () => { st.logs = []; save(); renderLogs(); };
-    document.getElementById("btnCsv").onclick = () => {
+    document.getElementById("btnExport").onclick = () => {
       const rows = [["Tip", "Sembol", "Giris", "Cikis", "Yatirim", "PnL", "Sebep"]];
-      st.closed.forEach(c => rows.push([c.isLive ? "GERCEK" : "DENEME", c.symbol, c.entry, c.exit, c.invested, c.pnl, c.reason]));
+      state.closed.forEach(c => rows.push([c.isLive ? "GERCEK-SPOT" : "DENEME-SPOT", c.symbol, c.entry, c.exit, c.invested, c.pnl, c.reason]));
+      state.perpClosed.forEach(p => rows.push(["AI-VADELI", `${p.symbol} (${p.side} ${p.leverage}x)`, p.entry, p.exit, p.margin, p.pnl, p.reason]));
       const blob = new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "obs-quant.csv";
+      a.download = `grok-quant-64agents-${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
     };
 
-    ["inSearch", "inMinLiq", "selSort", "inPerpMargin", "inPerpLev", "inPerpTp", "inPerpSl"].forEach(id => {
+    document.getElementById("btnReset").onclick = () => {
+      const keepPaper = Number(state.paperCash ?? 0.13);
+      state = structuredClone(defaultState);
+      state.paperCash = keepPaper;
+      state.cfg.initPaper = keepPaper;
+      state.paperCurve = [keepPaper, keepPaper];
+      agentVotes.clear();
+      save(); render(); renderAgentsGrid(); renderLogs();
+      showToast("🔄 Sıfırlandı");
+    };
+
+    ["inRadarSearch", "inRadarMinLiq", "selRadarSort", "inPerpMargin", "inPerpLev"].forEach(id => {
       document.getElementById(id).addEventListener("input", () => render());
     });
 
-    // Başlangıç
-    document.querySelectorAll("[data-mode]").forEach(x => x.classList.toggle("active", x.dataset.mode === st.cfg.mode));
-    document.querySelectorAll("[data-chain]").forEach(x => x.classList.toggle("active", x.dataset.chain === st.cfg.chain));
-    document.querySelectorAll(".tab").forEach(x => x.classList.toggle("active", x.dataset.tab === st.tab));
-    document.querySelectorAll(".pane").forEach(p => p.classList.toggle("active", p.id === "pane-" + st.tab));
-    document.getElementById("inPaperCash").value = st.paperCash;
-    document.getElementById("inTradeEth").value = st.cfg.tradeEth;
-    document.getElementById("inTick").value = st.cfg.tickMs;
-    document.getElementById("inMinScore").value = st.cfg.minScore;
-    document.getElementById("inSl").value = st.cfg.sl;
-    document.getElementById("inTrail").value = st.cfg.trail;
-    document.getElementById("inMaxPos").value = st.cfg.maxPos;
-    document.getElementById("inMinNet").value = st.cfg.minNetUsd;
-    document.getElementById("inPerpMargin").value = st.perpForm.margin;
-    document.getElementById("inPerpLev").value = st.perpForm.lev;
-    document.getElementById("inPerpTp").value = st.perpForm.tp;
-    document.getElementById("inPerpSl").value = st.perpForm.sl;
-    if (walletData) document.getElementById("inSecretView").value = walletData.mnemonic || walletData.privateKey || "";
+    document.querySelectorAll("[data-mode]").forEach(x => x.classList.toggle("active", x.dataset.mode === state.cfg.mode));
+    document.querySelectorAll("[data-chain]").forEach(x => x.classList.toggle("active", x.dataset.chain === state.cfg.chain));
+    document.querySelectorAll(".nav-tab").forEach(x => x.classList.toggle("active", x.dataset.tab === state.activeTab));
+    document.querySelectorAll(".view-sec").forEach(s => s.classList.toggle("active", s.id === "sec-" + state.activeTab));
+    document.getElementById("inPaperBalance").value = state.paperCash;
+    document.getElementById("inTickMs").value = state.cfg.tickMs;
+    document.getElementById("inTradeEth").value = state.cfg.tradeEth;
+    document.getElementById("inSpotTp").value = state.cfg.spotTp;
+    document.getElementById("inAutoPerpTp").value = state.cfg.autoPerpTp;
+    document.getElementById("inSl").value = state.cfg.sl;
+    document.getElementById("inMaxPos").value = state.cfg.maxPos;
+    if (walletInfo) document.getElementById("inActiveSecret").value = walletInfo.mnemonic || walletInfo.privateKey || "";
 
-    renderAgents();
+    renderAgentsGrid();
     renderLogs();
     render();
-    refreshWallet(true);
-    scanMarkets();
-    if (st.running) {
-      tickTimer = setInterval(tickPrices, st.cfg.tickMs);
-      scanTimer = setInterval(scanMarkets, 6000);
-    }
+    refreshBalances(true);
+    discoveryCycle();
+    drawChartLoop();
+    if (state.running) startEngine(false);
   </script>
 </body>
 </html>
