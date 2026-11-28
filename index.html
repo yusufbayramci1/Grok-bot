@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SWARM DESK // 7/24 Autonomous Trading & PnL Command</title>
+  <title>SWARM DESK // 6-Agent AI Council & PnL Command</title>
   <style>
     :root {
       --bg: #080b0a; --panel: #0e1311; --border: #1c2622;
       --green: #10b981; --green-dim: rgba(16, 185, 129, 0.12);
       --red: #ef4444; --red-dim: rgba(239, 68, 68, 0.12);
-      --amber: #f59e0b; --blue: #3b82f6; --text: #e5e7eb; --muted: #6b7280;
+      --amber: #f59e0b; --blue: #3b82f6; --purple: #a855f7; --text: #e5e7eb; --muted: #6b7280;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'JetBrains Mono', monospace; }
     body { background: var(--bg); color: var(--text); padding: 16px; font-size: 13px; }
@@ -21,7 +21,6 @@
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
     .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
     .badge { background: var(--green-dim); color: var(--green); border: 1px solid var(--green); padding: 3px 8px; border-radius: 4px; font-size: 11px; }
-    .badge.live { background: var(--red-dim); color: var(--red); border-color: var(--red); }
     .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     button {
       background: #141c19; color: var(--text); border: 1px solid var(--border);
@@ -41,18 +40,23 @@
       color: var(--muted); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;
     }
     .col-4 { grid-column: span 4; } .col-5 { grid-column: span 5; }
-    .col-7 { grid-column: span 7; } .col-8 { grid-column: span 8; }
-    .col-12 { grid-column: span 12; }
-    @media (max-width: 1024px) { .col-4, .col-5, .col-7, .col-8 { grid-column: span 12; } }
+    .col-6 { grid-column: span 6; } .col-7 { grid-column: span 7; }
+    .col-8 { grid-column: span 8; } .col-12 { grid-column: span 12; }
+    @media (max-width: 1024px) { .col-4, .col-5, .col-6, .col-7, .col-8 { grid-column: span 12; } }
     .stat-big { font-size: 26px; font-weight: 700; margin: 4px 0; }
     .pos { color: var(--green); } .neg { color: var(--red); }
     .rules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
     .input-group label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
     .input-group input, .input-group select { width: 100%; }
-    .log-box {
-      height: 240px; overflow-y: auto; background: var(--bg); border: 1px solid var(--border);
-      border-radius: 6px; padding: 10px; display: flex; flex-direction: column; gap: 6px;
+    .debate-box, .log-box {
+      height: 330px; overflow-y: auto; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 6px; padding: 12px; display: flex; flex-direction: column; gap: 10px;
     }
+    .debate-card {
+      background: #0c110f; border: 1px solid var(--border); border-radius: 6px; padding: 10px; font-size: 12px; line-height: 1.45;
+    }
+    .debate-header { display: flex; justify-content: space-between; margin-bottom: 6px; font-weight: 700; }
+    .agent-line { margin-top: 5px; padding-left: 8px; border-left: 2px solid var(--border); }
     .log-item { font-size: 12px; border-bottom: 1px solid #121816; padding-bottom: 5px; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
@@ -67,14 +71,14 @@
 
   <div class="topbar">
     <div class="brand">
-      <div class="dot" id="statusDot"></div>
-      <span>SWARM DESK 7/24</span>
+      <div class="dot"></div>
+      <span>SWARM DESK • 6 AI AGENTS</span>
       <span class="badge" id="modeBadge">PAPER MODE</span>
     </div>
     <div class="controls">
-      <input type="text" id="backendUrl" value="http://localhost:8000" placeholder="Sunucu URL (örn: http://IP:8000)" style="width:210px;" onchange="saveBackendUrl()" />
-      <button class="primary" id="toggleBtn" onclick="toggleBot()">⏸ Duraklat / Başlat</button>
-      <button onclick="exportCSV()">📥 Excel/CSV İndir</button>
+      <input type="text" id="backendUrl" value="http://localhost:8000" style="width:200px;" onchange="saveBackendUrl()" />
+      <button class="primary" onclick="toggleBot()">⏸ Duraklat / Başlat</button>
+      <button onclick="exportCSV()">📥 CSV İndir</button>
       <button class="danger" onclick="resetBot()">Sıfırla</button>
     </div>
   </div>
@@ -89,43 +93,50 @@
 
     <div class="card col-8">
       <div class="card-title">
-        <span>7/24 BOT AYARLARI & CANLI MOD</span>
+        <span>YAPAY ZEKA KONSEYİ & RİSK AYARLARI</span>
         <button class="primary" onclick="pushConfig()" style="padding:4px 10px;">Ayarları Kaydet</button>
       </div>
       <div class="rules-grid">
-        <div class="input-group">
-          <label>İşlem Modu</label>
-          <select id="cfgMode">
-            <option value="PAPER">PAPER (Sanal)</option>
-            <option value="LIVE">LIVE (Gerçek Cüzdan)</option>
-          </select>
-        </div>
-        <div class="input-group"><label>Pozisyon %</label><input type="number" id="cfgSize" value="8" /></div>
-        <div class="input-group"><label>Stop-Loss %</label><input type="number" id="cfgSl" value="6" /></div>
-        <div class="input-group"><label>Trailing %</label><input type="number" id="cfgTrail" value="12" /></div>
-        <div class="input-group"><label>Min Likidite ($)</label><input type="number" id="cfgLiq" value="40000" /></div>
-        <div class="input-group"><label>Gemini API Key</label><input type="password" id="cfgGemini" placeholder="AIza..." /></div>
+        <div class="input-group"><label>Mod</label><select id="cfgMode"><option value="PAPER">PAPER</option><option value="LIVE">LIVE</option></select></div>
+        <div class="input-group"><label>Max Pay %</label><input type="number" id="cfgSize" value="8" /></div>
+        <div class="input-group"><label>Varsayılan SL %</label><input type="number" id="cfgSl" value="8" /></div>
+        <div class="input-group"><label>Trailing %</label><input type="number" id="cfgTrail" value="15" /></div>
+        <div class="input-group"><label>Min Likidite ($)</label><input type="number" id="cfgLiq" value="25000" /></div>
+        <div class="input-group"><label>Gemini API Key (Zorunlu AI)</label><input type="password" id="cfgGemini" placeholder="AIza..." /></div>
         <div class="input-group"><label>Telegram Bot Token</label><input type="password" id="cfgTgToken" placeholder="123456:ABC..." /></div>
         <div class="input-group"><label>Telegram Chat ID</label><input type="text" id="cfgTgChat" placeholder="987654321" /></div>
-        <div class="input-group"><label>Solana Private Key (LIVE)</label><input type="password" id="cfgPk" placeholder="Base58 Key" /></div>
       </div>
     </div>
 
+    <!-- 4 AJAN TARTIŞMA ODASI (BEAR -> ANALYST -> RISK -> CHIEF) -->
+    <div class="card col-6">
+      <div class="card-title"><span>🧠 4 AI AJAN TARTIŞMA ODASI (BEAR • ANALYST • RISK • CHIEF)</span><span id="debateCount">0 KARAR</span></div>
+      <div class="debate-box" id="debateBox">
+        <div style="color:var(--muted)">Filtreyi geçen ilk aday bulunduğunda 4 yapay zeka ajanı burada tartışmaya başlayacak...</div>
+      </div>
+    </div>
+
+    <!-- SİSTEM LOGLARI -->
+    <div class="card col-6">
+      <div class="card-title"><span>📡 SCOUT & FILTER CANLI AKIŞ</span><span id="connStatus" style="color:var(--amber)">Bağlanıyor...</span></div>
+      <div class="log-box" id="logBox"></div>
+    </div>
+
+    <!-- AÇIK İŞLEMLER -->
     <div class="card col-12">
-      <div class="card-title"><span>AÇIK İŞLEMLER (CANLI)</span><span id="openCount">0 POZİSYON</span></div>
+      <div class="card-title"><span>AÇIK İŞLEMLER (CANLI KÂR/ZARAR)</span><span id="openCount">0 POZİSYON</span></div>
       <div style="overflow-x:auto;">
         <table>
-          <thead>
-            <tr><th>Token</th><th>Giriş</th><th>Anlık</th><th>Yatırılan</th><th>Anlık Kâr/Zarar</th><th>Zirve</th><th>İşlem</th></tr>
-          </thead>
-          <tbody id="openTable"><tr><td colspan="7" style="color:var(--muted)">Sunucuya bağlanılıyor...</td></tr></tbody>
+          <thead><tr><th>Token</th><th>Giriş</th><th>Anlık</th><th>Yatırılan</th><th>Anlık Kâr/Zarar</th><th>Zirve</th><th>İşlem</th></tr></thead>
+          <tbody id="openTable"></tbody>
         </table>
       </div>
     </div>
 
+    <!-- EN ÇOK KÂR GETİREN COİNLER & KAPANAN İŞLEMLER -->
     <div class="card col-5">
       <div class="card-title"><span>🏆 EN ÇOK KÂR GETİREN COİNLER</span><span id="coinCount">0 COİN</span></div>
-      <div style="overflow-x:auto; max-height:260px;">
+      <div style="overflow-x:auto; max-height:250px;">
         <table>
           <thead><tr><th>#</th><th>Token</th><th>İşlem</th><th>Net Kâr</th></tr></thead>
           <tbody id="topCoinsTable"></tbody>
@@ -134,18 +145,13 @@
     </div>
 
     <div class="card col-7">
-      <div class="card-title"><span>KAPANAN İŞLEMLER & KÂR/ZARAR DEFTERİ</span><span id="realizedBadge">NET: $0.00</span></div>
-      <div style="overflow-x:auto; max-height:260px;">
+      <div class="card-title"><span>KAPANAN İŞLEMLER & PNL DEFTERİ</span><span id="realizedBadge">NET: $0.00</span></div>
+      <div style="overflow-x:auto; max-height:250px;">
         <table>
           <thead><tr><th>Tarih</th><th>Token</th><th>Fiyat</th><th>Net Kâr/Zarar</th><th>Neden</th></tr></thead>
           <tbody id="closedTable"></tbody>
         </table>
       </div>
-    </div>
-
-    <div class="card col-12">
-      <div class="card-title"><span>7/24 SYSTEM & DEBATE LOGGER</span><span id="connStatus" style="color:var(--amber)">Bağlanıyor...</span></div>
-      <div class="log-box" id="logBox"></div>
     </div>
   </div>
 
@@ -154,24 +160,18 @@
     const savedUrl = localStorage.getItem("swarm_backend_url");
     if (savedUrl) document.getElementById("backendUrl").value = savedUrl;
 
-    function getBaseUrl() {
-      return document.getElementById("backendUrl").value.replace(/\/$/, "");
-    }
-
-    function saveBackendUrl() {
-      localStorage.setItem("swarm_backend_url", getBaseUrl());
-      fetchState();
-    }
+    function getBaseUrl() { return document.getElementById("backendUrl").value.replace(/\/$/, ""); }
+    function saveBackendUrl() { localStorage.setItem("swarm_backend_url", getBaseUrl()); fetchState(); }
 
     async function fetchState() {
       try {
         const res = await fetch(`${getBaseUrl()}/api/state`);
         currentState = await res.json();
-        document.getElementById("connStatus").innerText = "● 7/24 Sunucuya Bağlı";
+        document.getElementById("connStatus").innerText = "● 6 Ajan Aktif";
         document.getElementById("connStatus").style.color = "var(--green)";
         renderDashboard();
       } catch (e) {
-        document.getElementById("connStatus").innerText = "○ Sunucu Çevrimdışı (bot.py çalışmıyor)";
+        document.getElementById("connStatus").innerText = "○ Sunucu Kapalı (http://localhost:8000 açın)";
         document.getElementById("connStatus").style.color = "var(--red)";
       }
     }
@@ -185,23 +185,19 @@
         min_liq: Number(document.getElementById("cfgLiq").value),
         gemini_api_key: document.getElementById("cfgGemini").value,
         telegram_bot_token: document.getElementById("cfgTgToken").value,
-        telegram_chat_id: document.getElementById("cfgTgChat").value,
-        private_key_base58: document.getElementById("cfgPk").value
+        telegram_chat_id: document.getElementById("cfgTgChat").value
       };
       await fetch(`${getBaseUrl()}/api/config`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
       });
-      alert("7/24 Bot ayarları güncellendi!");
+      alert("Ayarlar ve Gemini API Key kaydedildi!");
       fetchState();
     }
 
     async function toggleBot() {
       if (!currentState) return;
       await fetch(`${getBaseUrl()}/api/config`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+        method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ is_running: !currentState.config.is_running })
       });
       fetchState();
@@ -228,17 +224,35 @@
       const csv = "\uFEFF" + [headers.join(";"), ...rows.map(r => r.join(";"))].join("\n");
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-      a.download = `swarm_7_24_pnl_${new Date().toISOString().slice(0,10)}.csv`;
+      a.download = `swarm_6agents_${new Date().toISOString().slice(0,10)}.csv`;
       a.click();
     }
 
     function renderDashboard() {
       if (!currentState) return;
       const cfg = currentState.config;
-      const badge = document.getElementById("modeBadge");
-      badge.innerText = cfg.mode === "LIVE" ? "LIVE WALLET MODE" : "PAPER MODE";
-      badge.className = cfg.mode === "LIVE" ? "badge live" : "badge";
 
+      // Tartışma Odası (4 AI Ajan)
+      const debates = currentState.debates || [];
+      document.getElementById("debateCount").innerText = `${debates.length} KARAR`;
+      if (debates.length) {
+        document.getElementById("debateBox").innerHTML = debates.map(d => {
+          const isExec = d.decision === "EXECUTE";
+          return `
+            <div class="debate-card">
+              <div class="debate-header">
+                <span>$${d.symbol} <span style="color:var(--muted); font-weight:400;">(${d.time})</span></span>
+                <span class="pill ${isExec ? "pill-win" : "pill-loss"}">${d.decision}</span>
+              </div>
+              <div class="agent-line" style="border-color:var(--red)"><b style="color:var(--red)">🐻 BEAR:</b> ${d.bear}</div>
+              <div class="agent-line" style="border-color:var(--blue)"><b style="color:var(--blue)">📊 ANALYST:</b> ${d.analyst}</div>
+              <div class="agent-line" style="border-color:var(--amber)"><b style="color:var(--amber)">🛡️ RISK:</b> ${d.risk}</div>
+              <div class="agent-line" style="border-color:var(--purple)"><b style="color:var(--purple)">👔 CHIEF:</b> ${d.chief}</div>
+            </div>`;
+        }).join("");
+      }
+
+      // Açık İşlemler
       let openVal = 0;
       const openTbody = document.getElementById("openTable");
       if (!currentState.open_positions.length) {
@@ -271,7 +285,7 @@
         closedTbody.innerHTML = currentState.closed_trades.map(t => {
           realized += t.net_pnl_usd;
           if (t.net_pnl_usd > 0) wins++;
-          if (!coinMap[t.symbol]) coinMap[t.symbol] = { symbol: t.symbol, address: t.address, count: 0, pnl: 0 };
+          if (!coinMap[t.symbol]) coinMap[t.symbol] = { symbol: t.symbol, count: 0, pnl: 0 };
           coinMap[t.symbol].count++;
           coinMap[t.symbol].pnl += t.net_pnl_usd;
           return `
@@ -288,12 +302,8 @@
       const topCoins = Object.values(coinMap).sort((a, b) => b.pnl - a.pnl);
       document.getElementById("coinCount").innerText = `${topCoins.length} COİN`;
       document.getElementById("topCoinsTable").innerHTML = topCoins.map((c, idx) => `
-        <tr>
-          <td>#${idx + 1}</td>
-          <td><b>$${c.symbol}</b></td>
-          <td>${c.count}x</td>
-          <td class="${c.pnl >= 0 ? "pos" : "neg"}"><b>${c.pnl >= 0 ? "+" : ""}$${c.pnl.toFixed(2)}</b></td>
-        </tr>`).join("");
+        <tr><td>#${idx + 1}</td><td><b>$${c.symbol}</b></td><td>${c.count}x</td>
+        <td class="${c.pnl >= 0 ? "pos" : "neg"}"><b>${c.pnl >= 0 ? "+" : ""}$${c.pnl.toFixed(2)}</b></td></tr>`).join("");
 
       const equity = cfg.cash + openVal;
       const diff = equity - cfg.initial_balance;
