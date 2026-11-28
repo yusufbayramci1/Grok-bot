@@ -123,8 +123,10 @@
     .tag { font-size: 9.5px; padding: 2px 6px; border-radius: 5px; font-weight: 800; margin-left: 5px; }
     .tag-rh { background: rgba(204, 255, 0, 0.16); color: var(--lime); border: 1px solid rgba(204, 255, 0, 0.35); }
     .tag-live { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
+    .tag-gas { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.48); }
     .feed-scroll { max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
     .debate-box { background: rgba(15, 21, 29, 0.85); border: 1px solid var(--glass-border); border-radius: 13px; padding: 12px; font-size: 11.5px; line-height: 1.5; margin-bottom: 8px; }
+    .debate-box.gas-blocked { border-color: rgba(245, 158, 11, 0.5); }
     .form-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .inp-grp label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
     .inp-grp input, .inp-grp textarea {
@@ -158,7 +160,7 @@
         <div class="brand-logo display">32</div>
         <div>
           <div class="brand-title display">GROK QUANT <span style="color:var(--lime);">// 32-AGENT SWARM</span></div>
-          <div class="brand-sub mono">32 Uzman Ajan • Kalıcı Durum & Otomatik Devam • 500ms Takip</div>
+          <div class="brand-sub mono">32 Uzman Ajan • Satış Gaz Korumalı • Kalıcı Durum & Otomatik Devam</div>
         </div>
       </div>
       <div class="status-badge mono">
@@ -360,7 +362,7 @@
       { id: "lptracker", code: "A06", name: "LP-TRACKER", layer: "KEŞİF", desc: "Havuz ekleme/çıkarma izleyici", color: "#22d3ee" },
       { id: "rugshield", code: "A07", name: "RUG-SHIELD", layer: "GÜVENLİK", desc: "Honeypot & kontrat kalkanı", color: "#f97316" },
       { id: "liqguard", code: "A08", name: "LIQ-GUARD", layer: "GÜVENLİK", desc: "WETH/USDG/NVDA derinlik", color: "#fb923c" },
-      { id: "gasopt", code: "A09", name: "GAS-OPT", layer: "GÜVENLİK", desc: "Bakiye & gas koruma", color: "#f59e0b" },
+      { id: "gasopt", code: "A09", name: "GAS-OPT", layer: "GÜVENLİK", desc: "Satış gaz rezervi & koruma", color: "#f59e0b" },
       { id: "filter", code: "A10", name: "FILTER", layer: "GÜVENLİK", desc: "Ölü hacim & spam temizleyici", color: "#eab308" },
       { id: "dumpguard", code: "A11", name: "DUMP-GUARD", layer: "GÜVENLİK", desc: "Ani satış baskısı savunması", color: "#ef4444" },
       { id: "slippage", code: "A12", name: "SLIPPAGE", layer: "GÜVENLİK", desc: "Kayma oranı denetleyicisi", color: "#f87171" },
@@ -391,6 +393,7 @@
     const RH_RPC = "https://rpc.mainnet.chain.robinhood.com";
     const RH_WETH = "0x4200000000000000000000000000000000000006";
     const RH_SWAP_ROUTER = "0x2626664c2603336E57B271c5C0b26F421741e481";
+    const SELL_GAS_UNITS = 360000n;
 
     const RH_ECOSYSTEM_QUERIES = [
       "robinhood", "WETH", "USDG", "USDe", "4663",
@@ -423,6 +426,7 @@
     let running = false;
     let discoveryBusy = false;
     let priceTickBusy = false;
+    let gasRetryBusy = false;
     let discoveryLoopId = null;
     let priceTickLoopId = null;
     const seen = new Map();
@@ -544,6 +548,27 @@
       showToast("📋 Cüzdan adresi kopyalandı!");
     };
 
+    async function retryGasBlockedPositions() {
+      if (gasRetryBusy || !burner?.evmPriv) return;
+      const blockedIndices = [];
+      for (let i = 0; i < state.open.length; i++) {
+        if (state.open[i]?.isLive && state.open[i]?.gasBlocked) blockedIndices.push(i);
+      }
+      if (!blockedIndices.length) return;
+
+      gasRetryBusy = true;
+      try {
+        for (let i = state.open.length - 1; i >= 0; i--) {
+          const pos = state.open[i];
+          if (!pos?.isLive || !pos.gasBlocked) continue;
+          logEvent("GAS-OPT", `Bakiye yenilendi: bekleyen <b>$${pos.symbol}</b> satışı yeniden deneniyor...`);
+          await closePosition(i, pos.current || pos.entry, "Gaz Yeterli (Otomatik Satış)");
+        }
+      } finally {
+        gasRetryBusy = false;
+      }
+    }
+
     window.refreshBalances = async function() {
       if (!burner?.evmAddr) {
         liveBalances = { eth: 0, ethUsd: 0, ethPrice: liveBalances.ethPrice || 3200 };
@@ -560,6 +585,7 @@
         liveBalances.ethUsd = liveBalances.eth * liveBalances.ethPrice;
         document.getElementById("liveRhUsdBadge").innerText = `RH: $${liveBalances.ethUsd.toFixed(4)} (${liveBalances.eth.toFixed(6)} ETH)`;
         render();
+        await retryGasBlockedPositions();
       } catch {}
     };
 
@@ -725,6 +751,11 @@
       save();
     });
 
+    async function getGasPriceWei(provider) {
+      const feeData = await provider.getFeeData();
+      return feeData.maxFeePerGas || feeData.gasPrice || ethers.parseUnits("0.05", "gwei");
+    }
+
     async function executeZeroPopupSwap(chain, tokenAddress, quoteTokenAddr, symbol) {
       if (chain !== "robinhood") return null;
       if (!burner?.evmPriv) {
@@ -742,9 +773,15 @@
         return null;
       }
 
+      const gasPrice = await getGasPriceWei(provider);
+      const sellGasReserveWei = gasPrice * SELL_GAS_UNITS * 2n;
       const spendEth = Math.min(state.cfg.tradeEth, ethVal * 0.25);
       const valueWei = ethers.parseEther(spendEth.toFixed(8));
-      if (valueWei <= 0n) return null;
+
+      if (valueWei <= 0n || balWei <= valueWei + sellGasReserveWei) {
+        logEvent("GAS-OPT", `Satış gaz rezervi yetersiz (${symbol} alımı atlandı). Gerekli rezerv: ~${ethers.formatEther(sellGasReserveWei)} ETH.`);
+        return null;
+      }
 
       try {
         const isDirectWeth = !quoteTokenAddr || quoteTokenAddr.toLowerCase() === RH_WETH.toLowerCase();
@@ -767,11 +804,9 @@
           }]);
         }
 
-        const feeData = await provider.getFeeData();
         const tx = await wallet.sendTransaction({
           to: RH_SWAP_ROUTER, data: txData, value: valueWei, gasLimit: 320000n,
-          maxFeePerGas: feeData.maxFeePerGas || ethers.parseUnits("0.05", "gwei"),
-          maxPriorityFeePerGas: feeData.maxPriorityFeePerGas || ethers.parseUnits("0.01", "gwei")
+          maxFeePerGas: gasPrice, maxPriorityFeePerGas: gasPrice
         });
         logEvent("AUTO-TX", `CÜZDAN [${wallet.address.slice(0, 6)}..] ALIM <b>$${symbol}</b> → <a href="https://robinhoodchain.blockscout.com/tx/${tx.hash}" target="_blank" style="color:var(--lime);">TX ↗</a>`);
         refreshBalances();
@@ -783,7 +818,7 @@
     }
 
     async function executeZeroPopupSell(chain, tokenAddress, symbol) {
-      if (chain !== "robinhood" || !burner?.evmPriv) return;
+      if (chain !== "robinhood" || !burner?.evmPriv) return { ok: false, reason: "no_wallet" };
       try {
         const provider = new ethers.JsonRpcProvider(RH_RPC);
         const wallet = new ethers.Wallet(burner.evmPriv, provider);
@@ -793,9 +828,24 @@
         ], wallet);
 
         const tokenBal = await erc20.balanceOf(wallet.address);
-        if (tokenBal <= 0n) return;
+        if (tokenBal <= 0n) return { ok: true, reason: "empty_balance" };
 
-        const appTx = await erc20.approve(RH_SWAP_ROUTER, tokenBal);
+        const gasPrice = await getGasPriceWei(provider);
+        const estSellGasWei = gasPrice * SELL_GAS_UNITS;
+        const nativeBalWei = await provider.getBalance(wallet.address);
+
+        if (nativeBalWei < estSellGasWei) {
+          const needEth = ethers.formatEther(estSellGasWei);
+          const haveEth = ethers.formatEther(nativeBalWei);
+          logEvent("GAS-OPT", `Satış gazı yetersiz (<b>$${symbol}</b>): ~${needEth} ETH gerekli, mevcut ${haveEth} ETH. Pozisyon açık tutuluyor.`);
+          return { ok: false, reason: "insufficient_gas" };
+        }
+
+        const appTx = await erc20.approve(RH_SWAP_ROUTER, tokenBal, {
+          gasLimit: 70000n,
+          maxFeePerGas: gasPrice,
+          maxPriorityFeePerGas: gasPrice
+        });
         await appTx.wait();
 
         const iface = new ethers.Interface(["function exactInputSingle((address tokenIn, address tokenOut, uint24 fee, address recipient, uint256 amountIn, uint256 amountOutMinimum, uint160 sqrtPriceLimitX96)) external returns (uint256 amountOut)"]);
@@ -803,10 +853,17 @@
           tokenIn: tokenAddress, tokenOut: RH_WETH, fee: 3000, recipient: wallet.address,
           amountIn: tokenBal, amountOutMinimum: 0n, sqrtPriceLimitX96: 0n
         }]);
-        const tx = await wallet.sendTransaction({ to: RH_SWAP_ROUTER, data, gasLimit: 300000n });
+        const tx = await wallet.sendTransaction({
+          to: RH_SWAP_ROUTER, data, gasLimit: 300000n,
+          maxFeePerGas: gasPrice, maxPriorityFeePerGas: gasPrice
+        });
         logEvent("AUTO-TX", `İMZASIZ OTO-SATIŞ <b>$${symbol}</b> → <a href="https://robinhoodchain.blockscout.com/tx/${tx.hash}" target="_blank" style="color:var(--emerald);">TX ↗</a>`);
         refreshBalances();
-      } catch {}
+        return { ok: true, reason: "sold" };
+      } catch (err) {
+        logEvent("GAS-OPT", `Satış hatası (<b>$${symbol}</b>): ${err.shortMessage || err.message}`);
+        return { ok: false, reason: "error" };
+      }
     }
 
     async function subSecondPriceTick() {
@@ -859,10 +916,18 @@
     }
 
     window.closePosition = async function(idx, exitPrice, reason) {
-      const pos = state.open.splice(idx, 1)[0];
+      const pos = state.open[idx];
       if (!pos) return;
-      if (pos.isLive) await executeZeroPopupSell(pos.chain, pos.address, pos.symbol);
+      if (pos.isLive) {
+        const sellRes = await executeZeroPopupSell(pos.chain, pos.address, pos.symbol);
+        if (!sellRes.ok) {
+          pos.gasBlocked = sellRes.reason === "insufficient_gas";
+          save();
+          return;
+        }
+      }
 
+      state.open.splice(idx, 1);
       const pct = (exitPrice - pos.entry) / pos.entry;
       const outUsd = pos.invested * (1 + pct);
       const netPnl = outUsd - pos.invested;
@@ -1010,7 +1075,7 @@
             state.stats.passed++;
             state.open.push({
               isLive: true, chain: cid, symbol: sym, address: cand.baseToken.address,
-              entry: price, current: price, peak: price, invested: liveTx.investedUsd
+              entry: price, current: price, peak: price, invested: liveTx.investedUsd, gasBlocked: false
             });
           } else {
             if (state.simCash < 0.01) break;
@@ -1019,7 +1084,7 @@
             state.stats.passed++;
             state.open.push({
               isLive: false, chain: cid, symbol: sym, address: cand.baseToken.address,
-              entry: price, current: price, peak: price, invested: invest
+              entry: price, current: price, peak: price, invested: invest, gasBlocked: false
             });
             logEvent("AUTO-TX", `POTANSİYEL ALINDI <b>$${sym}/${quoteSym}</b> [Skor: ${item.score}/100] ($${invest.toFixed(4)})`);
           }
@@ -1131,10 +1196,11 @@
       openDiv.innerHTML = state.open.length ? state.open.map((p, idx) => {
         const pct = ((p.current - p.entry) / p.entry) * 100;
         const usd = p.invested * (pct / 100);
+        const gasBadge = p.gasBlocked ? '<span class="tag tag-gas">GAZ YETERSİZ (BEKLEMEDE)</span>' : '';
         return `
-          <div class="debate-box">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-              <div><b>$${p.symbol}</b> <span class="tag tag-rh">${p.chain.toUpperCase()}</span> ${p.isLive ? '<span class="tag tag-live">LIVE</span>' : ''}</div>
+          <div class="debate-box ${p.gasBlocked ? 'gas-blocked' : ''}">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:4px;">
+              <div><b>$${p.symbol}</b> <span class="tag tag-rh">${p.chain.toUpperCase()}</span> ${p.isLive ? '<span class="tag tag-live">LIVE</span>' : ''} ${gasBadge}</div>
               <span class="mono" style="color:${usd >= 0 ? 'var(--lime)' : 'var(--red)'}; font-weight:800;">${usd >= 0 ? '+' : ''}$${usd.toFixed(4)} (${pct.toFixed(1)}%)</span>
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px;" class="mono">
